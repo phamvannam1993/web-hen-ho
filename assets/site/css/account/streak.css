@@ -71,3 +71,57 @@
   .tk-sk-day { width: 40px; height: 40px; border-radius: 14px; }
   .tk-sk-acts .tk-btn { flex: 1 1 100%; }
 }
+
+/* Compact overview, consistent with the account feature lists. */
+.account-streak { display:flex; flex-direction:column; gap:16px; width:100%; max-width:960px; margin:0 auto; }
+.account-streak .tk-ph { margin:0; }
+.account-streak .tk-ph h1 { font-size:21px; line-height:1.4; }
+.account-streak .tk-ph p { font-size:12px; line-height:1.5; }
+.account-streak .tk-card { padding:16px; border-radius:14px; box-shadow:none; }
+.account-streak .tk-card__h { margin-bottom:12px; }
+.account-streak .tk-card__t,.account-streak .achievement-section h2 { font-size:15px; line-height:1.4; }
+.account-streak .tk-card__d,.account-streak .achievement-section > p { margin-top:5px; font-size:11px; line-height:1.55; }
+.account-streak .tk-sk-stats { order:-1; gap:10px; }
+.account-streak .tk-ph { order:-2; }
+.account-streak .tk-sk-stat { position:relative; padding:14px; border-radius:12px; box-shadow:none; }
+.account-streak .tk-sk-stat > .tk-ic,.account-streak .tk-sk-stat__ic .tk-ic { width:20px; height:20px; }
+.account-streak .tk-sk-stat b { margin-top:7px; font-size:26px; line-height:1.2; }
+.account-streak .tk-sk-stat > span:not(.tk-sk-stat__ic):not(.tk-pill) { margin-top:3px; font-size:11px; line-height:1.4; }
+.account-streak .tk-sk-boost { font-size:9px; margin-top:6px; padding:3px 5px; white-space:normal; }
+.account-streak .tk-sk-boost .tk-ic { width:12px; height:12px; }
+.account-streak .achievement-section { margin-bottom:0; }
+.account-streak .achievement-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-top:12px; }
+.account-streak .achievement-card { min-width:0; padding:11px; gap:5px; border-radius:10px; }
+.account-streak .achievement-emblem { font-size:24px; line-height:1.2; }
+.account-streak .achievement-card strong { font-size:12px; line-height:1.4; }
+.account-streak .achievement-card small,.account-streak .achievement-card label,.account-streak .achievement-state { font-size:10px; line-height:1.5; }
+.account-streak .achievement-card progress { max-width:100%; }
+.account-streak .tk-sk-week { gap:4px; }
+.account-streak .tk-sk-day { width:36px; height:36px; border-radius:11px; }
+.account-streak .tk-sk-day .tk-ic { width:17px; height:17px; }
+.account-streak .tk-sk-week small { margin-top:4px; font-size:10px; }
+.account-streak .tk-sk-next { margin-top:16px; }
+.account-streak .tk-sk-next__row { gap:8px; font-size:12px; line-height:1.5; }
+.account-streak .tk-sk-badges { gap:9px; }
+.account-streak .tk-sk-badge { gap:9px; padding:10px; border-radius:10px; }
+.account-streak .tk-sk-badge__ic { width:34px; height:34px; flex-basis:34px; border-radius:10px; }
+.account-streak .tk-sk-badge__ic .tk-ic { width:17px; height:17px; }
+.account-streak .tk-sk-badge__n { font-size:12px; line-height:1.4; }
+.account-streak .tk-sk-badge__d { margin-top:3px; font-size:10px; line-height:1.5; }
+.account-streak .tk-sk-badge .tk-pill { font-size:9px; padding:2px 6px; }
+.account-streak .tk-sk-acts { gap:8px; flex-wrap:wrap; }
+.account-streak .tk-sk-acts .tk-btn { min-height:36px; padding:8px 12px; font-size:11px; white-space:normal; }
+.account-streak .tk-sk-rules { margin-top:14px; font-size:11px; line-height:1.6; }
+.account-streak .tk-sk-rules li + li { margin-top:5px; }
+@media (max-width:639.98px) {
+    .account-streak { gap:12px; }
+    .account-streak .tk-card { padding:13px; }
+    .account-streak .tk-sk-stats { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+    .account-streak .tk-sk-stat { padding:11px 9px; }
+    .account-streak .tk-sk-stat b { font-size:23px; }
+    .account-streak .tk-sk-stat > span:not(.tk-sk-stat__ic):not(.tk-pill) { font-size:10px; }
+    .account-streak .achievement-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .account-streak .tk-ph h1 { font-size:19px; }
+    .account-streak .tk-sk-day { width:30px; height:30px; border-radius:9px; }
+    .account-streak .tk-sk-acts .tk-btn { flex:1 1 100%; }
+}

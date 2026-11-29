@@ -31,6 +31,7 @@ foreach ($tat_ca_moc as $ngay => $m) {
 }
 $tien_do = $ke_tiep ? (int) round(($chuoi - $moc_truoc) / max(1, $ke_tiep['ngay'] - $moc_truoc) * 100) : 100;
 ?>
+<div class="account-streak">
 <div class="tk-ph">
     <div class="tk-ph__b">
         <h1>Chuỗi hoạt động</h1>
@@ -53,6 +54,7 @@ $tien_do = $ke_tiep ? (int) round(($chuoi - $moc_truoc) / max(1, $ke_tiep['ngay'
     <?php endforeach; ?>
     </div>
 </section>
+
 
 <!-- Ba ô số -->
 <div class="tk-sk-stats">
@@ -157,3 +159,4 @@ $tien_do = $ke_tiep ? (int) round(($chuoi - $moc_truoc) / max(1, $ke_tiep['ngay'
         <li>• Huy hiệu đã đạt được giữ vĩnh viễn, kể cả khi chuỗi bị đứt.</li>
     </ul>
 </section>
+</div>
