@@ -10,7 +10,10 @@
     var base = root.dataset.base.replace(/\/?$/, '/');
     function createCallSounds(soundBase) {
         if (!window.Audio) return {play:function () {},stop:function () {},unlock:function () {}};
-        var sounds = {}, active = null, revision = 0, unlocked = false;
+        var sounds = {}, primed = {}, active = null, revision = 0, unlocked = false;
+        // Prime with actual silence: old Safari may start playing after play() returns
+        // undefined, or after pause()/unmute. Never use a ringtone for this step.
+        var silence = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';
         var files = {incoming:'goi-den.mp3',outgoing:'goi-di.mp3',ended:'end-call.mp3'};
         Object.keys(files).forEach(function (kind) {
             var sound = new window.Audio(soundBase + files[kind]);
@@ -28,6 +31,11 @@
         function attempt(kind) {
             var version = revision;
             try {
+                if (primed[kind]) {
+                    sounds[kind].src = soundBase + files[kind];
+                    primed[kind] = false;
+                }
+                sounds[kind].loop = kind !== 'ended';
                 sounds[kind].muted = false;
                 var result = sounds[kind].play();
                 if (result && result.catch) result.catch(function () {
@@ -48,6 +56,9 @@
             var version = revision;
             Object.keys(sounds).forEach(function (kind) {
                 var sound = sounds[kind]; sound.muted = true;
+                sound.loop = false;
+                sound.src = silence;
+                primed[kind] = true;
                 try {
                     Promise.resolve(sound.play()).then(function () {
                         // Không để lần mở khóa đến muộn dừng chuông cuộc gọi mới.
