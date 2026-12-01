@@ -19,11 +19,8 @@ $mobile_items = array(
             ?>
             <li>
                 <?php if ($is_clubs): ?>
-                <a href="<?= site_url($item[0]) ?>"<?= $active ? ' class="is-active" aria-current="page"' : '' ?>>
-                    <svg class="tk-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M21 20v-2a6 6 0 0 0-4-5.65"/>
-                    </svg>
-                    <span><?= e($item[1]) ?></span>
+                <a class="site-mobile-nav-clubs<?= $active ? ' is-active' : '' ?>" href="<?= site_url($item[0]) ?>" aria-label="Clubs"<?= $active ? ' aria-current="page"' : '' ?>>
+                    <img class="site-mobile-nav-clubs-icon" src="<?= base_url('assets/images/chat-guest.svg') ?>" width="56" height="56" alt="" aria-hidden="true">
                 </a>
                 <?php else: ?>
                 <a href="<?= site_url($item[0]) ?>"<?= $active ? ' class="is-active" aria-current="page"' : '' ?>>

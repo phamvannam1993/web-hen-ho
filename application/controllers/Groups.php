@@ -48,8 +48,8 @@ class Groups extends MY_Controller
         else $groups = array_slice($groups, 0, 20);
         // Public landing counts only; never include chat previews in discovery HTML.
         foreach ($groups as &$g) {
-            $g['online'] = (int) $this->db->where('group_id', $g['id'])->where('is_banned', 0)
-                ->where('last_active_at >', date('Y-m-d H:i:s', time() - 45))->count_all_results('chat_group_people');
+            $g['member_count'] = (int) $this->db->where('group_id', $g['id'])->where('is_banned', 0)
+                ->count_all_results('chat_group_people');
         }
         unset($g);
         $this->render('groups/index', compact('q','mode','category','province','page','groups','more') + array('chat_csrf' => $this->csrf(), 'title' => "Cộng đồng nhóm Chat's ẩn danh với người lạ", 'meta_title' => "Cộng đồng nhóm Chat's ẩn danh với người lạ - Saigon Cupid", 'meta_desc' => 'Tìm nhóm trò chuyện và làm quen trên Saigon Cupid.'));
