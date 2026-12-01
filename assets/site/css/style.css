@@ -1616,6 +1616,10 @@ a.btn.btn-primary {
 
 @media (max-width: 900px) {
     /* ---------- Menu mobile: ngăn kéo trượt từ phải ---------- */
+    .brand { flex:0 1 auto; min-width:0; gap:4px; padding-left:0; }
+    .brand-text { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+    .brand-logo { flex-shrink:0; }
+    .hd-mini { flex-shrink:0; margin-left:auto; gap:0; }
 
     /* Nút nền nhẹ, icon nét mảnh và vùng bấm đủ rộng trên điện thoại. */
     .hd-mini > .hd-mini-btn { display: grid; }
@@ -1654,7 +1658,7 @@ a.btn.btn-primary {
        menu. */
     .nav-toggle {
         display: flex; align-items: center; gap: 5px; order: 4;
-        width: 44px; height: 44px; padding: 0; margin-left: 8px;
+        width: 44px; height: 44px; padding: 0; margin-left: 0;
         border-radius: 12px; background: transparent; color: #64535a;
     }
     .nav-toggle-bar { width: 20px; height: 1.5px; background: currentColor; }
@@ -1687,7 +1691,7 @@ a.btn.btn-primary {
         color: var(--pink); font-size: 27px; line-height: 1;
     }
     .brand-text { font-size: 21px; }
-    .header-inner { gap: 10px; }
+    .header-inner { gap: 4px; }
 
     .nav-drawer {
         display: flex; flex-direction: column;

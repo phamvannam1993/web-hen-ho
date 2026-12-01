@@ -38,7 +38,7 @@ overview_check(str_contains($html,'12 ngày liên tiếp') && str_contains($html
 overview_check(str_contains($html,'Nâng cấp VIP') && !str_contains($html,'VIP đang hiệu lực'), 'Ordinary member must not be shown as VIP');
 overview_check(!str_contains($html,'Tin đăng của tôi') && str_contains(render_account_overview(array(), true),'Tin đăng của tôi'), 'Post menu obeys feature flag');
 $vip = render_account_overview(array('is_vip'=>1,'vip_expired_at'=>date('Y-m-d H:i:s',time()+86400),'email_verified_at'=>'2026-11-25'));
-overview_check(str_contains($vip,'VIP đang hiệu lực') && str_contains($vip,'Đã xác thực email'), 'Active VIP and verification reflect account state');
+overview_check(str_contains($vip,'VIP đang hiệu lực') && !str_contains($vip,'Đã xác thực email') && !str_contains($vip,'href="/xac-thuc"'), 'Active VIP remains visible and verified email has no status label or verification prompt');
 $expired = render_account_overview(array('is_vip'=>1,'vip_expired_at'=>'2020-01-01 00:00:00'));
 overview_check(str_contains($expired,'Nâng cấp VIP') && !str_contains($expired,'VIP đang hiệu lực'), 'Expired VIP does not get active status');
 $admin = render_account_overview(array('role'=>'super_admin'));

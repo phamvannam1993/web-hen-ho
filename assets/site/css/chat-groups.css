@@ -617,6 +617,9 @@ body.is-group-chat-page { height:100dvh; overflow:hidden; overscroll-behavior:no
 
 /* Mobile club directory uses the same compact rows as the Messenger Clubs tab. */
 @media (max-width:767px) {
+    .site-page-content:has(.cg-discovery) { padding-top:0; }
+    .cg-discovery { padding-top:10px; }
+    .cg-discovery > .community-page-banner { margin-top:0; }
     .cg-discovery .cg-catalog { display:block; margin-left:-16px; margin-right:-16px; background:#fff; border-top:1px solid #f0edef; border-bottom:1px solid #f0edef; }
     .cg-discovery .cg-group-card { position:relative; display:grid; grid-template-columns:52px minmax(0,1fr) 28px; grid-template-rows:auto auto auto; align-items:center; column-gap:12px; row-gap:2px; min-height:80px; padding:12px 16px; border:0; border-radius:0; background:#fff; box-shadow:none; }
     .cg-discovery .cg-group-card + .cg-group-card { border-top:1px solid #f0edef; }

@@ -45,15 +45,15 @@ $ic_close  = '<path d="M6 6l12 12M18 6L6 18"/>';
                         <?php if ($tuoi): ?>
                             <p class="hm-sug-mobile-age"><?= tk_icon('calendar') ?><span><?= (int) $tuoi ?> tuổi</span></p>
                         <?php endif; ?>
-                        <?php if (isset($m['distance_km']) && is_numeric($m['distance_km'])): ?>
-                            <p class="hm-sug-mobile-distance">
-                                <?php if (!empty($m['distance_same_province']) && empty($m['distance_real'])): ?>
-                                    Cùng khu vực<?= !empty($m['province_name']) ? ' · ' . e($m['province_name']) : '' ?>
-                                <?php else: ?>
-                                    Ước tính · Cách bạn <?= (float)$m['distance_km'] < 1 ? 'dưới 1' : number_format(round((float)$m['distance_km']), 0, ',', '.') ?> km
-                                <?php endif; ?>
-                            </p>
-                        <?php endif; ?>
+                        <p class="hm-sug-mobile-distance">
+                            <?php if (empty($user) || !isset($m['distance_km']) || !is_numeric($m['distance_km'])): ?>
+                                Chưa rõ khoảng cách
+                            <?php elseif (!empty($m['distance_same_province']) && empty($m['distance_real'])): ?>
+                                Cùng khu vực<?= !empty($m['province_name']) ? ' · ' . e($m['province_name']) : '' ?>
+                            <?php else: ?>
+                                Ước tính · Cách bạn <?= (float)$m['distance_km'] < 1 ? 'dưới 1' : number_format(round((float)$m['distance_km']), 0, ',', '.') ?> km
+                            <?php endif; ?>
+                        </p>
                     </div>
 
 
