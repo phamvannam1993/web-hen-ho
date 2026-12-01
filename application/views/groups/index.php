@@ -14,8 +14,9 @@
 <article class="cg-group-card"><div class="cg-card-head"><img src="<?= base_url($g['avatar'] ?: 'assets/images/' . ($g['identity_mode'] === 'guest' ? 'chat-guest.svg' : 'chat-community.svg')) ?>" alt="">
 <?php if ($g['identity_mode'] === 'guest'): ?><span class="cg-tag">Khách ẩn danh</span><?php endif; ?>
 </div><h2><?= e($g['name']) ?></h2>
-<div class="cg-card-meta"><span><?= number_format((int) $g['member_count'], 0, ',', '.') ?> thành viên · Điểm cống hiến: 1000<?= $g['status'] === 'readonly' ? ' · Chỉ đọc' : '' ?></span>
-<?php if ($g['last_activity_at']): ?><span>Hoạt động <?= e(time_ago($g['last_activity_at'])) ?></span><?php endif; ?></div>
+<div class="cg-card-meta"><span><?= number_format((int) $g['member_count'], 0, ',', '.') ?> thành viên<?= $g['status'] === 'readonly' ? ' · Chỉ đọc' : '' ?></span>
+<span>Cống hiến: 1000</span>
+<?php if ($g['last_activity_at']): ?><span class="cg-card-activity">Hoạt động <?= e(time_ago($g['last_activity_at'])) ?></span><?php endif; ?></div>
 <div class="cg-card-actions"><a class="cg-button" href="<?= site_url('clubs/' . $g['slug']) ?>" aria-label="<?= e('Mở nhóm ' . $g['name']) ?>">Mở nhóm <?= tk_icon('chevron-right', 'cg-icon') ?></a></div></article>
 <?php endforeach; ?></div>
 <?php if (!$groups): ?><p class="cg-empty">Chưa tìm thấy nhóm phù hợp. Thử đổi bộ lọc hoặc <a href="<?= site_url('clubs') ?>">xem tất cả nhóm</a>.</p><?php endif; ?>

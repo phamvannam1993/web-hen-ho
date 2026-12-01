@@ -39,8 +39,8 @@
     .home-mobile-task > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right; transform:translateX(12%); }
     .home-mobile-task::before { content:''; position:absolute; inset:0; z-index:1; background:linear-gradient(90deg,#fff1f5eb 0%,#fff1f5b3 38%,#fff1f54d 65%,transparent 88%); pointer-events:none; }
     .home-mobile-task > div { position: relative; z-index:2; width:100%; padding:12px; text-shadow:0 1px 2px #fff, 0 0 6px #ffffffe6; }
-    .home-mobile-task h2 { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.4; color: #a51e40; }
-    .home-mobile-task p { display:flex; align-items:center; gap:5px; margin:5px 0 0; font-size:11px; font-weight:700; line-height:1.5; color:#49303d; }
+    .home-mobile-task h2 { margin: 0; font-size: 14px; font-weight: 800; line-height: 1.4; color: #a51e40; }
+    .home-mobile-task p { display:flex; align-items:center; gap:5px; margin:5px 0 0; font-size:10px; font-weight:700; line-height:1.5; color:#49303d; }
     .home-mobile-task p span { min-width:0; }
     .home-mobile-task .tk-ic { display:block; flex-shrink:0; width:12px; height:12px; }
     /* Tạm ẩn khu lối tắt; giữ lại để có thể bật lại sau. */
@@ -86,14 +86,14 @@
     .home-mobile-banner-copy { padding-left:24px; }
     .home-mobile-banner-copy h1, .home-mobile-banner-copy h2 { font-size:28px; }
     .home-mobile-banner-copy p { font-size:14px; }
-    .home-mobile-task h2 { font-size:18px; }
+    .home-mobile-task h2 { font-size:16px; }
 }
 @media (prefers-reduced-motion:reduce) {
     .home-mobile-banner-images img, .home-mobile-dots button { transition:none; }
 }
 @media (max-width: 359px) {
     .home-mobile { padding-inline: 12px; }
-    .home-mobile-task h2 { font-size: 14px; }
+    .home-mobile-task h2 { font-size: 13px; }
     .home-mobile-task > div { padding:10px; }
     .home-mobile-task p { font-size:10px; }
     .home-mobile-task:last-child .tk-ic { width:12px; height:12px; }

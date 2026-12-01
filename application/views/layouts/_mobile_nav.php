@@ -20,7 +20,7 @@ $mobile_items = array(
             <li>
                 <?php if ($is_clubs): ?>
                 <a class="site-mobile-nav-clubs<?= $active ? ' is-active' : '' ?>" href="<?= site_url($item[0]) ?>" aria-label="Clubs"<?= $active ? ' aria-current="page"' : '' ?>>
-                    <img class="site-mobile-nav-clubs-icon" src="<?= base_url('assets/images/chat-guest.svg') ?>" width="56" height="56" alt="" aria-hidden="true">
+                    <img class="site-mobile-nav-clubs-icon" src="<?= base_url('assets/images/clubs-nav.svg') ?>" width="72" height="76" alt="" aria-hidden="true">
                 </a>
                 <?php else: ?>
                 <a href="<?= site_url($item[0]) ?>"<?= $active ? ' class="is-active" aria-current="page"' : '' ?>>
