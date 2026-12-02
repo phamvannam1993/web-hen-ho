@@ -16,7 +16,7 @@
 .tk-ob-av { display: flex; align-items: center; gap: 16px; margin: 14px 0 8px; flex-wrap: wrap; }
 .tk-ob-av img {
   width: 80px; height: 80px; border-radius: var(--tk-r-xl); object-fit: cover; display: block;
-  background: var(--tk-muted); box-shadow: 0 0 0 2px oklch(0.654 0.203 13.5 / 25%);
+  background: var(--tk-muted); box-shadow: 0 0 0 2px rgba(242, 74, 107, 0.25); box-shadow: 0 0 0 2px oklch(0.654 0.203 13.5 / 25%);
 }
 /* Ô chọn tệp thật nằm chồng, trong suốt, trên nút */
 .tk-ob-file { position: relative; overflow: hidden; }

@@ -5,7 +5,7 @@
 .tk-wl-bal__i { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 16px; border-radius: var(--tk-r); background: var(--tk-grad-blush); }
 .tk-wl-bal__ic { width: 48px; height: 48px; flex: 0 0 48px; display: grid; place-items: center; border-radius: 16px; }
 .tk-wl-bal__ic .tk-ic { width: 24px; height: 24px; }
-.tk-wl-bal__ic--gold { background: oklch(0.8 0.13 85 / 25%); color: var(--tk-gold-fg); }
+.tk-wl-bal__ic--gold { background: rgba(228, 183, 80, 0.25); background: oklch(0.8 0.13 85 / 25%); color: var(--tk-gold-fg); }
 .tk-wl-bal__ic--brand { background: var(--tk-grad-brand); color: #fff; }
 .tk-wl-bal__b { min-width: 0; }
 .tk-wl-bal__n { font-size: 24px; line-height: 32px; font-weight: 800; }
@@ -40,7 +40,7 @@
 .tk-wl-perks .tk-ic { width: 16px; height: 16px; margin-top: 2px; color: var(--tk-success); }
 .tk-wl-info, .tk-wl-bank {
   display: flex; gap: 8px; margin-top: 16px; padding: 12px; border-radius: var(--tk-r-md);
-  background: oklch(0.966 0.012 350 / 70%); font-size: 12px; line-height: 16px; color: var(--tk-muted-fg);
+  background: rgba(251, 241, 245, 0.7); background: oklch(0.966 0.012 350 / 70%); font-size: 12px; line-height: 16px; color: var(--tk-muted-fg);
 }
 .tk-wl-info .tk-ic, .tk-wl-bank .tk-ic { width: 16px; height: 16px; margin-top: 0; }
 .tk-wl-bank b { color: var(--tk-fg); font-weight: 600; }

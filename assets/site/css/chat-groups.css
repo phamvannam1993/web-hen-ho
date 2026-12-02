@@ -533,7 +533,7 @@ body.is-group-chat-page { height:100dvh; overflow:hidden; overscroll-behavior:no
 .cg-profile-theme-phoenix { --frame-accent:#ffca95; --frame-glow:#ff784c; --frame-dark:#301320; --frame-banner:linear-gradient(135deg,#381224,#a33135 55%,#713c27); }
 .cg-anonymous-profile:is(.cg-profile-theme-celestial,.cg-profile-theme-imperial,.cg-profile-theme-phoenix) {
     border-color:var(--frame-accent); background:linear-gradient(150deg,var(--frame-dark),#13192c);
-    box-shadow:0 0 0 3px color-mix(in srgb,var(--frame-glow) 20%,transparent),0 0 36px color-mix(in srgb,var(--frame-glow) 30%,transparent),0 24px 80px #100d2480;
+    box-shadow:0 0 36px var(--frame-glow),0 24px 80px #100d2480;
 }
 :is(.cg-profile-theme-celestial,.cg-profile-theme-imperial,.cg-profile-theme-phoenix) .cg-profile-banner {
     height:128px; background:radial-gradient(circle at 20% 25%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 65% 50%,#fff8 0 1px,transparent 2px),radial-gradient(circle at 85% 75%,#fff6 0 1px,transparent 2px),var(--frame-banner);
@@ -636,4 +636,10 @@ body.is-group-chat-page { height:100dvh; overflow:hidden; overscroll-behavior:no
     .cg-discovery .cg-card-actions .cg-button .cg-icon { width:17px; height:17px; }
     .cg-discovery .cg-card-actions .cg-button::after { content:''; position:absolute; inset:0; }
     .cg-discovery .cg-card-actions .cg-button:focus-visible::after { outline:2px solid var(--cg-brand); outline-offset:-2px; }
+}
+
+@supports (color: color-mix(in srgb, #fff, #000)) {
+    .cg-anonymous-profile:is(.cg-profile-theme-celestial,.cg-profile-theme-imperial,.cg-profile-theme-phoenix) {
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--frame-glow) 20%,transparent),0 0 36px color-mix(in srgb,var(--frame-glow) 30%,transparent),0 24px 80px #100d2480;
+    }
 }

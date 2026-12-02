@@ -52,6 +52,7 @@ class M_user extends CI_Model
             'province_id'   => $input['province_id'] ?: null,
             'status'        => setting('auto_approve_user', '1') === '1' ? 'active' : 'pending',
             'coin_balance'  => $bonus,
+            'charge_enabled' => 0,
             'is_vip'        => 1,
             'vip_expired_at' => date('Y-m-d H:i:s', strtotime('+30 days')),
         ));

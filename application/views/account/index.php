@@ -52,6 +52,18 @@ $features = array_merge($features, array(
                 </div>
                 <?php endif; ?>
             </div>
+            <form class="account-hub-earnings" method="post" action="<?= site_url('tai-khoan/kiem-tien') ?>" data-earnings-form>
+                <input type="hidden" name="earnings_token" value="<?= e($earnings_token ?? '') ?>">
+                <label class="account-hub-earnings-toggle">
+                    <strong>Bật kiếm tiền</strong>
+                    <span class="tk-switch">
+                        <input type="checkbox" role="switch" name="charge_enabled" value="1" <?= !empty($me['charge_enabled']) ? 'checked' : '' ?>>
+                        <span class="tk-switch__track"></span><span class="tk-switch__knob"></span>
+                    </span>
+                </label>
+                <p class="account-hub-earnings-status" role="status" aria-live="polite" data-earnings-status></p>
+                <noscript><button type="submit">Lưu trạng thái kiếm tiền</button></noscript>
+            </form>
         </div>
         <nav class="account-hub-stats" aria-label="Thống kê kết nối">
             <?php foreach ($stats as $stat): ?>
@@ -104,3 +116,4 @@ $features = array_merge($features, array(
 
     <a class="account-hub-logout" href="<?= site_url('dang-xuat') ?>"><?= tk_icon('logout') ?>Đăng xuất</a>
 </div>
+<script defer src="<?= base_url('assets/site/js/account-earnings.js') ?>?v=<?= filemtime(FCPATH . 'assets/site/js/account-earnings.js') ?>"></script>

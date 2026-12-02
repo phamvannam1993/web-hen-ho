@@ -9,7 +9,7 @@
 
 .tk-pf-lock {
   display: flex; gap: 8px; padding: 12px; border-radius: var(--tk-r-md);
-  background: oklch(0.966 0.012 350 / 70%); font-size: 12px; line-height: 16px; color: var(--tk-muted-fg);
+  background: rgba(251, 241, 245, 0.7); background: oklch(0.966 0.012 350 / 70%); font-size: 12px; line-height: 16px; color: var(--tk-muted-fg);
 }
 .tk-pf-lock .tk-ic { width: 16px; height: 16px; }
 
@@ -35,4 +35,4 @@
   .tk-pf-acts { flex-direction: column; align-items: stretch; }
   .tk-pf-acts__btns { display: grid; grid-template-columns: 1fr 2fr; }
 }
-.tk-pf-imgs .tk-pill { background-color: rgb(255 255 255 / 90%); backdrop-filter: blur(6px); }
+.tk-pf-imgs .tk-pill { background-color: rgba(255, 255, 255, 0.9); backdrop-filter: blur(6px); }

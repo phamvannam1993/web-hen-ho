@@ -133,7 +133,7 @@ body.is-messages-page .tk-ms-inbox-panel .tk-ms-private-content { overflow:visib
 .tk-ms-hello {
   align-self: center; margin: auto 0; padding: 28px 20px; width: min(100%, 340px);
   text-align: center; border: 1px solid var(--tk-border); border-radius: var(--tk-r);
-  background: rgb(255 255 255 / 85%); box-shadow: var(--tk-shadow);
+  background: rgba(255, 255, 255, 0.85); box-shadow: var(--tk-shadow);
 }
 .tk-ms-hello__icon { display: block; margin-bottom: 12px; font-size: 44px; line-height: 1.2; }
 .tk-ms-hello strong { display: block; font-size: 16px; }
@@ -147,7 +147,7 @@ body.is-messages-page .tk-ms-inbox-panel .tk-ms-private-content { overflow:visib
   padding: 7px 12px; border-radius: var(--tk-r);
   background: var(--tk-card); color: var(--tk-fg);
   font-size: 12px; line-height: 1.6;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   overflow-wrap: anywhere;
 }
 .tk-ms .chat-msg.mine { align-self: flex-end; background: var(--tk-grad-brand); color: #fff; }

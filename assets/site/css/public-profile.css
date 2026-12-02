@@ -1,19 +1,34 @@
-.site-page-content:has(> .public-profile) { padding-top: 0; background: oklch(0.986 0.009 356); }
+.site-page-content:has(> .public-profile) { padding-top: 0; background: #fff8fb; background: oklch(0.986 0.009 356); }
 .public-profile {
-    --pink: oklch(0.654 0.203 13.5);
-    --pink-dark: oklch(0.5 0.17 13);
-    --ink: oklch(0.255 0.016 300);
-    --muted: oklch(0.55 0.021 320);
-    --line: oklch(0.925 0.012 350);
-    --bg: oklch(0.955 0.024 8);
+    --pink: #f24a6b;
+    --pink-dark: #ae2747;
+    --ink: #24212a;
+    --muted: #776e79;
+    --line: #ede3e7;
+    --bg: #ffeaed;
     --card: #fff;
-    --pp-secondary: oklch(0.966 0.012 350);
-    --pp-secondary-ink: oklch(0.34 0.04 350);
+    --pp-secondary: #fbf1f5;
+    --pp-secondary-ink: #482f3b;
     --pp-radius: 18px;
     width: min(1200px, 100% - 32px); max-width: 1200px; padding: 0 0 40px; color: var(--ink);
     font-family: "Be Vietnam Pro", "Inter", ui-sans-serif, system-ui, sans-serif;
     font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;
 }
+/* Enhance colors only when the browser can render them. */
+@supports (color: oklch(0.5 0.1 13)) {
+    .public-profile {
+        --pink: oklch(0.654 0.203 13.5);
+        --pink-dark: oklch(0.5 0.17 13);
+        --ink: oklch(0.255 0.016 300);
+        --muted: oklch(0.55 0.021 320);
+        --line: oklch(0.925 0.012 350);
+        --bg: oklch(0.955 0.024 8);
+        --card: #fff;
+        --pp-secondary: oklch(0.966 0.012 350);
+        --pp-secondary-ink: oklch(0.34 0.04 350);
+    }
+}
+
 .public-profile :is(button, textarea, input) { font-family: inherit; }
 .pp-breadcrumb { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; font-size: 12px; color: var(--muted); }
 .pp-breadcrumb a { color: inherit; }
@@ -44,14 +59,15 @@
 .public-profile .profile-tags span { font-size: 12px; padding: 0; border: 0; background: transparent; color: var(--muted); border-radius: 0; }
 .public-profile .profile-tags span + span::before { content: '·'; margin: 0 6px; }
 .public-profile .profile-tags :is(.tag-vip, .tag-verified) { padding: 2px 7px; margin-left: 6px; border-radius: 999px; font-size: 10px; font-weight: 600; }
-.public-profile .profile-tags .tag-vip { color: oklch(0.3 0.05 85); background: oklch(0.8 0.13 85 / .25); }
-.public-profile .profile-tags .tag-verified { color: oklch(0.45 0.12 155); background: oklch(0.64 0.14 155 / .15); }
+.public-profile .profile-tags .tag-vip { color: #392c0c; color: oklch(0.3 0.05 85); background: rgba(228, 183, 80, .25); background: oklch(0.8 0.13 85 / .25); }
+.public-profile .profile-tags .tag-verified { color: #006836; color: oklch(0.45 0.12 155); background: rgba(47, 164, 101, .15); background: oklch(0.64 0.14 155 / .15); }
 .public-profile .profile-tags :is(.tag-vip, .tag-verified)::before { content: none; }
 .public-profile .profile-active { font-size: 11px; margin: 12px 0; }
 .public-profile .profile-actions { display: flex; gap: 8px; flex-wrap: wrap; max-width: none; margin-top: 16px; }
 .public-profile .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 32px; padding: 0 14px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.5; text-decoration: none; transition: background-color .15s, color .15s, box-shadow .15s; }
 .public-profile .btn-primary { background: var(--pink); color: #fff; box-shadow: 0 1px 2px #0000000d; }
-.public-profile .btn-primary:hover { background: oklch(0.654 0.203 13.5 / .9); }
+.public-profile .btn-like-toggle .ic { fill:currentColor; filter:none; }
+.public-profile .btn-primary:hover { background: rgba(242, 74, 107, .9); background: oklch(0.654 0.203 13.5 / .9); }
 .public-profile .profile-actions .btn { flex: 1; font-size: 12px; height: 32px; min-height: 32px; padding: 0 10px; border-radius: 999px; }
 .public-profile .profile-actions .btn .ic { width: 14px; height: 14px; flex-basis: 14px; }
 .public-profile .profile-actions .btn-ghost { flex-basis: 100%; background: transparent; color: var(--muted); height: 25px; }
@@ -93,14 +109,14 @@
 .pp-about-facts h3 { margin: 0; font-size: 11px; font-weight: 600; }
 .pp-about-facts p { margin: 4px 0 0; }
 .pp-interests { display: flex; flex-wrap: wrap; gap: 8px; }
-.pp-interests span { padding: 8px 12px; background: color-mix(in srgb, var(--pp-secondary) 60%, transparent); border: 1px solid var(--line); border-radius: var(--pp-radius); font-size: 12px; }
+.pp-interests span { padding: 8px 12px; background: rgba(251, 241, 245, .6); border: 1px solid var(--line); border-radius: var(--pp-radius); font-size: 12px; }
 .public-profile .profile-section { padding: 0; }
 .public-profile .profile-section > .info-heading { display: none; }
 .public-profile .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .public-profile .photo-grid img { width: 100%; aspect-ratio: 1; height: auto; object-fit: cover; border-radius: var(--pp-radius); }
 .public-profile .info-heading { padding-left: 0; }
 .public-profile .info-heading::before { display: none; }
-.public-profile .fact-cta { background: color-mix(in srgb, var(--bg) 60%, transparent); border: 1px solid oklch(0.654 0.203 13.5 / .2); border-radius: var(--pp-radius); padding: 16px; margin-bottom: 16px; }
+.public-profile .fact-cta { background: rgba(255, 234, 237, .6); border: 1px solid rgba(242, 74, 107, .2); border: 1px solid oklch(0.654 0.203 13.5 / .2); border-radius: var(--pp-radius); padding: 16px; margin-bottom: 16px; }
 .public-profile .fact-cta-btns { display: grid; gap: 8px; }
 .public-profile .fact-cta .btn { font-size: 12px; width: 100%; border-radius: 999px; }
 .public-profile .area-chips { display: flex; flex-direction: column; gap: 2px; }
@@ -122,7 +138,7 @@
 /* The profile column is narrower than the main discovery grid. */
 #pp-posts .card-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 #pp-posts .post-card { display: flex; flex-direction: row; align-items: stretch; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--pp-radius); background: var(--card); box-shadow: none; transition: border-color .15s, background-color .15s; }
-#pp-posts .post-card:hover { border-color: color-mix(in srgb, var(--pink) 35%, var(--line)); background: color-mix(in srgb, var(--pp-secondary) 30%, var(--card)); }
+#pp-posts .post-card:hover { border-color: #efadbc; background: #fefbfc; }
 #pp-posts .post-thumb { flex: 0 0 120px; width: 120px; min-height: 136px; overflow: hidden; }
 #pp-posts .post-thumb img { display: block; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
 #pp-posts .post-body { display: flex; flex: 1; flex-direction: column; justify-content: center; min-width: 0; padding: 14px 16px; }
@@ -135,11 +151,11 @@
 #pp-posts .post-meta .heart { color: var(--pink); }
 #pp-posts .post-date { display: block; left: 6px; bottom: 6px; padding: 3px 6px; border-radius: 999px; background: #ffffffed; color: var(--ink); font-size: 9px; font-style: normal; text-shadow: none; }
 #pp-posts :is(.badge-verified, .badge-featured) { top: 6px; padding: 3px 6px; border-radius: 999px; font-size: 9px; line-height: 1.5; }
-#pp-posts .badge-verified { left: 6px; right: auto; background: oklch(0.45 0.12 155); }
-#pp-posts .badge-featured { right: 6px; left: auto; background: oklch(0.8 0.13 85); color: oklch(0.3 0.05 85); }
+#pp-posts .badge-verified { left: 6px; right: auto; background: #006836; background: oklch(0.45 0.12 155); }
+#pp-posts .badge-featured { right: 6px; left: auto; background: #e4b750; background: oklch(0.8 0.13 85); color: #392c0c; color: oklch(0.3 0.05 85); }
 #pp-posts .post-thumb:has(.badge-verified) .badge-featured { top: 30px; }
 .pp-posts-empty { padding: 24px 12px; text-align: center; }
-.pp-posts-empty > .pp-icon { width: 32px; height: 32px; color: color-mix(in srgb, var(--muted) 50%, transparent); }
+.pp-posts-empty > .pp-icon { width: 32px; height: 32px; color: rgba(119, 110, 121, .5); }
 .pp-posts-empty h3 { margin: 12px 0 4px; font-size: 14px; font-weight: 600; }
 .pp-posts-empty p { margin: 0; font-size: 12px; }
 @media (max-width: 639px) {
@@ -215,7 +231,7 @@
 .public-profile .pp-framed .matched-note { color:#d8cedd; }
 .public-profile .pp-framed .profile-actions .btn-ghost { background:#ffffff12; color:#f9f0f5; }
 .public-profile .pp-framed .profile-actions .btn-blue-outline { background:transparent; border-color:var(--pf-accent); color:var(--pf-accent); }
-.public-profile :is(.pp-frame-celestial,.pp-frame-imperial,.pp-frame-phoenix) { box-shadow:0 0 0 3px color-mix(in srgb,var(--pf-glow) 15%,transparent),0 0 24px color-mix(in srgb,var(--pf-glow) 20%,transparent); }
+.public-profile :is(.pp-frame-celestial,.pp-frame-imperial,.pp-frame-phoenix) { box-shadow:0 0 24px var(--pf-glow); }
 .public-profile :is(.pp-frame-celestial,.pp-frame-imperial,.pp-frame-phoenix) .profile-photo { border:3px double var(--pf-accent); box-shadow:0 0 0 4px var(--pf-dark),0 0 0 6px var(--pf-accent),0 0 22px var(--pf-glow); }
 .pp-frame-celestial .pp-mini-cover { background:radial-gradient(circle at 20% 25%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 65% 50%,#fff8 0 1px,transparent 2px),var(--pf-banner); background-size:67px 61px,103px 89px,100% 100%; }
 .pp-frame-imperial .pp-mini-cover { background:repeating-linear-gradient(45deg,transparent 0 24px,#ffe3a012 25px 26px,transparent 27px 48px),var(--pf-banner); }
@@ -252,3 +268,12 @@
 .pp-frame-halloween .profile-photo::after { content:''; position:absolute; inset:-22.73%; background:url('../images/profile-frames/halloween/avatar-frame.webp') center/contain no-repeat; pointer-events:none; }
 .public-profile .pp-frame-halloween .profile-photo img { border:0; }
 .pp-frame-halloween .profile-actions .btn-primary { background:#f3ae56; color:#211523; }
+
+/* var() defers color validation; guard color-mix so legacy fallbacks survive. */
+@supports (color: color-mix(in srgb, #fff, #000)) {
+    .pp-interests span { background:color-mix(in srgb, var(--pp-secondary) 60%, transparent); }
+    .public-profile .fact-cta { background:color-mix(in srgb, var(--bg) 60%, transparent); }
+    #pp-posts .post-card:hover { border-color:color-mix(in srgb, var(--pink) 35%, var(--line)); background:color-mix(in srgb, var(--pp-secondary) 30%, var(--card)); }
+    .pp-posts-empty > .pp-icon { color:color-mix(in srgb, var(--muted) 50%, transparent); }
+    .public-profile :is(.pp-frame-celestial,.pp-frame-imperial,.pp-frame-phoenix) { box-shadow:0 0 0 3px color-mix(in srgb,var(--pf-glow) 15%,transparent),0 0 24px color-mix(in srgb,var(--pf-glow) 20%,transparent); }
+}

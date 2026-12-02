@@ -32,14 +32,14 @@ $home_banner_slides = array(
     </section>
 
     <section class="home-mobile-tasks" aria-label="Hoạt động mỗi ngày">
-        <a class="home-mobile-task" href="<?= site_url('clubs') ?>">
+        <div class="home-mobile-task">
             <img src="<?= base_url('assets/site/img/home-mobile/banner-chats-20261121.jpg') ?>" width="1152" height="576" alt="" loading="lazy">
             <div><h2>Phần thưởng</h2><p aria-label="Thời gian: từ 1.12 đến 31.12"><?= tk_icon('clock') ?><span>1.12 – 31.12</span></p><p aria-label="128 người tham gia"><?= tk_icon('users') ?><span>128</span></p></div>
-        </a>
-        <a class="home-mobile-task" href="<?= site_url('tai-khoan/chuoi') ?>">
+        </div>
+        <div class="home-mobile-task">
             <img src="<?= base_url('assets/site/img/home-mobile/banner-rank-20261121.jpg') ?>" width="992" height="672" alt="" loading="lazy">
             <div><h2>Điểm tích luỹ</h2><p aria-label="Thời gian: từ 1.12 đến 31.12"><?= tk_icon('clock') ?><span>1.12 – 31.12</span></p><p aria-label="256 người tham gia"><?= tk_icon('users') ?><span>256</span></p></div>
-        </a>
+        </div>
     </section>
 
     <nav class="home-mobile-shortcuts" aria-label="Khám phá tính năng">

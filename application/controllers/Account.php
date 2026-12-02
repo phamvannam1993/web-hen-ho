@@ -19,7 +19,13 @@ class Account extends Member_Controller
     public function index()
     {
         $me = $this->auth->user();
+        $earnings_token = $this->session->userdata('earnings_token');
+        if (!$earnings_token) {
+            $earnings_token = bin2hex(random_bytes(32));
+            $this->session->set_userdata('earnings_token', $earnings_token);
+        }
         $this->render('account/index', array(
+            'earnings_token' => $earnings_token,
             'title'         => 'Tài khoản của tôi',
             'me'            => $me,
             'post_count'    => $this->db->where('user_id', $me['id'])->where('deleted_at', null)->count_all_results('posts'),
@@ -30,6 +36,28 @@ class Account extends Member_Controller
             'unread_msg'    => $this->m_interaction->unread_count($me['id']),
             'unread_noti'   => $this->m_notification->unread_count($me['id']),
         ));
+    }
+
+    public function earnings()
+    {
+        if ($this->input->method() !== 'post') { show_404(); return; }
+        $token = $this->session->userdata('earnings_token');
+        $given = $this->input->post('earnings_token');
+        if (!is_string($token) || $token === '' || !is_string($given) || !hash_equals($token, $given)) {
+            show_error('Phiên đã thay đổi. Hãy tải lại trang.', 403); return;
+        }
+        $value = $this->input->post('charge_enabled');
+        if (!in_array($value, array(null, '0', '1'), true)) {
+            show_error('Trạng thái không hợp lệ.', 422); return;
+        }
+        $enabled = $value === '1' ? 1 : 0;
+        if (!$this->db->where('id', $this->auth->id())->update('users', array('charge_enabled' => $enabled))) {
+            show_error('Chưa lưu được. Vui lòng thử lại.', 503); return;
+        }
+        if ($this->input->is_ajax_request()) {
+            return $this->json(array('ok' => true, 'enabled' => (bool) $enabled));
+        }
+        redirect('tai-khoan');
     }
 
     /** Cập nhật hồ sơ cá nhân + tiêu chí tìm kiếm. */
@@ -167,7 +195,6 @@ class Account extends Member_Controller
                     $data['super_unlimited_vip'] = $this->input->post('super_unlimited_vip') === '1' ? 1 : 0;
                 }
                 if ($this->input->post('profile_access_settings')==='1') {
-                $data['charge_enabled'] = $this->input->post('charge_enabled') === '1' ? 1 : 0;
                 $data['contact_vip_required'] = $this->input->post('contact_vip_required') === '1' ? 1 : 0;
                 $sharedEmail=trim((string)$this->input->post('shared_email',true));
                 $data['shared_email'] = filter_var($sharedEmail,FILTER_VALIDATE_EMAIL) ? $sharedEmail : null;

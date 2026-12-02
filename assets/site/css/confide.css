@@ -1,5 +1,5 @@
 .container.confide-page { max-width: 740px; }
-.confide-page .confide-head { padding: 16px; background: linear-gradient(110deg, #fff5f7, #f6cbd5); border: 1px solid #eab3c1; border-radius: 8px; box-shadow: 0 3px 12px rgb(145 39 65 / 9%); }
+.confide-page .confide-head { padding: 16px; background: linear-gradient(110deg, #fff5f7, #f6cbd5); border: 1px solid #eab3c1; border-radius: 8px; box-shadow: 0 3px 12px rgba(145, 39, 65, 0.09); }
 .confide-page .confide-head h1 { color: #34212a; }
 .confide-page .confide-head p { color: #70515e; }
 @media (max-width: 720px) {

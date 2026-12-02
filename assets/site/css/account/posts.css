@@ -19,12 +19,12 @@
 .tk-ps-item__m .tk-ic { width: 13px; height: 13px; }
 .tk-ps-item__why {
   margin-top: 8px; display: flex; gap: 6px; padding: 8px 10px; border-radius: var(--tk-r-sm);
-  background: oklch(0.585 0.22 25 / 8%); color: oklch(0.48 0.19 25); font-size: 12px; line-height: 16px;
+  background: rgba(225, 35, 48, 0.08); background: oklch(0.585 0.22 25 / 8%); color: #b00a1d; color: oklch(0.48 0.19 25); font-size: 12px; line-height: 16px;
 }
 .tk-ps-item__why .tk-ic { width: 14px; height: 14px; margin-top: 1px; }
 .tk-ps-item__acts { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; }
 .tk-ps-del { color: var(--tk-danger); }
-.tk-ps-del:hover { background: oklch(0.585 0.22 25 / 10%); color: var(--tk-danger); }
+.tk-ps-del:hover { background: rgba(225, 35, 48, 0.1); background: oklch(0.585 0.22 25 / 10%); color: var(--tk-danger); }
 
 @media (max-width: 639.98px) {
   .tk-ps-item { flex-wrap: wrap; }

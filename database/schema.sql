@@ -266,7 +266,7 @@ CREATE TABLE `users` (
   `vip_expired_at`  DATETIME DEFAULT NULL,
   `coin_balance`    INT NOT NULL DEFAULT 0,
   `transferable_coin_balance` INT NOT NULL DEFAULT 0,
-  `charge_enabled` TINYINT NOT NULL DEFAULT 1,
+  `charge_enabled` TINYINT NOT NULL DEFAULT 0,
   `contact_vip_required` TINYINT NOT NULL DEFAULT 1,
   `shared_phone` VARCHAR(40) DEFAULT NULL,
   `shared_zalo` VARCHAR(100) DEFAULT NULL,

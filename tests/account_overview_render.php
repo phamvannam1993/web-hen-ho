@@ -28,6 +28,10 @@ function render_account_overview($overrides = array(), $posts = false)
 }
 function overview_check($condition, $message) { if (!$condition) throw new RuntimeException($message); }
 $html = render_account_overview();
+preg_match('/<input[^>]*name="charge_enabled"[^>]*>/', $html, $earnings_switch);
+overview_check(!empty($earnings_switch) && !str_contains($earnings_switch[0], 'checked'), 'Earnings default off when no preference exists');
+preg_match('/<input[^>]*name="charge_enabled"[^>]*>/', render_account_overview(array('charge_enabled'=>1)), $enabled_switch);
+overview_check(str_contains($enabled_switch[0], 'checked') && str_contains($html, 'Bật kiếm tiền'), 'Account menu reflects explicit earnings opt-in');
 overview_check(str_contains($html,'Nguyễn Minh Anh &lt;test&gt;') && !str_contains($html,'Anh <test>'), 'Names must be escaped');
 foreach (array('45','103','26','0') as $value) overview_check(str_contains($html,'<strong>'.$value.'</strong>'), 'Connection totals must use full supplied counts');
 foreach (array('/tai-khoan/ho-so','/tai-khoan/anh','/messenger','/tai-khoan/nap-xu','/tai-khoan/chuoi',

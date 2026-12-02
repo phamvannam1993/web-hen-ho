@@ -39,14 +39,14 @@
   background: var(--tk-card); opacity: .8;
 }
 .tk-sk-badge.is-on { border-color: var(--tk-primary); background: var(--tk-accent); opacity: 1; }
-.tk-sk-badge.is-next { border-color: var(--tk-gold); background: oklch(0.8 0.13 85 / 10%); opacity: 1; }
+.tk-sk-badge.is-next { border-color: var(--tk-gold); background: rgba(228, 183, 80, 0.1); background: oklch(0.8 0.13 85 / 10%); opacity: 1; }
 .tk-sk-badge__ic {
   width: 48px; height: 48px; flex: 0 0 48px; display: grid; place-items: center;
   border-radius: 16px; background: var(--tk-secondary); color: var(--tk-muted-fg);
 }
 .tk-sk-badge__ic .tk-ic { width: 20px; height: 20px; }
 .tk-sk-badge.is-on .tk-sk-badge__ic { background: var(--tk-grad-brand); color: #fff; }
-.tk-sk-badge.is-next .tk-sk-badge__ic { background: oklch(0.8 0.13 85 / 30%); color: var(--tk-gold-fg); }
+.tk-sk-badge.is-next .tk-sk-badge__ic { background: rgba(228, 183, 80, 0.3); background: oklch(0.8 0.13 85 / 30%); color: var(--tk-gold-fg); }
 .tk-sk-badge__b { min-width: 0; }
 .tk-sk-badge__n { font-size: 14px; line-height: 20px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tk-sk-badge__d { font-size: 12px; line-height: 16px; color: var(--tk-muted-fg); }

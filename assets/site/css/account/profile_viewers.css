@@ -8,7 +8,7 @@
 .tk-pv-av.is-locked .tk-avatar { filter: blur(6px); }
 .tk-pv-lock {
   position: absolute; inset: 0; display: grid; place-items: center;
-  border-radius: 999px; background: oklch(0.255 0.016 300 / 20%); color: #fff;
+  border-radius: 999px; background: rgba(36, 33, 42, 0.2); background: oklch(0.255 0.016 300 / 20%); color: #fff;
 }
 .tk-pv-lock .tk-ic { width: 16px; height: 16px; }
 .tk-pv-b { min-width: 0; }

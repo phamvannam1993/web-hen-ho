@@ -74,3 +74,15 @@ restore_error_handler();
 verify_payment((int) wallet(1)['coin_balance'] === 100 && wallet(2)['coin_balance'] === $beforeOwner
     && !$model->purchased(1, 2), 'Rollback restores both wallets');
 echo "PASS: all coin sources pay, exact balance, insufficient funds, balanced ledger, duplicate confirmation and atomic rollback.\n";
+$db->query('DROP TRIGGER fail_payment');
+$db->where('id', 2)->update('users', array('charge_enabled'=>0));
+$free = $model->quote(wallet(2), 1);
+verify_payment($free['cost'] === 0 && $model->can_detail(wallet(2), 1), 'Earnings disabled gives free detail access');
+verify_payment($model->purchase(2, 1, $free['version'])['charged'] === 0
+    && (int) wallet(1)['coin_balance'] === 100 && wallet(2)['coin_balance'] === $beforeOwner
+    && $db->count_all_results('coin_transactions') === 0, 'Disabled earnings never transfers coins');
+$db->where('id', 2)->update('users', array('charge_enabled'=>1));
+verify_payment($model->quote(wallet(2), 1)['cost'] === 20, 'Explicit opt-in restores charging');
+try { $model->purchase(2, 1, $free['version']); throw new Exception('Expected stale quote rejection'); }
+catch (RuntimeException $e) { verify_payment($e->getCode() === 409, 'Preference change invalidates a stale purchase quote'); }
+echo "PASS: opt-out prevents charges and opt-in requires a fresh purchase quote.\n";
