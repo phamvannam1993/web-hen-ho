@@ -308,6 +308,8 @@ class M_chat_group extends CI_Model
             'avatar' => $group['avatar'] ? base_url($group['avatar']) : base_url('assets/images/' . ($group['identity_mode'] === 'guest' ? 'chat-guest.svg' : 'chat-community.svg')),
             'online' => (int) $this->db->where('group_id', $group['id'])->where('is_banned', 0)
                 ->where('last_active_at >', date('Y-m-d H:i:s', time() - 45))->count_all_results('chat_group_people'),
+            // Tổng thành viên (không tính người bị cấm) — thẻ nhóm trên app hiện số này thay cho số online, như trang /clubs.
+            'member_count' => (int) $this->db->where('group_id', $group['id'])->where('is_banned', 0)->count_all_results('chat_group_people'),
             'following' => $p && (bool) $p['is_following'] && !$p['is_hidden'], 'notifications' => !$p || (bool) $p['notifications_enabled'],
             'unread' => $unread, 'last' => $last ? ($last['type'] === 'image' ? 'Hình ảnh' : mb_substr($last['content'], 0, 100)) : '',
             'last_at' => $last ? $last['created_at'] : null,

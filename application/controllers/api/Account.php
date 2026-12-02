@@ -38,10 +38,12 @@ class Account extends Api_Controller
             'vip_until' => $this->la_vip() && $this->me['vip_expired_at']
                 ? date('d/m/Y', strtotime($this->me['vip_expired_at'])) : null,
             'streak'    => (int) $s['current_streak'],
+            'charge_enabled' => !empty($this->me['charge_enabled']),
             'completion' => tk_ho_so_day_du($this->me)['phan_tram'],
             'missing'   => $this->m_user->thieu_thong_tin($id),
             'counts'    => array(
                 'liked_me'      => $this->m_interaction->liked_me_count($id),
+                'my_liked'      => $this->m_interaction->my_likes_count($id),
                 'viewers'       => $this->m_interaction->viewer_count($id),
                 'matches'       => count($this->m_interaction->matches($id, 500)),
                 'messages'      => $this->m_interaction->unread_count($id),
@@ -276,6 +278,29 @@ class Account extends Api_Controller
         }
         $this->m_user->update_profile($this->me['id'], array('cover_image' => $path));
         return $this->ok(array('cover' => base_url($path), 'message' => 'Đã cập nhật ảnh bìa.'));
+    }
+
+    /**
+     * POST /api/account/earnings {charge_enabled: true|false} — nút "Bật kiếm tiền" đầu trang tài khoản
+     * (như tai-khoan/kiem-tien của web). Chỉ đổi charge_enabled; số dư, lịch sử, hồ sơ đã mua giữ nguyên.
+     */
+    public function earnings()
+    {
+        if (!$this->can_auth()) {
+            return;
+        }
+        if ($this->input->method() !== 'post') {
+            return $this->loi('Yêu cầu POST.', 405);
+        }
+        $v = $this->body('charge_enabled');
+        if (!in_array($v, array(true, false, 1, 0, '1', '0'), true)) {
+            return $this->loi('Trạng thái không hợp lệ.', 422);
+        }
+        $bat = in_array($v, array(true, 1, '1'), true) ? 1 : 0;
+        if (!$this->db->where('id', $this->me['id'])->update('users', array('charge_enabled' => $bat))) {
+            return $this->loi('Chưa lưu được. Vui lòng thử lại.', 503);
+        }
+        return $this->ok(array('charge_enabled' => (bool) $bat));
     }
 
     /**

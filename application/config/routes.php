@@ -81,6 +81,7 @@ $route['api/account/likes']               = 'api/account/likes';
 $route['api/account/likes/seen']          = 'api/account/likes_seen';
 $route['api/account/cover']               = 'api/account/cover';
 $route['api/account/location']            = 'api/account/location';
+$route['api/account/earnings']            = 'api/account/earnings';
 $route['api/online-members']              = 'api/chat/online_members';
 $route['api/account/notifications']       = 'api/account/notifications';
 $route['api/account/notifications/read']  = 'api/account/notifications_read';
