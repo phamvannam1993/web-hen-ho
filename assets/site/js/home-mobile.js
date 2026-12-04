@@ -30,7 +30,7 @@
             if (entries.some(function (entry) { return entry.isIntersecting; }) && !failed) loadMore();
         }, { rootMargin: '0px 0px 240px 0px' }) : null;
         function loadMore() {
-            if (loading || ended || !window.matchMedia('(max-width: 767px)').matches) return;
+            if (loading || ended) return;
             loading = true;
             failed = false;
             more.disabled = true;
@@ -77,11 +77,10 @@
     var images = banner.querySelectorAll('[data-home-banner-image]');
     var buttons = banner.querySelectorAll('[data-home-slide-to]');
     var activeSlide = 0, slideTimer, swipe = null, suppressClickUntil = 0;
-    var mobileBanner = window.matchMedia('(max-width: 767px)');
     var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     function scheduleSlide() {
         clearTimeout(slideTimer);
-        if (swipe || document.hidden || !mobileBanner.matches || reducedMotion.matches || banner.contains(document.activeElement)) return;
+        if (swipe || document.hidden || reducedMotion.matches || banner.contains(document.activeElement)) return;
         slideTimer = setTimeout(function () { showSlide((activeSlide + 1) % slides.length); }, 4000);
     }
     function showSlide(next) {
@@ -102,7 +101,7 @@
     });
     banner.addEventListener('touchstart', function (event) {
         swipe = null;
-        if (!mobileBanner.matches || event.touches.length !== 1) { scheduleSlide(); return; }
+        if (event.touches.length !== 1) { scheduleSlide(); return; }
         swipe = { x: event.touches[0].clientX, y: event.touches[0].clientY };
         clearTimeout(slideTimer);
     }, { passive: true });
@@ -131,7 +130,7 @@
     banner.addEventListener('focusin', function () { clearTimeout(slideTimer); });
     banner.addEventListener('focusout', function () { setTimeout(scheduleSlide, 0); });
     document.addEventListener('visibilitychange', scheduleSlide);
-    [mobileBanner, reducedMotion].forEach(function (query) {
+    [reducedMotion].forEach(function (query) {
         if (query.addEventListener) query.addEventListener('change', scheduleSlide);
         else if (query.addListener) query.addListener(scheduleSlide);
     });
