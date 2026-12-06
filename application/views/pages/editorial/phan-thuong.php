@@ -1,0 +1,4 @@
+<?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
+<p>Xem chuỗi hiện tại, phần thưởng theo mốc, huy hiệu và mốc tiếp theo ở <a href="<?= site_url('tai-khoan/chuoi') ?>">Chuỗi hoạt động</a>.</p>
+<ol><li>Đăng nhập và sử dụng website để hệ thống ghi nhận ngày hoạt động. Mỗi ngày chỉ tính một lần.</li><li>Hoạt động liên tiếp tăng chuỗi. Ngày được xác định theo giờ Việt Nam. Khi đủ mốc, hệ thống kiểm tra và tự cộng phần thưởng đủ điều kiện. Các mốc đã nhận có thể xem lại trong trang chuỗi.</li><li>Nếu có vật phẩm bảo vệ chuỗi, xem điều kiện sử dụng tại trang chuỗi. Tính năng này chỉ hỗ trợ trường hợp bỏ lỡ ngày theo điều kiện hiển thị.</li></ol>
+<p>Kiểm tra xu thưởng trong lịch sử <a href="<?= site_url('tai-khoan/nap-xu') ?>">Nạp xu / VIP</a>. Xu thưởng có thể dùng để mở hồ sơ trả phí cùng số dư khả dụng. Mỗi mốc chuỗi chỉ được trao một lần cho mỗi tài khoản.</p>

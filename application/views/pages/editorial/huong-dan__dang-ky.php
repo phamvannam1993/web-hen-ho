@@ -1,0 +1,5 @@
+<?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
+<ol><li>Vào <a href="<?= site_url('dang-ky') ?>">Đăng ký</a>, nhập tên hiển thị, email, mật khẩu, giới tính và ngày sinh. Thành viên phải đủ 18 tuổi.</li><li>Đọc và đồng ý với <a href="<?= site_url('noi-quy') ?>">nội quy</a>, rồi gửi biểu mẫu.</li><li>Nếu được yêu cầu xác thực, mở thư xác thực từ Saigon Cupid. Kiểm tra thư rác hoặc dùng nút gửi lại trên trang <a href="<?= site_url('xac-thuc') ?>">Xác thực email</a>.</li><li>Hoàn thiện hồ sơ. Lần sau dùng email và mật khẩu tại <a href="<?= site_url('dang-nhap') ?>">Đăng nhập</a>.</li></ol>
+<h2>Quên mật khẩu hoặc không nhận được thư</h2>
+<p>Vào <a href="<?= site_url('quen-mat-khau') ?>">Quên mật khẩu</a> và nhập email đăng ký. Mở liên kết mới nhất trong thư để đặt mật khẩu mới. Nếu liên kết hết hạn, gửi lại yêu cầu. Nếu email đã được dùng, thử đăng nhập hoặc khôi phục tài khoản trước khi tạo tài khoản khác.</p>
+<p>Nếu tài khoản bị khoá hoặc bạn mất quyền vào hộp thư, hãy liên hệ hỗ trợ từ kênh bạn còn truy cập được. Không gửi mật khẩu hoặc mã xác thực.</p>

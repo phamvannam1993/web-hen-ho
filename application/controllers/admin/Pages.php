@@ -19,9 +19,22 @@ class Pages extends Admin_Controller
         }
 
         if ($this->input->method() === 'post') {
+            $requested_slug = trim((string) $this->input->post('slug', true), " /");
+            if (isset(editorial_pages()[$requested_slug])) {
+                $this->db->where('slug', $requested_slug);
+                if ($id) $this->db->where('id !=', $id);
+                if ($this->db->count_all_results('pages') > 0) {
+                    set_flash('danger', 'Đường dẫn đã có. Vui lòng chỉnh sửa trang hiện tại.');
+                    redirect($id ? 'admin/pages/edit/' . $id : 'admin/pages/edit');
+                    return;
+                }
+                $slug = $requested_slug;
+            } else {
+                $slug = unique_slug('pages', $requested_slug ?: $this->input->post('title', true), $id);
+            }
             $data = array(
                 'title'     => $this->input->post('title', true),
-                'slug'      => unique_slug('pages', $this->input->post('slug', true) ?: $this->input->post('title', true), $id),
+                'slug'      => $slug,
                 'content'   => $this->input->post('content'),
                 'is_active' => (int) (bool) $this->input->post('is_active'),
             );

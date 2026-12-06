@@ -78,17 +78,8 @@ $guest_banner = !$user && empty($bare) && strpos($content_view, 'auth/') !== 0 &
 <?php
 /* Thanh trên cùng chỉ hiển thị mạng xã hội.
    Mục nào chưa khai trong Quản trị -> Cấu hình thì tự ẩn đi. */
-$mxh = array();
-foreach (array('facebook', 'instagram', 'youtube', 'tiktok') as $social_name) {
-    $social_url = trim($settings[$social_name . '_url'] ?? '');
-    if ($social_url === '') continue;
-    if (strpos($social_url, '//') === 0) $social_url = 'https:' . $social_url;
-    elseif (!preg_match('~^[a-z][a-z0-9+.-]*:~i', $social_url)) $social_url = 'https://' . $social_url;
-    if (filter_var($social_url, FILTER_VALIDATE_URL)
-        && in_array(strtolower(parse_url($social_url, PHP_URL_SCHEME) ?? ''), array('http', 'https'), true)) {
-        $mxh[$social_name] = $social_url;
-    }
-}
+$mxh = seo_social_urls($settings);
+$site_contact = editorial_contact($settings);
 ?>
 <div class="topbar">
     <div class="container topbar-inner">
@@ -214,12 +205,12 @@ foreach (array('facebook', 'instagram', 'youtube', 'tiktok') as $social_name) {
             array('url' => 'swipe-match',      'label' => 'Ghép đôi ẩn',   'match' => array('swipe-match')),
             array('url' => 'khu-vuc',       'label' => 'Khu vực',    'match' => array('khu-vuc')),
             array('url' => 'tin-tuc',       'label' => 'Sforum',   'match' => array('tin-tuc')),
-            array('url' => 'noi-quy',       'label' => 'Thông báo',    'match' => array('noi-quy', 'trang')),
+            array('url' => 'tro-giup',       'label' => 'Thông báo',    'match' => array('tro-giup', 'huong-dan')),
         );
         $seg1 = (string) $this->uri->segment(1);
         $nav_icons = array('' => 'home', 'hen-ho' => 'match', 'tam-su' => 'heart',
             'clubs' => 'message', 'swipe-match' => 'sparkles', 'khu-vuc' => 'pin',
-            'tin-tuc' => 'dashboard', 'noi-quy' => 'bell');
+            'tin-tuc' => 'dashboard', 'tro-giup' => 'info');
         // Trang tỉnh nay nằm ở gốc (/ha-noi) nên phải đối chiếu với danh mục tỉnh
         // để mục "Khu vực" vẫn sáng khi đang xem một tỉnh.
         if ($seg1 !== '' && in_array($seg1, array_column($provinces, 'slug'), true)) {
@@ -293,61 +284,33 @@ foreach (array('facebook', 'instagram', 'youtube', 'tiktok') as $social_name) {
             </div>
         </div>
 
-        <nav class="site-footer__policy-nav" aria-label="Liên kết chính sách">
-            <a href="<?= site_url('gioi-thieu') ?>">Về chúng tôi</a>
-            <a href="<?= site_url('noi-quy') ?>">Nội quy cộng đồng</a>
-            <a href="<?= site_url('dieu-khoan') ?>">Điều khoản sử dụng</a>
-            <a href="<?= site_url('an-toan') ?>">Hẹn hò an toàn</a>
-            <a href="<?= site_url('bao-mat') ?>">Chính sách bảo mật</a>
-            <a href="<?= site_url('contact-us') ?>">Liên hệ</a>
-        </nav>
-
         <div class="site-footer__line"></div>
-
         <div class="site-footer__middle">
             <div class="site-footer__links">
-                <div class="footer-col">
-                    <h3 class="footer-col__title">Về chúng tôi</h3>
-                    <ul class="footer-col__list">
-                        <li><a href="<?= site_url('gioi-thieu') ?>">Giới thiệu</a></li>
-                        <li><a href="#">Văn hóa doanh nghiệp</a></li>
-                        <li><a href="#">Đội ngũ phát triển</a></li>
-                        <li><a href="#">Phần thưởng</a></li>
-                        <li><a href="#">Quảng cáo</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-col">
-                    <h3 class="footer-col__title">Hướng dẫn chung</h3>
-                    <ul class="footer-col__list">
-                        <li><a href="<?= site_url('dang-ky') ?>">Cách tạo tài khoản</a></li>
-                        <li><a href="<?= site_url('swipe-match') ?>">Hướng dẫn ghép đôi</a></li>
-                        <li><a href="<?= site_url('thanh-vien') ?>">Cộng đồng thành viên</a></li>
-                        <li><a href="<?= site_url('noi-quy') ?>">Thông báo cộng đồng</a></li>
-                        <li><a href="#">Download Apps</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-col">
-                    <h3 class="footer-col__title">Khu vực nổi bật</h3>
-                    <ul class="footer-col__list">
-                        <?php foreach (array_slice($provinces, 0, 5) as $p): ?>
-                            <li><a href="<?= site_url($p['slug']) ?>"><?= e($p['name']) ?></a></li>
-                        <?php endforeach; ?>
-                        
-                    </ul>
-                </div>
-
-                <div class="footer-col">
-                    <h3 class="footer-col__title">Kết nối chúng tôi</h3>
-                    <ul class="footer-col__list footer-col__list--social">
-                        <?php foreach ($mxh as $name => $url): ?>
-                        <li><a href="<?= e($url) ?>" target="_blank" rel="noopener noreferrer"><img class="footer-social-icon" src="<?= base_url('assets/images/' . ($name === 'instagram' ? 'insta' : $name) . '.png') ?>" width="20" height="20" alt="" aria-hidden="true" loading="lazy"><?= e(ucfirst($name)) ?></a></li>
-                        <?php endforeach; ?>
-                        
-                        
-                    </ul>
-                </div>
+                <?php
+                $footer_sections = array(
+                    'Về Saigon Cupid' => array('gioi-thieu' => 'Giới thiệu', 'hop-tac' => 'Hợp tác và quảng cáo', 'phan-thuong' => 'Phần thưởng'),
+                    'Hướng dẫn và hỗ trợ' => array('tro-giup' => 'Trung tâm trợ giúp', 'huong-dan/dang-ky' => 'Cách tạo tài khoản',
+                        'huong-dan/ghep-doi' => 'Hướng dẫn ghép đôi', 'cai-dat-ung-dung' => 'Cài đặt ứng dụng'),
+                    'Chính sách và an toàn' => array('noi-quy' => 'Nội quy cộng đồng', 'dieu-khoan' => 'Điều khoản sử dụng',
+                        'bao-mat' => 'Chính sách bảo mật', 'an-toan' => 'Hẹn hò an toàn'),
+                    'Kết nối chính thức' => array('contact-us' => 'Liên hệ và hỗ trợ'),
+                );
+                foreach ($footer_sections as $heading => $links): ?>
+                    <div class="footer-col">
+                        <h3 class="footer-col__title"><?= e($heading) ?></h3>
+                        <ul class="footer-col__list">
+                            <?php foreach ($links as $path => $label): ?>
+                                <li><a href="<?= site_url($path) ?>"><?= e($label) ?></a></li>
+                            <?php endforeach; ?>
+                            <?php if (isset($links['contact-us'])): ?>
+                                <?php foreach ($mxh as $name => $url): ?>
+                                    <li><a href="<?= e($url) ?>" target="_blank" rel="noopener noreferrer"><?= e(ucfirst($name)) ?></a></li>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </ul>
+                    </div>
+                <?php endforeach; ?>
             </div>
         </div>
     </div>
@@ -361,15 +324,8 @@ foreach (array('facebook', 'instagram', 'youtube', 'tiktok') as $social_name) {
                     <?php if (!empty($settings['tax_code'])): ?>
                         <li>Mã số thuế: <?= e($settings['tax_code']) ?></li>
                     <?php endif; ?>
-                    <?php if (!empty($settings['contact_email'])): ?>
-                        <li>Email: <a href="mailto:<?= e($settings['contact_email']) ?>"><?= e($settings['contact_email']) ?></a></li>
-                    <?php endif; ?>
-                    <?php if (!empty($settings['hotline'])): ?>
-                        <li><a href="tel:<?= e(preg_replace('/\s+/', '', $settings['hotline'])) ?>">Hotline: <?= e($settings['hotline']) ?></a></li>
-                    <?php endif; ?>
-                    <?php if (!empty($settings['zalo'])): ?>
-                        <li>Zalo: <?= e($settings['zalo']) ?></li>
-                    <?php endif; ?>
+                    <li>Email: <a href="mailto:<?= e($site_contact['email']) ?>"><?= e($site_contact['email']) ?></a></li>
+                    <li><a href="tel:<?= e(preg_replace('/[^+0-9]/', '', $site_contact['phone'])) ?>">Hotline: <?= e($site_contact['phone']) ?></a></li>
                     <?php if (!empty($settings['address'])): ?>
                         <li>Địa chỉ: <?= e($settings['address']) ?></li>
                     <?php endif; ?>
@@ -453,7 +409,7 @@ foreach (array('facebook', 'instagram', 'youtube', 'tiktok') as $social_name) {
                 <?php endif; ?>
 
                 <?php if (chat_groups_enabled()): ?>
-                    <p class="cw-side-label cg-sticky-heading">Clubs Chat's</p>
+                    <p class="cw-side-label cg-sticky-heading">Nhóm trò chuyện</p>
                     <div class="cg-saved-list" data-cg-saved="<?= site_url('ajax/nhom/0/sticky') ?>" data-panel-base="<?= site_url('ajax/nhom-panel') ?>"></div>
                     <?php /* Tạm ẩn mục Khám phá nhóm trong chat sticky.
                     <a class="cg-sticky-discover" href="<?= site_url('clubs') ?>"><span class="cg-sticky-discover-icon" aria-hidden="true"><?= tk_icon('plus', 'cg-icon') ?></span><span><strong>Khám phá nhóm</strong><small>Tìm thêm những kết nối mới</small></span><?= tk_icon('chevron-right', 'cg-icon') ?></a>

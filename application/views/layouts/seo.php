@@ -4,8 +4,9 @@ $image = base_url('assets/images/logo.png');
 if (!empty($article['thumbnail'])) $image = base_url(ltrim($article['thumbnail'], '/'));
 $organization = array('@type' => 'Organization', '@id' => site_url() . '#organization',
     'name' => $site_name, 'url' => site_url(), 'logo' => base_url('assets/images/logo.png'));
-if (!empty($settings['contact_email'])) $organization['email'] = $settings['contact_email'];
-if (!empty($settings['hotline'])) $organization['telephone'] = $settings['hotline'];
+$organization_contact = editorial_contact($settings);
+$organization['email'] = $organization_contact['email'];
+$organization['telephone'] = $organization_contact['phone'];
 if (!empty($settings['company_name'])) $organization['legalName'] = $settings['company_name'];
 if (!empty($settings['tax_code'])) $organization['taxID'] = $settings['tax_code'];
 if (seo_social_urls($settings)) $organization['sameAs'] = array_values(seo_social_urls($settings));

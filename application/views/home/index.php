@@ -41,7 +41,7 @@ $ic_close  = '<path d="M6 6l12 12M18 6L6 18"/>';
             </form>
             <div class="home-intro-actions">
                 <a class="home-intro-button" href="<?= site_url('swipe-match') ?>">Ghép đôi online <span aria-hidden="true">→</span></a>
-                <button type="button" class="home-intro-button home-intro-install" data-install-app>Download Apps <span aria-hidden="true">↓</span></button>
+                <button type="button" class="home-intro-button home-intro-install" data-install-app>Cài đặt ứng dụng <span aria-hidden="true">↓</span></button>
                 <span class="home-intro-trust"><?= $ic($ic_shield) ?> Chân thành &amp; riêng tư</span>
             </div>
         </div>

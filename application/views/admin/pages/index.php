@@ -20,7 +20,7 @@
                         <a href="<?= site_url('admin/pages/edit/' . $p['id']) ?>"><?= e($p['title']) ?></a>
                         <br><small><?= e(excerpt($p['content'], 70)) ?></small>
                     </td>
-                    <td><code>/trang/<?= e($p['slug']) ?></code></td>
+                    <td><code>/<?= e($p['slug']) ?></code></td>
                     <td><?= $p['is_active']
                             ? '<span class="badge bg-success">Bật</span>'
                             : '<span class="badge bg-secondary">Tắt</span>' ?></td>

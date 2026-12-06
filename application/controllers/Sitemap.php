@@ -38,13 +38,14 @@ class Sitemap extends MY_Controller
             array('tin-tuc',     null, 'daily',   '0.8'),
             array('',           null, 'daily',   '0.9'),
             array('swipe-match', null, 'weekly',  '0.6'),
-            array('bao-mat', null),
-            array('an-toan', null),
-            array('contact-us', null),
         );
-        foreach ($this->db->select('slug, updated_at')->where('is_active', 1)
-                     ->order_by('id')->get('pages')->result_array() as $p) {
-            if (seo_indexable($p['slug'])) $urls[] = array($p['slug'], $p['updated_at'], 'monthly', '0.5');
+        $managed = $this->db->select('slug, content, updated_at, is_active')->where_in('slug', array_keys(editorial_pages()))
+            ->get('pages')->result_array();
+        $managed = array_column($managed, null, 'slug');
+        foreach (editorial_pages() as $slug => $metadata) {
+            $page = $managed[$slug] ?? null;
+            if ($page && !(int) $page['is_active']) continue;
+            $urls[] = array($slug, editorial_cms_override($page) ? $page['updated_at'] : '2026-12-06');
         }
         if (chat_groups_enabled()) {
             $urls[] = array('clubs', null, 'daily', '0.7');

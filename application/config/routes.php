@@ -205,8 +205,14 @@ $route['tin-tuc/(:any)']          = 'blog/detail/$1';
 $route['lien-he'] = 'pages/contact_redirect';
 $route['trang/lien-he'] = 'pages/contact_redirect';
 $route['trang/contact-us'] = 'pages/contact_redirect';
-$route['trang/(:any)']            = 'pages/view/$1';
-$route['(bao-mat|an-toan|contact-us)'] = 'pages/policy/$1';
+foreach (require APPPATH . 'config/editorial_pages.php' as $editorial_path => $editorial_metadata) {
+    $target = 'pages/policy/' . str_replace('/', '__', $editorial_path);
+    $route[$editorial_path] = $target;
+    $route['trang/' . $editorial_path] = $target;
+}
+$route['trang/(:any)'] = 'pages/view/$1';
+// An internal policy draft must not be exposed through the CMS slug fallback.
+$route['thanh-toan-va-hoan-tien'] = 'pages/policy/thanh-toan-va-hoan-tien';
 
 /* AJAX */
 $route['clubs'] = 'groups/index';

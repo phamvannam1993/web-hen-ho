@@ -1,0 +1,6 @@
+<?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
+<h2>Chọn đúng yêu cầu</h2>
+<ul><li><strong>Ẩn hồ sơ:</strong> Liên hệ hỗ trợ nếu muốn yêu cầu hạn chế hiển thị. Tắt trạng thái online hoặc tắt kiếm tiền chỉ đổi thiết lập tương ứng.</li><li><strong>Ngừng sử dụng:</strong> Đăng xuất hoặc ngừng truy cập; tài khoản và dữ liệu vẫn có thể tồn tại.</li><li><strong>Xoá hội thoại:</strong> Thao tác trong Tin nhắn áp dụng cho phía bạn. Người bên kia vẫn có thể thấy các tin nhắn đã nhận.</li><li><strong>Xoá tài khoản:</strong> Gửi yêu cầu để bộ phận hỗ trợ xác minh và xử lý. Việc xoá tài khoản khác với yêu cầu xoá toàn bộ dữ liệu liên quan.</li></ul>
+<h2>Gửi yêu cầu</h2>
+<ol><li>Dùng email đã đăng ký để liên hệ, ghi rõ tên hoặc đường dẫn hồ sơ và phạm vi bạn muốn xoá.</li><li>Nếu không truy cập được email đó, nêu rõ để hỗ trợ hướng dẫn cách kiểm tra quyền sở hữu. Không gửi mật khẩu, OTP hoặc giấy tờ trước khi có hướng dẫn phù hợp.</li><li>Yêu cầu xác nhận riêng cách xử lý bài đăng, tin nhắn, số dư xu, VIP và đơn đang chờ nếu có.</li></ol>
+<p>Khi tài khoản bị đánh dấu đã xoá, việc đăng nhập và truy cập hồ sơ bị hạn chế. Thao tác này không tự xoá toàn bộ bài đăng, tin nhắn và giao dịch đã lưu. Liên hệ để biết phạm vi, dữ liệu còn lại và cách xử lý cho trường hợp của bạn.</p>
