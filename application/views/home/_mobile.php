@@ -38,7 +38,7 @@ $home_banner_slides = array(
         </div>
         <div class="home-mobile-task">
             <img src="<?= base_url('assets/site/img/home-mobile/banner-rank-20261121.jpg') ?>" width="992" height="672" alt="" loading="lazy">
-            <div><h2>Điểm tích luỹ</h2><p aria-label="Thời gian: từ 1.12 đến 31.12"><?= tk_icon('clock') ?><span>1.12 – 31.12</span></p><p aria-label="256 người tham gia"><?= tk_icon('users') ?><span>256</span></p></div>
+            <div><h2>Cống hiến</h2><p aria-label="Thời gian: từ 1.12 đến 31.12"><?= tk_icon('clock') ?><span>1.12 – 31.12</span></p><p aria-label="256 người tham gia"><?= tk_icon('users') ?><span>256</span></p></div>
         </div>
     </section>
 
