@@ -47,7 +47,7 @@ $gioi_tinh = array('female' => 'Nữ', 'male' => 'Nam', 'other' => 'Khác');
 
             <label class="checkbox">
                 <input type="checkbox" name="agree" value="1" <?= set_checkbox('agree', '1') ?> required>
-                <span>Tôi đồng ý với <a href="<?= site_url('noi-quy') ?>" target="_blank" rel="noopener">nội quy</a> của website</span>
+                <span>Tôi đồng ý với <a href="<?= site_url('policies-center') ?>" target="_blank" rel="noopener">nội quy</a> của website</span>
             </label>
 
             <div class="auth-actions">

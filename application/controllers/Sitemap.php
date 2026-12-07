@@ -39,11 +39,11 @@ class Sitemap extends MY_Controller
             array('',           null, 'daily',   '0.9'),
             array('swipe-match', null, 'weekly',  '0.6'),
         );
-        $managed = $this->db->select('slug, content, updated_at, is_active')->where_in('slug', array_keys(editorial_pages()))
+        $managed = $this->db->select('slug, content, updated_at, is_active')->where_in('slug', array_merge(array_keys(editorial_pages()), array('noi-quy')))
             ->get('pages')->result_array();
         $managed = array_column($managed, null, 'slug');
         foreach (editorial_pages() as $slug => $metadata) {
-            $page = $managed[$slug] ?? null;
+            $page = $managed[$slug] ?? ($slug === 'policies-center' ? ($managed['noi-quy'] ?? null) : null);
             if ($page && !(int) $page['is_active']) continue;
             $urls[] = array($slug, editorial_cms_override($page) ? $page['updated_at'] : '2026-12-06');
         }

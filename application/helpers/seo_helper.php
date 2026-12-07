@@ -40,6 +40,7 @@ function editorial_cms_override($page)
 {
     if (!$page || trim(strip_tags(html_entity_decode($page['content'], ENT_QUOTES, 'UTF-8'))) === '') return false;
     $legacy_seed = array(
+        'policies-center' => '<p>Nghiêm cấm đăng ảnh phản cảm, thông tin lừa đảo, mua bán dịch vụ trái pháp luật. Tin vi phạm sẽ bị gỡ và khoá tài khoản.</p>',
         'noi-quy' => '<p>Nghiêm cấm đăng ảnh phản cảm, thông tin lừa đảo, mua bán dịch vụ trái pháp luật. Tin vi phạm sẽ bị gỡ và khoá tài khoản.</p>',
         'dieu-khoan' => '<p>Khi sử dụng website, bạn đồng ý chịu trách nhiệm với nội dung mình đăng tải.</p>',
         'contact-us' => '<p>Email: support@henho24.local — Hotline: 0900 000 000</p>',

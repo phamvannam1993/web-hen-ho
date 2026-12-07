@@ -521,10 +521,19 @@ class Account extends Member_Controller
     {
         $me = $this->auth->user();
         $this->load->model('m_daily');
+        $today = $this->m_daily->today($me['id']);
+        $list = $this->m_daily->history($me['id'], 60, true);
+        foreach ($list as &$entry) {
+            $entry['id'] = (int) $entry['match_user_id'];
+            if ($entry['status'] === 'pending' && strtotime($entry['expires_at']) <= time()) {
+                $entry['status'] = 'expired';
+            }
+        }
+        unset($entry);
         $this->render('account/daily_history', array(
             'title' => 'Lịch sử gợi ý',
-            'list'  => $this->m_daily->history($me['id'], 60),
-            'today' => $this->m_daily->today($me['id']),
+            'list'  => $this->m_user->home_distances($list, $me),
+            'today' => $today,
         ));
     }
 

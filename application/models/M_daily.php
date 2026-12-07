@@ -239,12 +239,19 @@ class M_daily extends CI_Model
     }
 
     /** Lịch sử gợi ý đã nhận. */
-    public function history($user_id, $limit = 30)
+    public function history($user_id, $limit = 30, $with_card_details = false)
     {
-        return $this->db->select('d.*, u.display_name, u.nickname, u.slug, u.avatar, u.gender, u.birthday')
+        $user_id = (int) $user_id;
+        $this->db->select('d.*, u.display_name, u.nickname, u.slug, u.avatar, u.gender, u.birthday')
             ->from('daily_matches d')->join('users u', 'u.id = d.match_user_id')
-            ->where('d.user_id', (int) $user_id)->where('u.deleted_at', null)
-            ->order_by('d.match_date', 'DESC')->limit($limit)
-            ->get()->result_array();
+            ->where('d.user_id', $user_id)->where('u.deleted_at', null);
+        if ($with_card_details) {
+            $this->db->select('u.charge_enabled, u.height_cm, u.marital_status, p.name AS province_name')
+                ->join('provinces p', 'p.id = u.province_id', 'left')
+                ->where('u.status', 'active')
+                ->where("u.id NOT IN (SELECT blocked_id FROM blocks WHERE user_id = $user_id)", null, false)
+                ->where("u.id NOT IN (SELECT user_id FROM blocks WHERE blocked_id = $user_id)", null, false);
+        }
+        return $this->db->order_by('d.match_date', 'DESC')->limit($limit)->get()->result_array();
     }
 }

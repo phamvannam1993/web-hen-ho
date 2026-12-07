@@ -11,7 +11,7 @@ $v = function ($k, $d = '') use ($p) { return e($p[$k] ?? $d); };
             </div>
             <div>
                 <label>Đường dẫn (để trống sẽ tự sinh)</label>
-                <input type="text" name="slug" value="<?= $v('slug') ?>" placeholder="vd: noi-quy">
+                <input type="text" name="slug" value="<?= $v('slug') ?>" placeholder="vd: policies-center">
             </div>
             <div class="full">
                 <label>Nội dung (cho phép HTML)</label>

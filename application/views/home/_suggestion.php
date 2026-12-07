@@ -22,7 +22,7 @@ $ic_close  = '<path d="M6 6l12 12M18 6L6 18"/>';
             ?>
                 <article class="hm-sug<?= $access['charge'] ? ' is-profile-paid' : '' ?><?= !empty($access['purchased']) ? ' is-profile-unlocked' : '' ?>" data-user="<?= (int) $m['id'] ?>" tabindex="0" aria-label="Xem hồ sơ" data-profile-preview-card="<?= e($m['slug']) ?>">
                     <a class="hm-sug-photo" href="<?= site_url('profile/' . $m['slug']) ?>">
-                        <img src="<?= avatar_url($m['avatar'], $m['gender']) ?>" alt="<?= e(display_name($m)) ?>" loading="lazy">
+                        <img src="<?= e(avatar_url($m['avatar'], $m['gender'])) ?>" data-home-avatar-fallback="<?= e(avatar_url(null, $m['gender'])) ?>" alt="<?= e(display_name($m)) ?>" loading="lazy">
                     </a>
 
                     <div class="hm-sug-body">
@@ -54,11 +54,16 @@ $ic_close  = '<path d="M6 6l12 12M18 6L6 18"/>';
                                 Ước tính · Cách bạn <?= (float)$m['distance_km'] < 1 ? 'dưới 1' : number_format(round((float)$m['distance_km']), 0, ',', '.') ?> km
                             <?php endif; ?>
                         </p>
+                        <?php if (!empty($history_card)): ?>
+                            <time class="tk-gy-history-date" datetime="<?= e($history_card['date']) ?>"><?= date('d/m/Y', strtotime($history_card['date'])) ?></time>
+                        <?php endif; ?>
                     </div>
 
 
                     <div class="hm-sug-actions">
-                        <?php if ($da_match): ?>
+                        <?php if (!empty($history_card)): ?>
+                            <span class="tk-pill<?= $history_card['tone'] ? ' tk-pill--' . e($history_card['tone']) : '' ?>"><?= e($history_card['label']) ?></span>
+                        <?php elseif ($da_match): ?>
                             <button type="button" class="btn-hm btn-hm-solid" data-chat-with="<?= (int) $m['id'] ?>">
                                 <?= $ic($ic_chat) ?>Trò chuyện ngay
                             </button>

@@ -205,12 +205,12 @@ $site_contact = editorial_contact($settings);
             array('url' => 'swipe-match',      'label' => 'Ghép đôi ẩn',   'match' => array('swipe-match')),
             array('url' => 'khu-vuc',       'label' => 'Khu vực',    'match' => array('khu-vuc')),
             array('url' => 'tin-tuc',       'label' => 'Sforum',   'match' => array('tin-tuc')),
-            array('url' => 'tro-giup',       'label' => 'Thông báo',    'match' => array('tro-giup', 'huong-dan')),
+            array('url' => 'policies-center', 'label' => 'Thông báo',    'match' => array('policies-center')),
         );
         $seg1 = (string) $this->uri->segment(1);
         $nav_icons = array('' => 'home', 'hen-ho' => 'match', 'tam-su' => 'heart',
             'clubs' => 'message', 'swipe-match' => 'sparkles', 'khu-vuc' => 'pin',
-            'tin-tuc' => 'dashboard', 'tro-giup' => 'info');
+            'tin-tuc' => 'dashboard', 'policies-center' => 'bell');
         // Trang tỉnh nay nằm ở gốc (/ha-noi) nên phải đối chiếu với danh mục tỉnh
         // để mục "Khu vực" vẫn sáng khi đang xem một tỉnh.
         if ($seg1 !== '' && in_array($seg1, array_column($provinces, 'slug'), true)) {
@@ -292,7 +292,7 @@ $site_contact = editorial_contact($settings);
                     'Về Saigon Cupid' => array('gioi-thieu' => 'Giới thiệu', 'hop-tac' => 'Hợp tác và quảng cáo', 'phan-thuong' => 'Phần thưởng'),
                     'Hướng dẫn và hỗ trợ' => array('tro-giup' => 'Trung tâm trợ giúp', 'huong-dan/dang-ky' => 'Cách tạo tài khoản',
                         'huong-dan/ghep-doi' => 'Hướng dẫn ghép đôi', 'cai-dat-ung-dung' => 'Cài đặt ứng dụng'),
-                    'Chính sách và an toàn' => array('noi-quy' => 'Nội quy cộng đồng', 'dieu-khoan' => 'Điều khoản sử dụng',
+                    'Chính sách và an toàn' => array('policies-center' => 'Nội quy cộng đồng', 'dieu-khoan' => 'Điều khoản sử dụng',
                         'bao-mat' => 'Chính sách bảo mật', 'an-toan' => 'Hẹn hò an toàn'),
                     'Kết nối chính thức' => array('contact-us' => 'Liên hệ và hỗ trợ'),
                 );

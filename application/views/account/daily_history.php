@@ -98,19 +98,16 @@ if ($today) {
             <p>Quay lại vào 8h sáng mai nhé!</p>
         </div>
     <?php else: ?>
-        <ul class="tk-list tk-gy-list">
-            <?php foreach ($list as $d): $tuoi = age_from($d['birthday']); $s = $nhan[$d['status']] ?? array($d['status'], ''); ?>
-                <li>
-                    <a href="<?= site_url('profile/' . $d['slug']) ?>">
-                        <img class="tk-avatar" src="<?= e(avatar_url($d['avatar'], $d['gender'])) ?>" alt="" loading="lazy">
-                    </a>
-                    <div class="tk-gy-lb">
-                        <a class="tk-gy-ln" href="<?= site_url('profile/' . $d['slug']) ?>"><?= e(display_name($d)) ?><?= $tuoi ? ', ' . $tuoi : '' ?></a>
-                        <p class="tk-gy-lt"><?= date('d/m/Y', strtotime($d['match_date'])) ?></p>
-                    </div>
-                    <span class="tk-pill<?= $s[1] ? ' tk-pill--' . $s[1] : '' ?>"><?= e($s[0]) ?></span>
-                </li>
-            <?php endforeach; ?>
-        </ul>
+        <link rel="stylesheet" href="<?= base_url('assets/site/css/home-mobile.css') ?>?v=<?= md5_file(FCPATH . 'assets/site/css/home-mobile.css') ?>">
+        <div class="hm-sugs home-mobile-list--suggestions tk-gy-history">
+            <?php foreach ($list as $entry):
+                list($label, $tone) = $nhan[$entry['status']] ?? array('Không rõ trạng thái', '');
+                $this->load->view('home/_suggestion', array(
+                    'm' => $entry,
+                    'history_card' => array('date' => $entry['match_date'], 'label' => $label, 'tone' => $tone),
+                ));
+            endforeach; ?>
+        </div>
+        <script defer src="<?= base_url('assets/site/js/home-mobile.js') ?>?v=<?= filemtime(FCPATH . 'assets/site/js/home-mobile.js') ?>"></script>
     <?php endif; ?>
 </section>

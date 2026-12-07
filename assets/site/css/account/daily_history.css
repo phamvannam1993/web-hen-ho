@@ -35,19 +35,15 @@
 }
 .tk-gy-note { margin-top: 12px; font-size: 12px; line-height: 16px; color: var(--tk-muted-fg); }
 
-/* Lịch sử */
-.tk-gy-list > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
-.tk-gy-list .tk-avatar { width: 48px; height: 48px; }
-.tk-gy-lb { min-width: 0; }
-.tk-gy-ln {
-  display: block; font-size: 14px; line-height: 20px; font-weight: 600; color: inherit;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+/* Trạng thái và ngày của thẻ lịch sử. */
+.tk-gy-history .tk-gy-history-date {
+  display: block; margin-top: 4px; color: var(--tk-muted-fg); font-size: 11px;
 }
-.tk-gy-ln:hover { color: var(--tk-primary); }
-.tk-gy-lt { font-size: 12px; line-height: 16px; color: var(--tk-muted-fg); }
+.tk-gy-history .hm-sug-actions .tk-pill {
+  margin-right: 8px; padding: 4px 8px; font-size: 11px; white-space: nowrap;
+}
 
 @media (max-width: 639.98px) {
   .tk-gy-b { padding: 20px; }
   .tk-gy-act { margin-top: 20px; }
-  .tk-gy-list .tk-avatar { width: 44px; height: 44px; }
 }

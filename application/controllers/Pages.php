@@ -23,6 +23,9 @@ class Pages extends MY_Controller
 
         // Existing CMS copy is editorially owned. Seed placeholders use the maintained copy.
         $page = $this->db->where('slug', $slug)->get('pages')->row_array();
+        if (!$page && $slug === 'policies-center') {
+            $page = $this->db->where('slug', 'noi-quy')->get('pages')->row_array();
+        }
         if ($page && !(int) $page['is_active']) { show_404(); return; }
         $custom = editorial_cms_override($page);
         $this->render('pages/policy', array(

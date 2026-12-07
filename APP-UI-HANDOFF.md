@@ -150,10 +150,10 @@ Drawer trượt từ phải, rộng tham chiếu `min(360px, 90% màn hình)`, n
 | Ghép đôi ẩn | sparkles | `/swipe-match` |
 | Khu vực | pin | `/khu-vuc` |
 | Sforum | dashboard | `/tin-tuc` |
-| Thông báo | bell | `/noi-quy` |
+| Thông báo | bell | `/policies-center` |
 | Download Apps | download | Giữ luồng cài đặt của web |
 
-Menu “Thông báo” trên web hiện dẫn `/noi-quy`, không tự đổi sang hộp notification của app. Mục Download Apps dành cho web; bản native có thể bỏ mục cài chính app nếu không có đích phù hợp. Đây là đề xuất thích ứng nền tảng, không phải thay đổi đã làm trên app.
+Menu “Thông báo” trên web hiện dẫn `/policies-center`, không tự đổi sang hộp notification của app. Mục Download Apps dành cho web; bản native có thể bỏ mục cài chính app nếu không có đích phù hợp. Đây là đề xuất thích ứng nền tảng, không phải thay đổi đã làm trên app.
 
 Khối tài khoản nằm dưới cùng, nền `#fff8fa`. **Tài khoản và Đăng xuất cùng chiều rộng, cao 48, bo 12, font 14/600**, căn giữa. Tài khoản VIP vẫn giữ màu vàng/ảnh và badge hiện tại. Với khách, Đăng nhập/Đăng ký dùng cùng kích thước.
 

@@ -12,7 +12,7 @@
 | --- | --- |
 | `/gioi-thieu` | Cộng đồng, các cách kết nối, cách bắt đầu và đơn vị vận hành |
 | `/contact-us` | Kênh liên hệ hiện có và thông tin cần gửi theo từng yêu cầu |
-| `/noi-quy` | Giới hạn tuổi, hồ sơ, nội dung, trò chuyện, xử lý và phản ánh |
+| `/policies-center` | Giới hạn tuổi, hồ sơ, nội dung, trò chuyện, xử lý và phản ánh |
 | `/dieu-khoan` | Trách nhiệm sử dụng, nội dung, xu, VIP và tài khoản |
 | `/bao-mat` | Phạm vi xử lý dữ liệu theo chức năng thực tế, cookie, Analytics và yêu cầu dữ liệu |
 | `/an-toan` | Lừa đảo, gặp mặt, bảo vệ dữ liệu, chặn và báo cáo |
@@ -37,7 +37,7 @@
 - Phí mở hồ sơ mặc định là 20 xu, giá thực tế đọc từ `profile_unlock_cost`. Mở hồ sơ thật trong nhóm dùng chung báo giá và quyền đã mua. Một số dữ liệu/nhãn cũ của nhóm còn nhắc 20 xu, vì vậy hướng dẫn dùng giá trong hộp xác nhận.
 - Nếu một trang đã có bản CMS tự biên tập, đối chiếu với bản mặc định mới trong `application/views/pages/editorial/` rồi hợp nhất qua CMS khi cần. Trang quản trị nhận cả URL hướng dẫn có dấu gạch chéo. Lần phát hành này không cần migration. Khi chỉnh bản mặc định về sau, cập nhật ngày nội dung tương ứng trong sitemap. Bản CMS dùng ngày cập nhật của hàng dữ liệu.
 
-Header giữ nhãn cũ. Mục “Thông báo” dẫn tới Trung tâm trợ giúp. Footer có bốn nhóm liên kết và không dùng liên kết tạm cho Văn hóa doanh nghiệp, Đội ngũ phát triển hay tải ứng dụng. Hướng dẫn tạo tài khoản, ghép đôi, Phần thưởng và Hợp tác trỏ đúng trang nội dung. Tài khoản mạng xã hội sai nền tảng, thiếu đường dẫn hồ sơ hoặc không dùng HTTPS được ẩn.
+Header giữ nhãn cũ. Mục “Thông báo” dẫn tới `/policies-center`. Đường dẫn Nội quy cũ chuyển hướng 301. Footer có bốn nhóm liên kết và không dùng liên kết tạm cho Văn hóa doanh nghiệp, Đội ngũ phát triển hay tải ứng dụng. Hướng dẫn tạo tài khoản, ghép đôi, Phần thưởng và Hợp tác trỏ đúng trang nội dung. Tài khoản mạng xã hội sai nền tảng, thiếu đường dẫn hồ sơ hoặc không dùng HTTPS được ẩn.
 
 ## Kiểm tra local
 

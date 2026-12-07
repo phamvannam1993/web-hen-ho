@@ -210,6 +210,8 @@ foreach (require APPPATH . 'config/editorial_pages.php' as $editorial_path => $e
     $route[$editorial_path] = $target;
     $route['trang/' . $editorial_path] = $target;
 }
+$route['noi-quy'] = 'pages/policy/policies-center';
+$route['trang/noi-quy'] = 'pages/policy/policies-center';
 $route['trang/(:any)'] = 'pages/view/$1';
 // An internal policy draft must not be exposed through the CMS slug fallback.
 $route['thanh-toan-va-hoan-tien'] = 'pages/policy/thanh-toan-va-hoan-tien';

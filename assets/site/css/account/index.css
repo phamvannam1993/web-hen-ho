@@ -4,6 +4,9 @@
 .tk-layout--overview > .tk-mhead { display:none; }
 .tk-layout--overview > .tk-main { padding:28px 24px 40px; }
 .tk-layout--overview .tk-main__in { max-width:1100px; gap:0; }
+@media (min-width:1024px) {
+    .tk-layout--overview .tk-main__in { max-width:740px; }
+}
 .account-hub { color:#302639; }
 .account-hub .tk-ic { width:20px; height:20px; flex-shrink:0; }
 .account-hub-identity { padding:28px 28px 0; border:1px solid #eee5ee; border-radius:22px; background:radial-gradient(ellipse at top left,#e9d9fa 0,transparent 68%),linear-gradient(135deg,#fbe4ef,#fff 80%); }

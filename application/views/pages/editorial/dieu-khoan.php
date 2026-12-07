@@ -1,5 +1,5 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
-<p>Saigon Cupid cung cấp công cụ tìm bạn, hẹn hò và trò chuyện cho người từ đủ 18 tuổi. Người dùng có trách nhiệm giữ an toàn thông tin đăng nhập và tuân thủ <a href="<?= site_url('noi-quy') ?>">nội quy cộng đồng</a>.</p>
+<p>Saigon Cupid cung cấp công cụ tìm bạn, hẹn hò và trò chuyện cho người từ đủ 18 tuổi. Người dùng có trách nhiệm giữ an toàn thông tin đăng nhập và tuân thủ <a href="<?= site_url('policies-center') ?>">nội quy cộng đồng</a>.</p>
 <h2>Tài khoản và nội dung</h2>
 <p>Bạn chịu trách nhiệm về thông tin, ảnh, bài đăng và tin nhắn của mình. Chỉ tải lên nội dung bạn có quyền sử dụng. Khi gửi nội dung, bạn cho phép Saigon Cupid lưu, xử lý và hiển thị hoặc chuyển nội dung đó cho đối tượng phù hợp để vận hành tính năng bạn sử dụng, duy trì an toàn và xử lý báo cáo.</p>
 <h2>Xu, VIP và quyền mở hồ sơ</h2>
