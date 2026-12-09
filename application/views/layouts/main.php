@@ -377,14 +377,15 @@ $site_contact = editorial_contact($settings);
                  phòng chat chung nằm trong danh sách như một mục bình thường. */ ?>
         <aside class="cw-side" id="cw-side">
             <header class="cw-side-head">
-                <h3>Tin nhắn</h3>
-                <button type="button" class="cw-close" data-close aria-label="Đóng">&times;</button>
+                <div class="cw-search">
+                    <?= tk_icon('search') ?>
+                    <input type="text" id="cw-search" placeholder="Tìm kiếm" autocomplete="off" aria-label="Tìm cuộc trò chuyện">
+                </div>
+                <?php if ($user): ?>
+                    <button type="button" class="cw-create-group" data-ig-create aria-label="Tạo nhóm mới" title="Tạo nhóm mới"><?= tk_icon('plus') ?></button>
+                <?php endif; ?>
+                <button type="button" class="cw-close" data-close aria-label="Đóng"><?= tk_icon('x') ?></button>
             </header>
-
-            <div class="cw-search">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-                <input type="text" id="cw-search" placeholder="Tìm theo tên…" autocomplete="off" aria-label="Tìm hội thoại">
-            </div>
 
             <div class="cw-side-list" id="cw-side-list">
                 <?php if (!chat_groups_enabled()): ?>
@@ -416,7 +417,7 @@ $site_contact = editorial_contact($settings);
                 <?php endif; ?>
                 <?php if ($user): ?>
                     <section class="ig-sidebar" aria-label="Nhóm riêng của bạn">
-                        <div class="ig-sidebar-head"><strong>Nhóm của bạn</strong><button type="button" data-ig-create>Tạo nhóm</button></div>
+                        <div class="ig-sidebar-head"><strong>Nhóm của bạn</strong></div>
                         <p data-ig-list-status role="status">Đang tải nhóm…</p>
                         <ul class="ig-groups" data-ig-list></ul>
                         <button type="button" data-ig-list-more hidden>Xem thêm nhóm</button>
@@ -451,7 +452,7 @@ $site_contact = editorial_contact($settings);
 
             <div class="cw-convo" id="cw-convo" hidden>
                 <header class="cw-head">
-                    <button type="button" class="cw-back" id="cw-back" aria-label="Về danh sách">‹</button>
+                    <button type="button" class="cw-back" id="cw-back" aria-label="Về danh sách"><?= tk_icon('arrow-left') ?></button>
                     <a id="cw-avatar-link" class="cw-profile-avatar" hidden aria-label="Xem trang cá nhân"><img class="cw-avatar" id="cw-avatar" alt="" hidden><span id="cw-peer-online" class="cw-peer-online" role="img" aria-label="Đang online" hidden></span></a>
                     <span class="cw-avatar cw-row-room-ic" id="cw-avatar-room" hidden aria-hidden="true">
                         <svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M16.2 5.8a3.2 3.2 0 0 1 0 5.4M17.5 19a6 6 0 0 0-1.6-4"/></svg>
@@ -496,16 +497,10 @@ $site_contact = editorial_contact($settings);
 
                 <form class="cw-form" id="cw-form">
                     <input type="hidden" name="receiver_id" id="cw-receiver">
-                    <label class="cw-attach<?= $user ? '' : ' is-disabled' ?>" title="Gửi ảnh">
+                    <label class="cw-attach<?= $user ? '' : ' is-disabled' ?>" title="Gửi ảnh" aria-label="Gửi ảnh">
                         <input type="file" name="image" accept="image/*" hidden id="cw-file"
                                data-no-preview <?= $user ? '' : 'disabled' ?>>
-                        <?php /* Vẽ bằng SVG thay vì emoji 🖼: emoji mỗi máy một cỡ, có máy
-                                 không có glyph màu nên hiện ra hình thay thế rất to. */ ?>
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <rect x="3" y="5" width="18" height="14" rx="2.5"/>
-                            <circle cx="8.5" cy="10" r="1.6"/>
-                            <path d="M4 17l4.5-4.5 3 3L15 12l5 5"/>
-                        </svg>
+                        <?= tk_icon('image') ?>
                     </label>
                     <div class="cw-input-wrap">
                         <input type="text" name="content" id="cw-input" autocomplete="off"
@@ -513,9 +508,13 @@ $site_contact = editorial_contact($settings);
                                <?= $user ? '' : 'disabled' ?>>
                         <button type="button" class="cw-emoji-btn" id="cw-emoji-btn"
                                 title="Biểu tượng cảm xúc" aria-label="Biểu tượng cảm xúc" <?= $user ? '' : 'disabled' ?>><?= tk_icon('smile') ?></button>
+                        <div class="cw-emoji-panel" id="cw-emoji-panel" hidden>
+                            <div class="cw-emoji-tabs"></div>
+                            <div class="cw-emoji-list"></div>
+                        </div>
                     </div>
                     <button class="cw-send" type="submit" aria-label="Gửi" <?= $user ? '' : 'disabled' ?>>
-                        <svg viewBox="0 0 24 24" class="cw-send-ic" aria-hidden="true"><path d="M21.4 3.6 2.9 10.3c-1 .4-1 1.8 0 2.1l6.2 2 2.4 6.6c.3.9 1.6 1 2 .1l8-16.2c.4-.8-.4-1.6-1.2-1.3z"/><path d="M9.4 14.6 21 3.9"/></svg>
+                        <?= tk_icon('send', 'cw-send-ic') ?>
                     </button>
                 </form>
 
@@ -525,10 +524,6 @@ $site_contact = editorial_contact($settings);
                     </p>
                 <?php endif; ?>
 
-                <div class="cw-emoji-panel" id="cw-emoji-panel" hidden>
-                    <div class="cw-emoji-tabs"></div>
-                    <div class="cw-emoji-list"></div>
-                </div>
             </div>
         </section>
     </div>

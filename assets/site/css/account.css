@@ -35,68 +35,9 @@
  *   .tk-alert         thông báo       --success --warning --danger --info
  */
 
-/* ── Token ─────────────────────────────────────────────────────────────── */
-
 body.tk-app {
-  --tk-bg: var(--bg, #fdf0f4);
-  --tk-fg: oklch(0.255 0.016 300);
-  --tk-card: #fff;
-  --tk-primary: oklch(0.654 0.203 13.5);
-  --tk-primary-soft: oklch(0.729 0.161 10.8);
-  --tk-primary-tint: oklch(0.955 0.024 8);
-  --tk-secondary: oklch(0.966 0.012 350);
-  --tk-secondary-fg: oklch(0.34 0.04 350);
-  --tk-muted: oklch(0.966 0.008 340);
-  --tk-muted-fg: oklch(0.55 0.021 320);
-  --tk-accent: oklch(0.955 0.024 8);
-  --tk-accent-fg: oklch(0.5 0.17 13);
-  --tk-danger: oklch(0.585 0.22 25);
-  --tk-success: oklch(0.64 0.14 155);
-  --tk-warning: oklch(0.78 0.145 75);
-  --tk-warning-fg: oklch(0.28 0.05 75);
-  --tk-gold: oklch(0.8 0.13 85);
-  --tk-gold-fg: oklch(0.3 0.05 85);
-  --tk-border: oklch(0.925 0.012 350);
-
-  --tk-r: 1.125rem;                      /* 18px — rounded-lg */
-  --tk-r-sm: calc(var(--tk-r) - 8px);    /* 10px */
-  --tk-r-md: calc(var(--tk-r) - 4px);    /* 14px */
-  --tk-r-xl: calc(var(--tk-r) + 4px);    /* 22px */
-  --tk-r-2xl: calc(var(--tk-r) + 8px);   /* 26px */
-  --tk-shadow: 0 1px 2px oklch(0.55 0.2 12 / 6%), 0 8px 24px -12px oklch(0.55 0.2 12 / 14%);
-  --tk-shadow-float: 0 12px 40px -16px oklch(0.55 0.2 12 / 28%);
-  --tk-grad-brand: linear-gradient(135deg, oklch(0.654 0.203 13.5), oklch(0.75 0.155 6));
-  --tk-grad-blush: linear-gradient(160deg, oklch(0.975 0.018 4), oklch(0.985 0.012 340));
   /* Chiều cao đầu trang (dính trên cùng) của site — _shell.php đo lại bằng JS */
   --tk-head: 114px;
-}
-
-/* Safari cũ vẫn nhận custom property chứa oklch(), nhưng không dùng được nó
- * làm màu. var(--token, fallback) vì thế không đủ: phải thay chính token. */
-@supports not (color: oklch(0.5 0.1 13)) {
-  body.tk-app {
-    --tk-fg: #24212a;
-    --tk-primary: #ed5576;
-    --tk-primary-soft: #fa7b95;
-    --tk-primary-tint: #ffeaed;
-    --tk-secondary: #faf1f6;
-    --tk-secondary-fg: #473140;
-    --tk-muted: #f9f2f6;
-    --tk-muted-fg: #766d79;
-    --tk-accent: #ffeaed;
-    --tk-accent-fg: #ad2347;
-    --tk-danger: #df2233;
-    --tk-success: #32a669;
-    --tk-warning: #e8ac39;
-    --tk-warning-fg: #422300;
-    --tk-gold: #dbb54c;
-    --tk-gold-fg: #3b2b00;
-    --tk-border: #ede3e9;
-    --tk-shadow: 0 1px 2px rgba(197, 39, 80, .06), 0 8px 24px -12px rgba(197, 39, 80, .14);
-    --tk-shadow-float: 0 12px 40px -16px rgba(197, 39, 80, .28);
-    --tk-grad-brand: linear-gradient(135deg, #ed5576, #fd829f);
-    --tk-grad-blush: linear-gradient(160deg, #fff2f5, #fff7fd);
-  }
 }
 
 /* Gỡ dáng chung của style.css (gạch chân link, lề tiêu đề…) trong khu này */

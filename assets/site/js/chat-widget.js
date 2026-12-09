@@ -20,19 +20,19 @@
     // Chưa xác thực email: xem phòng chat được, nhưng chưa gửi tin được
     var canXacThuc = root.getAttribute('data-need-verify') === '1';
 
-    /* Icon chia nhóm để bảng chọn có tab, mỗi tab một biểu tượng đại diện */
+    /* Các tab trong bảng chọn emoji. */
     var EMOJI_GROUPS = [
-        { icon: '🙂', name: 'Cảm xúc', items: [
+        { name: 'Cảm xúc', items: [
             '😀','😃','😄','😁','😆','😊','🙂','😉','😍','🥰','😘','😗','😙','😚','😋','😜',
             '🤪','🤗','🤔','🤭','😐','😑','😶','🙄','😏','😥','😮','😯','😴','😌','😔','😪',
             '🤤','😭','😢','😤','😠','😡','🥺','😳','🥵','🥶','😱','😨','😰','🤩','🥳','😎'] },
-        { icon: '👍', name: 'Cử chỉ', items: [
+        { name: 'Cử chỉ', items: [
             '👋','🤚','✋','👌','🤌','✌️','🤞','🤟','🤘','👈','👉','👆','👇','👍','👎','✊',
             '👊','🤝','🙏','💪','👏','🙌','🤲','💅','👀','👁️','👄','💋'] },
-        { icon: '❤️', name: 'Tình yêu', items: [
+        { name: 'Tình yêu', items: [
             '❤️','🧡','💛','💚','💙','💜','🖤','🤍','💔','❣️','💕','💞','💓','💗','💖','💘',
             '💝','💐','🌹','🌷','🌸','💌','💍','💑','💏','👩‍❤️‍👨','🥂','🍫','🎁','🌙','✨','⭐'] },
-        { icon: '🎉', name: 'Khác', items: [
+        { name: 'Khác', items: [
             '🔥','💯','🎉','🎊','☕','🍺','🍻','🍰','🍜','🍕','🚗','✈️','🏖️','🌴','🎵','🎸',
             '⚽','🏀','🎬','📷','📱','💤','☀️','🌧️','❄️','🐶','🐱','🌻','🍀','🎯','🕐','✅'] }
     ];
@@ -991,8 +991,7 @@
             var t = document.createElement('button');
             t.type = 'button';
             t.className = 'cw-emoji-tab';
-            t.textContent = g.icon;
-            t.title = g.name;
+            t.textContent = g.name;
             t.addEventListener('click', function () { veNhom(i); });
             tabs.appendChild(t);
         });

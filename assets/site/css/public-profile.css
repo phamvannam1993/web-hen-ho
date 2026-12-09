@@ -191,6 +191,11 @@
 .public-profile .fact-cta .btn { font-size: 13px; min-height: 36px; }
 @media (max-width: 1023px) {
     .pp-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .pp-overview { position: relative; }
+    .pp-cover { position: static; aspect-ratio: auto; }
+    .pp-cover > img, .pp-cover > span { display: none; }
+    .pp-cover .pp-share { top: 12px; bottom: auto; }
+    .pp-overview .pp-title { padding-right: 56px; }
     .pp-trust { display: none; }
     .pp-left, .pp-main, .pp-right { width: 100%; }
     .public-profile .profile-head { padding-inline: 16px; }
@@ -203,7 +208,6 @@
     .pp-breadcrumb > span { display: none; }
     .pp-panel, .public-profile .comment-box, .public-profile .sidebar-box { padding: 16px; }
     .pp-overview { padding: 0; }
-    .pp-cover { aspect-ratio: 2.4; }
     .pp-title { padding: 12px 16px; }
     .public-profile .comment-children { margin-left: 12px; padding-left: 8px; }
     .public-profile .card-grid { grid-template-columns: minmax(0, 1fr); }

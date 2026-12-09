@@ -21,9 +21,8 @@
 <div class="cg-card-info"><div class="cg-card-title"><h2><?= e($g['name']) ?></h2>
 <span class="cg-tag"><?= $g['identity_mode'] === 'guest' ? 'Ẩn danh' : 'Công khai' ?></span>
 </div>
-<div class="cg-card-meta"><span><?= number_format((int) $g['member_count'], 0, ',', '.') ?> Thành viên<?= $g['status'] === 'readonly' ? ' · Chỉ đọc' : '' ?></span>
-<span>Cống hiến: 1000</span>
-</div></div>
+<div class="cg-card-meta"><span><?= number_format((int) $g['member_count'], 0, ',', '.') ?> Thành viên<?= $g['status'] === 'readonly' ? ' · Chỉ đọc' : '' ?></span></div>
+</div>
 </a>
 <?php endforeach; ?></div>
 <?php if (!$groups): ?><p class="cg-empty">Chưa tìm thấy nhóm phù hợp. Thử đổi bộ lọc hoặc <a href="<?= site_url('clubs') ?>">xem tất cả nhóm</a>.</p><?php endif; ?>

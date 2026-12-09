@@ -52,18 +52,6 @@ $features = array_merge($features, array(
                 </div>
                 <?php endif; ?>
             </div>
-            <form class="account-hub-earnings" method="post" action="<?= site_url('tai-khoan/kiem-tien') ?>" data-earnings-form>
-                <input type="hidden" name="earnings_token" value="<?= e($earnings_token ?? '') ?>">
-                <label class="account-hub-earnings-toggle">
-                    <strong>Bật kiếm tiền</strong>
-                    <span class="tk-switch">
-                        <input type="checkbox" role="switch" name="charge_enabled" value="1" <?= !empty($me['charge_enabled']) ? 'checked' : '' ?>>
-                        <span class="tk-switch__track"></span><span class="tk-switch__knob"></span>
-                    </span>
-                </label>
-                <p class="account-hub-earnings-status" role="status" aria-live="polite" data-earnings-status></p>
-                <noscript><button type="submit">Lưu trạng thái kiếm tiền</button></noscript>
-            </form>
         </div>
         <nav class="account-hub-stats" aria-label="Thống kê kết nối">
             <?php foreach ($stats as $stat): ?>
@@ -75,7 +63,7 @@ $features = array_merge($features, array(
     <section class="account-hub-shortcuts" aria-label="Thông tin quan trọng">
         <a class="account-hub-shortcut account-hub-shortcut--vip" href="<?= site_url('tai-khoan/nap-xu') ?>">
             <span class="account-hub-shortcut-icon"><?= tk_icon('crown') ?></span>
-            <span><strong><?= $is_vip ? 'VIP đang hiệu lực' : 'Nâng cấp VIP' ?></strong><small><?= $is_vip ? ($vip_forever ? 'Quyền lợi VIP không thời hạn' : 'Đến ' . $vip_until) : 'Khám phá quyền lợi dành riêng cho bạn' ?></small></span>
+            <span><strong><?= $is_vip ? 'VIP đang hiệu lực' : 'Nâng cấp VIP' ?></strong><small><?= $is_vip ? ($vip_forever ? 'VIP không thời hạn' : 'Đến ' . $vip_until) : 'Xem quyền lợi' ?></small></span>
             <?= tk_icon('chevron-right', 'tk-ic account-hub-arrow') ?>
         </a>
         <a class="account-hub-shortcut account-hub-shortcut--wallet" href="<?= site_url('tai-khoan/nap-xu') ?>">
@@ -90,7 +78,7 @@ $features = array_merge($features, array(
         </a>
         <a class="account-hub-shortcut account-hub-shortcut--notifications" href="<?= site_url('tai-khoan/thong-bao') ?>">
             <span class="account-hub-shortcut-icon"><?= tk_icon('bell') ?></span>
-            <span><strong><?= number_format((int)$unread_noti) ?> thông báo mới</strong><small>Cập nhật những hoạt động gần đây</small></span>
+            <span><strong><?= number_format((int)$unread_noti) ?> thông báo mới</strong><small>Xem thông báo</small></span>
             <?= tk_icon('chevron-right', 'tk-ic account-hub-arrow') ?>
         </a>
     </section>
@@ -98,6 +86,21 @@ $features = array_merge($features, array(
 
     <nav class="account-hub-features" aria-label="Chức năng tài khoản">
         <ul>
+            <li>
+                <form class="account-hub-earnings" method="post" action="<?= site_url('tai-khoan/kiem-tien') ?>" data-earnings-form>
+                    <input type="hidden" name="earnings_token" value="<?= e($earnings_token ?? '') ?>">
+                    <label class="account-hub-feature account-hub-earnings-toggle">
+                        <span class="account-hub-feature-icon"><?= tk_icon('coins') ?></span>
+                        <span class="account-hub-feature-text"><strong>Bật kiếm tiền</strong></span>
+                        <span class="tk-switch">
+                            <input type="checkbox" role="switch" name="charge_enabled" value="1" <?= !empty($me['charge_enabled']) ? 'checked' : '' ?>>
+                            <span class="tk-switch__track"></span><span class="tk-switch__knob"></span>
+                        </span>
+                    </label>
+                    <p class="account-hub-earnings-status" role="status" aria-live="polite" data-earnings-status></p>
+                    <noscript><button type="submit">Lưu trạng thái kiếm tiền</button></noscript>
+                </form>
+            </li>
             <?php foreach ($features as $feature): ?>
             <li><a class="account-hub-feature" href="<?= e(site_url($feature[2])) ?>">
                 <span class="account-hub-feature-icon"><?= tk_icon($feature[0]) ?></span>
