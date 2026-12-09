@@ -100,10 +100,10 @@
     }, { passive: true });
     document.addEventListener('touchmove', function (event) {
         if (!pageLocked || event.touches.length !== 1) return;
-        var area = event.target.closest('.conversation-delete-menu, .message-history-results, .cw-body, .cw-side-list, .cw-online-panel, .cw-emoji-list, .cg-feed, .cg-info, .cg-composer-emoji-grid, .cg-composer textarea');
+        var area = event.target.closest('.conversation-delete-menu, .message-history-results, .cw-body, .cw-side-list, .cw-online-panel, .cw-emoji-list, .cg-feed, .cg-info, .cg-composer-emoji-grid, .cg-composer textarea, .ig-dialog-body');
         var delta = event.touches[0].clientY - previousTouchY;
         previousTouchY = event.touches[0].clientY;
-        if (!area || !panel.contains(area) || area.scrollHeight <= area.clientHeight ||
+        if (!area || !root.contains(area) || area.scrollHeight <= area.clientHeight ||
             (delta > 0 && area.scrollTop <= 0) ||
             (delta < 0 && area.scrollTop + area.clientHeight >= area.scrollHeight - 1)) {
             if (event.cancelable) event.preventDefault();
@@ -158,7 +158,7 @@
     var onlineGeneration = 0;
     var onlineLoading = false;
     var onlineUpdated = 0;
-    var mobileOnline = window.matchMedia('(max-width: 760px)');
+    var mobileLayout = window.matchMedia('(max-width: 760px)');
 
     function closeOnline(restoreFocus) {
         if (!onlinePanel) return;
@@ -247,7 +247,7 @@
         document.addEventListener('pointerdown', function (event) {
             if (!onlinePanel.contains(event.target) && !onlineToggle.contains(event.target)) closeOnline(false);
         });
-        mobileOnline.addEventListener('change', function () { closeOnline(false); loadOnline(true); });
+        mobileLayout.addEventListener('change', function () { closeOnline(false); loadOnline(true); });
     }
 
     /** Hội thoại đang mở: {kind:'room'} hoặc {kind:'chat', id, user_id, name, ...} */
@@ -1047,10 +1047,6 @@
             if (idleEl) { idleEl.hidden = false; }
     }
 
-    root.querySelectorAll('[data-close]').forEach(function (b) {
-        b.addEventListener('click', dongChat);
-    });
-
     document.addEventListener('pointerdown', function (e) {
         // A modal above the chat handles its own close button and backdrop.
         // Keep the underlying conversation open until the modal is dismissed.
@@ -1079,12 +1075,21 @@
         root.classList.add('is-chat');
         danhDauDangMo();
     });
-    root.addEventListener('cw:group-back', veDanhSach);
-
     var backBtn = document.getElementById('cw-back');
-    if (backBtn) { backBtn.addEventListener('click', veDanhSach); }
+    if (backBtn) {
+        backBtn.addEventListener('click', function () {
+            if (root.classList.contains('is-chat')) veDanhSach();
+            else {
+                dongChat();
+                bubble.focus();
+            }
+        });
+    }
 
     if (searchEl) {
+        searchEl.addEventListener('focus', function () {
+            if (mobileLayout.matches && root.classList.contains('is-chat')) veDanhSach();
+        });
         searchEl.addEventListener('input', function () { veList(); danhDauDangMo(); });
     }
 

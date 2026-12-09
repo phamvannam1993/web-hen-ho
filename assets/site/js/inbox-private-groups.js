@@ -48,7 +48,7 @@
                     if (option[0] === 'add') peopleDialog(selected.id, [], origin);
                     else if (option[0] === 'rename') renameDialog(selected, origin);
                     else if (option[0] === 'members') {
-                        var box = openDialog('Thành viên nhóm', origin); if (!box) return;
+                        var box = openDialog('Thành viên nhóm', origin);
                         box.status.textContent = 'Đang tải…';
                         request('/' + selected.id + '/chi-tiet').then(function (data) {
                             if (!box.current()) return; box.status.textContent = ''; renderMembers(data.group, box);
@@ -92,7 +92,7 @@
         if (!sticky) { location.assign(groupUrl(id)); return; }
         root.dispatchEvent(new CustomEvent('cw:close-group'));
         gid = Number(id); chatVersion++;
-        chat.dataset.privateGroup = String(gid); feed.replaceChildren(); ids.clear();
+        chat.dataset.privateGroup = String(gid); feed.textContent = ''; ids.clear();
         first = last = readThrough = 0; loaded = false; pendingSend = null; currentGroup = null;
         sendForm.elements.content.value = ''; chatStatus.textContent = 'Đang tải nhóm…';
         chat.querySelector('[data-ig-name]').textContent = 'Đang tải nhóm…';
@@ -107,7 +107,6 @@
     if (sticky) {
         root.addEventListener('cw:close-group', function () { chatVersion++; pane.hidden = true; closeRowMenu(); });
         root.addEventListener('cw:open-group', function (event) { if (event.detail.id !== 'private-' + gid) pane.hidden = true; });
-        chat.querySelector('[data-ig-back]').onclick = function (event) { event.preventDefault(); root.dispatchEvent(new CustomEvent('cw:group-back')); };
     }
     function request(path, values, query) {
         var url = new URL(base + path, location.href);
@@ -177,16 +176,54 @@
         return listingPromise;
     }
     moreGroups.onclick = function () { loadGroups(true); };
+    function showGroupDialog(el, parent, focusTarget) {
+        if (typeof el.showModal === 'function') {
+            parent.append(el);
+            el.showModal();
+        } else {
+            var backdrop = node('div', 'ig-dialog-backdrop');
+            el.classList.add('ig-dialog-fallback');
+            el.setAttribute('role', 'dialog');
+            el.setAttribute('aria-modal', 'true');
+            el.setAttribute('open', '');
+            el.open = true;
+            function onKeydown(event) {
+                var dialogs = root.querySelectorAll('.ig-dialog-fallback[open]');
+                if (dialogs[dialogs.length - 1] !== el) return;
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    el.close();
+                } else if (event.key === 'Tab') {
+                    var focusable = Array.from(el.querySelectorAll('button:not(:disabled), input:not(:disabled), a[href]'))
+                        .filter(function (item) { return item.getClientRects().length; });
+                    var first = focusable[0], last = focusable[focusable.length - 1];
+                    if (!el.contains(document.activeElement) || document.activeElement === (event.shiftKey ? first : last)) {
+                        event.preventDefault();
+                        (event.shiftKey ? last : first).focus();
+                    }
+                }
+            }
+            el.close = function () {
+                el.open = false;
+                el.removeAttribute('open');
+                backdrop.remove();
+                document.removeEventListener('keydown', onKeydown);
+                el.dispatchEvent(new Event('close'));
+            };
+            root.append(backdrop, el);
+            document.addEventListener('keydown', onKeydown);
+        }
+        focusTarget.focus();
+    }
     function openDialog(title, trigger, compact) {
         if (dialog && dialog.open) dialog.close();
         var el = node('dialog', 'ig-dialog' + (compact ? ' ig-dialog-compact' : ''));
-        if (typeof el.showModal !== 'function') { window.alert('Vui lòng cập nhật trình duyệt để sử dụng nhóm inbox.'); return null; }
         var header = node('header'), heading = node('h2', '', title), close = node('button', '', 'Đóng');
         heading.id = 'ig-dialog-title-' + (sticky ? 'sticky' : 'inbox'); el.setAttribute('aria-labelledby', heading.id);
         close.type = 'button'; close.onclick = function () { el.close(); };
         header.append(heading, close);
         var body = node('div', 'ig-dialog-body'), status = node('p', 'ig-dialog-status'); status.setAttribute('role', 'status');
-        el.append(header, status, body); root.append(el); dialog = el;
+        el.append(header, status, body); dialog = el;
         var viewport = window.visualViewport, timer;
         function fit() {
             var height = viewport ? viewport.height : innerHeight, top = viewport ? viewport.offsetTop : 0;
@@ -201,7 +238,7 @@
         });
         window.addEventListener('resize', fit);
         if (viewport) { viewport.addEventListener('resize', fit); viewport.addEventListener('scroll', fit); }
-        fit(); el.showModal(); timer = setTimeout(fit, 350);
+        fit(); showGroupDialog(el, root, close); timer = setTimeout(fit, 350);
         return {el: el, body: body, status: status, current: function () { return el.isConnected && el.open; }};
     }
     function confirmRemoveMember(user, box, trigger, confirmed) {
@@ -218,12 +255,12 @@
             if (committed || !box.current()) return;
             committed = true; popup.close(); confirmed();
         };
-        actions.append(cancel, accept); popup.append(title, message, actions); box.el.append(popup);
+        actions.append(cancel, accept); popup.append(title, message, actions);
         popup.addEventListener('close', function () { popup.remove(); if (trigger.isConnected && box.current()) trigger.focus({preventScroll: true}); });
-        popup.showModal(); cancel.focus();
+        showGroupDialog(popup, box.el, cancel);
     }
     function renderMembers(group, box) {
-        box.body.replaceChildren();
+        box.body.textContent = '';
         group.members.forEach(function (user) {
             var row = node('div', 'ig-person'); var img = node('img'); img.src = user.avatar; img.alt = '';
             row.append(img, node('span', '', user.name + (Number(user.id) === Number(group.owner_id) ? ' · Trưởng nhóm' : '')));
@@ -247,7 +284,7 @@
         });
     }
     function renameDialog(group, trigger) {
-        var box = openDialog('Đổi tên nhóm', trigger, true); if (!box) return;
+        var box = openDialog('Đổi tên nhóm', trigger, true);
         var form = node('form'), name = node('input'), save = node('button', '', 'Lưu tên nhóm');
         name.type = 'text'; name.value = group.name; name.minLength = 2; name.maxLength = 120; name.required = true; name.setAttribute('aria-label', 'Tên nhóm');
         save.type = 'submit'; form.append(name, save); box.body.append(form); name.focus(); name.select();
@@ -264,7 +301,7 @@
         };
     }
     function peopleDialog(targetGroup, initial, trigger) {
-        var box = openDialog(targetGroup ? 'Thêm người vào nhóm' : 'Tạo nhóm mới', trigger); if (!box) return;
+        var box = openDialog(targetGroup ? 'Thêm người vào nhóm' : 'Tạo nhóm mới', trigger);
         var selected = new Map(); (initial || []).forEach(function (user) { selected.set(Number(user.id), user); });
         var form = node('form'), name = node('input'); name.type = 'text'; name.maxLength = 120;
         name.placeholder = 'Tên nhóm, ví dụ: 3 anh chị em'; name.setAttribute('aria-label', 'Tên nhóm');
@@ -278,7 +315,7 @@
         box.body.append(selectedLabel, selectedList, searchForm, results, more, form);
         var version = 0, cursor = 0, term = '', busy = false, saving = false;
         function summary() {
-            selectedLabel.textContent = 'Đã chọn ' + selected.size + ' người (không cần kết bạn).'; selectedList.replaceChildren();
+            selectedLabel.textContent = 'Đã chọn ' + selected.size + ' người (không cần kết bạn).'; selectedList.textContent = '';
             selected.forEach(function (user) {
                 var remove = node('button', '', user.name + ' ×'); remove.type = 'button'; remove.setAttribute('aria-label', 'Bỏ chọn ' + user.name);
                 remove.onclick = function () { if (saving) return; selected.delete(Number(user.id)); summary(); results.querySelectorAll('input').forEach(function (input) { input.checked = selected.has(Number(input.value)); }); }; selectedList.append(remove);
@@ -286,7 +323,7 @@
         }
         function search(append) {
             if (append && busy) return;
-            var current = ++version; if (!append) { term = query.value.trim(); cursor = 0; results.replaceChildren(); more.hidden = true; }
+            var current = ++version; if (!append) { term = query.value.trim(); cursor = 0; results.textContent = ''; more.hidden = true; }
             if (term.length < 2) return;
             busy = true; more.disabled = true; box.status.textContent = 'Đang tìm…';
             request('/tim-nguoi', null, {q: term, after: append ? cursor : 0, group_id: targetGroup || undefined}).then(function (data) {
@@ -319,7 +356,7 @@
         if (!token) loadGroups(false).then(function () { if (box.current()) summary(); });
     }
     function groupsDialog(peerId, peerName, common, trigger) {
-        var box = openDialog(common ? 'Nhóm chung' : 'Thêm vào nhóm', trigger); if (!box) return;
+        var box = openDialog(common ? 'Nhóm chung' : 'Thêm vào nhóm', trigger);
         if (!common) {
             var create = node('button', 'ig-choice', 'Tạo nhóm mới với ' + peerName);
             create.onclick = function () { peopleDialog(null, [{id: peerId, name: peerName}], trigger); }; box.body.append(create);
@@ -402,7 +439,7 @@
         }).catch(function (error) {
             if (version !== chatVersion) return;
             chatStatus.textContent = error.message;
-            if (error.status === 403) { loaded = false; sendForm.querySelectorAll('textarea,button').forEach(function (el) { el.disabled = true; }); feed.replaceChildren(); ids.clear(); first = 0; last = 0; readThrough = 0; }
+            if (error.status === 403) { loaded = false; sendForm.querySelectorAll('textarea,button').forEach(function (el) { el.disabled = true; }); feed.textContent = ''; ids.clear(); first = 0; last = 0; readThrough = 0; }
         }).then(function () { historyBusy = false; olderButton.disabled = false; });
     }
     function applyDetail(group) {

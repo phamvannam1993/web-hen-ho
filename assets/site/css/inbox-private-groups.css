@@ -46,6 +46,8 @@
 .ig-form textarea { flex:1; min-width:0; max-height:100px; resize:vertical; padding:10px; border:1px solid #eadce1; border-radius:8px; font:inherit; font-size:16px; }
 .ig-dialog { position:fixed; left:0; right:0; bottom:auto; box-sizing:border-box; width:calc(100vw - 24px); max-width:480px; max-height:none; margin:0 auto; padding:14px; border:1px solid #eadce1; border-radius:16px; background:#fff; color:#382d38; overflow:hidden; }
 .ig-dialog[open] { display:flex; flex-direction:column; gap:10px; }
+.ig-dialog-backdrop { position:fixed; top:0; right:0; bottom:0; left:0; z-index:10001; background:#382d3866; }
+.ig-dialog-fallback { z-index:10001; }
 .ig-dialog-compact { max-width:360px; transform:translateY(-50%); }
 .ig-dialog-compact .ig-dialog-body { flex:0 1 auto; }
 .ig-dialog-compact .ig-dialog-status:empty { display:none; }

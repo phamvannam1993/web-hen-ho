@@ -3640,7 +3640,7 @@ body.is-bare .chat-widget {
     width: 760px; max-width: 100vw; height: var(--cw-panel-height, 100vh);
     background: #fff; overflow: hidden;
     box-shadow: -18px 0 60px rgba(58, 40, 96, .22);
-    display: flex;
+    display: grid; grid-template-columns: 328px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
     animation: cw-slide .26s cubic-bezier(.22,.9,.32,1);
 }
 .cw-panel[hidden] { display: none; }
@@ -3669,12 +3669,14 @@ html.cw-page-locked .site-mobile-nav { bottom: var(--cw-keyboard-inset, 0px); }
 
 /* ---------------- Cột trái: danh sách ---------------- */
 .cw-side {
-    flex: 0 0 328px; min-width: 0; display: flex; flex-direction: column;
+    grid-area: 2 / 1; min-width: 0; min-height: 0; display: flex; flex-direction: column;
     border-right: 1px solid var(--tk-border); background: #fff;
 }
 .cw-side-head {
-    display: flex; align-items: center; gap: 6px; padding: 5px 12px;
-    flex-shrink: 0; border-bottom: 1px solid var(--tk-border); background: var(--tk-accent);
+    grid-area: 1 / 1;
+    display: flex; align-items: center; gap: 6px; padding: 5px 4px 5px 12px;
+    border-right: 1px solid var(--tk-border); border-bottom: 1px solid var(--tk-border);
+    background: var(--tk-accent);
 }
 .cw-search { position: relative; flex: 1; min-width: 0; }
 .cw-search svg {
@@ -3688,11 +3690,11 @@ html.cw-page-locked .site-mobile-nav { bottom: var(--cw-keyboard-inset, 0px); }
 }
 .cw-search input:focus { outline: none; background: #fff; }
 .cw-create-group {
-    flex: 0 0 42px; height: 42px; display: grid; place-items: center; padding: 0;
+    flex: 0 0 44px; height: 44px; display: grid; place-items: center; padding: 0; touch-action: manipulation;
     border: 0; border-radius: var(--tk-r-sm); background: transparent; color: var(--pink); cursor: pointer;
 }
-.cw-create-group .tk-ic { width: 28px; height: 28px; }
-.cw-create-group:hover, .cw-side-head .cw-close:hover { background: var(--tk-secondary); }
+.cw-create-group .tk-ic { width: 28px; height: 28px; pointer-events: none; }
+.cw-create-group:hover { background: var(--tk-secondary); }
 
 .cw-side-list {
     flex: 1; min-height: 0; overflow-y: auto;
@@ -3790,7 +3792,7 @@ html.cw-page-locked .site-mobile-nav { bottom: var(--cw-keyboard-inset, 0px); }
 .cw-foot a { color: var(--pink); font-weight: 600; }
 
 /* ---------------- Cột phải: nội dung hội thoại ---------------- */
-.cw-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--tk-grad-blush); }
+.cw-main { grid-area: 1 / 2 / 3; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--tk-grad-blush); }
 .cw-convo { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .cw-convo[hidden] { display: none; }
 
@@ -3811,9 +3813,9 @@ html.cw-page-locked .site-mobile-nav { bottom: var(--cw-keyboard-inset, 0px); }
     display: flex; align-items: center; gap: 8px; padding: 12px;
     background: #fff; flex: 0 0 auto; border-bottom: 1px solid var(--tk-border);
 }
-.cw-back, .cw-close { background: transparent; border: 0; color: var(--pink); cursor: pointer; }
-.cw-back:hover, .cw-close:hover { background: var(--tk-accent); }
-.cw-back .tk-ic, .cw-close .tk-ic { width: 20px; height: 20px; }
+.cw-back { background: transparent; border: 0; color: var(--pink); cursor: pointer; }
+.cw-back:hover { background: var(--tk-accent); }
+.cw-back .tk-ic { width: 20px; height: 20px; }
 
 .cw-avatar {
     width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: 0 0 auto;
@@ -4165,32 +4167,31 @@ html.cw-page-locked .site-mobile-nav { bottom: var(--cw-keyboard-inset, 0px); }
 
 /* Màn vừa: thu cột danh sách lại cho khung chat rộng ra */
 @media (max-width: 1024px) {
-    .cw-panel { width: 640px; }
-    .cw-side { flex-basis: 260px; }
+    .cw-panel { width: 640px; grid-template-columns: 280px minmax(0, 1fr); }
 }
 
 /* Màn hẹp: chỉ một cột. Danh sách chiếm hết khung, chọn một mục thì trượt
    sang khung chat; nút ‹ ở tiêu đề đưa về lại danh sách. */
 @media (max-width: 760px) {
-    .cw-panel { width: 100vw; }
+    .cw-panel { width: 100vw; grid-template-columns: minmax(0, 1fr); }
     .cw-row-avatar { flex-basis: 52px; width: 52px; height: 52px; }
     .cw-side {
-        flex: 0 0 100%; width: 100%; border-right: 0;
+        border-right: 0;
         transition: transform .26s cubic-bezier(.22,.9,.32,1);
     }
     .cw-main {
-        position: absolute; inset: 0; z-index: 2;
+        grid-area: 2 / 1; z-index: 2;
         transform: translateX(100%); transition: transform .26s cubic-bezier(.22,.9,.32,1);
     }
     /* Chưa chọn hội thoại thì khung chat nằm ngoài màn, không cần màn hình chờ */
     .cw-idle { display: none; }
     .chat-widget.is-chat .cw-side { transform: translateX(-24%); }
     .chat-widget.is-chat .cw-main { transform: none; }
-    .cw-back { display: grid; place-items: center; }
+    .cw-side-head { border-right: 0; }
 }
 
 @media (max-width: 560px) {
-    /* Ngăn kéo rộng hết màn hình thì không còn chỗ cho thẻ, đóng bằng nút X */
+    /* Ngăn kéo rộng hết màn hình, đóng bằng nút quay lại trên danh sách. */
     .chat-widget.open { right: 0; }
     .chat-widget.open .cw-tab { opacity: 0; pointer-events: none; }
 }
@@ -4900,7 +4901,7 @@ html.cw-page-locked .site-mobile-nav { bottom: var(--cw-keyboard-inset, 0px); }
 }
 /* =========================================================
    FIX iPHONE / iOS SAFARI
-   CW-BACK + CW-CLOSE
+   CW-BACK
    ========================================================= */
 
 /* Header */
@@ -4923,9 +4924,8 @@ html.cw-page-locked .site-mobile-nav { bottom: var(--cw-keyboard-inset, 0px); }
 }
 
 
-/* Back + Close */
-button.cw-back,
-button.cw-close {
+/* Back */
+button.cw-back {
     position: relative !important;
     z-index: 9999 !important;
 
@@ -4957,8 +4957,7 @@ button.cw-close {
 
 
 /* Không cho icon/span bên trong bắt touch */
-button.cw-back *,
-button.cw-close * {
+button.cw-back * {
     pointer-events: none !important;
 }
 
@@ -4969,15 +4968,8 @@ button.cw-back {
 }
 
 
-/* Close luôn nằm bên phải */
-button.cw-close {
-    flex-shrink: 0 !important;
-    margin-left: auto !important;
-}
-
-
-/* Các thành phần giữa header không được đè lên 2 button */
-.cw-head > *:not(.cw-back):not(.cw-close) {
+/* Cho phép nội dung tiêu đề co lại trên màn hình hẹp. */
+.cw-head > * {
     min-width: 0 !important;
 }
 
@@ -4993,8 +4985,7 @@ button.cw-close {
         padding-right: max(8px, env(safe-area-inset-right)) !important;
     }
 
-    button.cw-back,
-    button.cw-close {
+    button.cw-back {
         width: 44px !important;
         height: 44px !important;
 
@@ -5024,8 +5015,7 @@ button.cw-close {
         transform: translateZ(0);
     }
 
-    button.cw-back,
-    button.cw-close {
+    button.cw-back {
         position: relative !important;
         z-index: 9999 !important;
 
