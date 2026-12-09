@@ -74,10 +74,73 @@ class M_user extends CI_Model
                 'note'          => 'Xu tặng khi đăng ký',
             ));
         }
-        $this->db->trans_complete();
+        if ($this->db->trans_complete()) {
+            $this->send_signup_messages((int) $id);
+        }
 
         $this->recalc_profile_score($id);
         return $id;
+    }
+
+    /** Put the welcome messages in the inbox without sending three extra emails. */
+    private function send_signup_messages($user_id)
+    {
+        $debug = $this->db->db_debug;
+        $this->db->db_debug = false;
+        $started = false;
+        try {
+            $sender = $this->db->select('id')->where_in('role', array('admin', 'super_admin'))
+                ->where('status', 'active')->where('deleted_at', null)->where('id !=', $user_id)
+                ->order_by('id')->limit(1)->get('users');
+            if (!$sender) throw new RuntimeException('Unable to look up the signup message sender.');
+            $sender_id = (int) ($sender->row_array()['id'] ?? 0);
+            if (!$sender_id) return;
+
+            $messages = array(
+                "Chào mừng bạn đến với Saigon Cupid!\n\n"
+                    . 'Bạn có thể bắt đầu bằng cách thêm ảnh và viết vài dòng giới thiệu trong Tài khoản → Chỉnh sửa hồ sơ. '
+                    . 'Sau đó, ghé Hẹn hò để làm quen hoặc vào Clubs để trò chuyện cùng cộng đồng.',
+                "Phần thưởng Saigon Cupid\n\n"
+                    . 'Đăng nhập và sử dụng Saigon Cupid để ghi nhận ngày hoạt động. '
+                    . 'Khi đủ mốc chuỗi, hệ thống tự ghi nhận huy hiệu và cộng Xu nếu mốc đó có thưởng. '
+                    . "Xem các mốc và phần thưởng tại " . site_url('phan-thuong'),
+                "Hướng dẫn sử dụng và nhận thưởng\n\n"
+                    . 'Vào Hẹn hò để xem hồ sơ, thả tim hoặc nhắn tin khi người nhận cho phép. '
+                    . 'Mở Tài khoản → Chuỗi hoạt động để theo dõi mốc thưởng và Nạp xu / VIP để xem số dư. '
+                    . 'Bạn có thể dùng Xu cho các tính năng có hiển thị giá, chẳng hạn mở hồ sơ trả phí. '
+                    . "Xem thêm tại " . site_url('tro-giup'),
+            );
+
+            $started = $this->db->trans_begin();
+            if (!$started) throw new RuntimeException('Unable to start the signup inbox transaction.');
+            if (!$this->db->insert('conversations', array(
+                'user_low_id' => min($sender_id, $user_id),
+                'user_high_id' => max($sender_id, $user_id),
+            ))) throw new RuntimeException('Unable to create the signup conversation.');
+
+            $conversation_id = (int) $this->db->insert_id();
+            $now = date('Y-m-d H:i:s');
+            foreach ($messages as $content) {
+                if (!$this->db->insert('messages', array(
+                    'conversation_id' => $conversation_id,
+                    'sender_id' => $sender_id,
+                    'type' => 'system',
+                    'content' => $content,
+                    'created_at' => $now,
+                ))) throw new RuntimeException('Unable to save a signup message.');
+            }
+            $last_message_id = (int) $this->db->insert_id();
+            if (!$this->db->where('id', $conversation_id)->update('conversations', array(
+                'last_message_id' => $last_message_id, 'last_message_at' => $now,
+            )) || !$this->db->trans_status() || !$this->db->trans_commit()) {
+                throw new RuntimeException('Unable to commit the signup inbox messages.');
+            }
+        } catch (Throwable $error) {
+            if ($started) $this->db->trans_rollback();
+            log_message('error', 'Signup inbox for user ' . $user_id . ': ' . $error->getMessage());
+        } finally {
+            $this->db->db_debug = $debug;
+        }
     }
 
     public function update_profile($id, array $data)
