@@ -3,25 +3,65 @@
     var dialog = document.getElementById('profile-preview'); if (!dialog) return;
     var base = dialog.dataset.base.replace(/\/?$/, '/'), body = dialog.querySelector('[data-preview-body]');
     var status = dialog.querySelector('[data-preview-status]'), buy = dialog.querySelector('[data-preview-buy]');
-    var current = null, sequence = 0, busy = false;
+    var current = null, sequence = 0, busy = false, retrySlug = null;
+    var headers = {'Accept':'application/json', 'X-Requested-With':'XMLHttpRequest'};
     function node(tag, text, cls) { var n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; }
     function close() { if (busy) return; sequence++; dialog.close(); }
     dialog.querySelector('[data-preview-close]').onclick = close;
     dialog.querySelector('[data-preview-cancel]').onclick = close;
     dialog.addEventListener('cancel', function (event) { if (busy) event.preventDefault(); else sequence++; });
     dialog.addEventListener('click', function (event) { if (event.target === dialog) { var b = dialog.getBoundingClientRect(); if (event.clientX < b.left || event.clientX > b.right || event.clientY < b.top || event.clientY > b.bottom) close(); } });
-    async function json(response) { var data = await response.json(); if (!response.ok || !data.ok) { var error = new Error(data.message || 'Chưa tải được hồ sơ.'); error.code = response.status; throw error; } return data; }
+    function responseError(code) {
+        var message = code === 401 ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
+            : code === 403 ? 'Yêu cầu bị từ chối. Vui lòng tải lại trang rồi thử lại.'
+            : code === 404 ? 'Hồ sơ không còn khả dụng.'
+            : code === 429 ? 'Bạn thao tác quá nhanh. Vui lòng chờ một lát rồi thử lại.'
+            : 'Chưa kết nối được với máy chủ. Vui lòng thử lại.';
+        var error = new Error(message); error.code = code;
+        error.retryable = !code || code >= 500 || (code >= 200 && code < 300);
+        return error;
+    }
+    async function json(response) {
+        var data;
+        try { data = await response.json(); }
+        catch (error) { throw responseError(response.status); }
+        if (!data || typeof data !== 'object' || typeof data.ok !== 'boolean') throw responseError(response.status);
+        if (!response.ok || !data.ok) {
+            var error = responseError(response.status);
+            if (typeof data.message === 'string' && data.message) error.message = data.message;
+            throw error;
+        }
+        return data;
+    }
+    async function preview(slug, turn) {
+        for (var attempt = 0; attempt < 2; attempt++) {
+            try {
+                var response;
+                try { response = await fetch(base + 'user/' + encodeURIComponent(slug) + '/preview', {credentials:'same-origin',cache:'no-store',headers:headers}); }
+                catch (error) { throw responseError(0); }
+                var data = await json(response);
+                if (!data.preview || typeof data.preview.url !== 'string' || typeof data.preview.slug !== 'string') throw responseError(502);
+                return data;
+            } catch (error) {
+                if (attempt || !error.retryable || turn !== sequence) throw error;
+            }
+        }
+    }
     async function load(slug, message) {
         if (dialog.dataset.selfId !== '0' && (String(slug) === dialog.dataset.selfId || (dialog.dataset.selfSlug && String(slug) === dialog.dataset.selfSlug))) {
             location.assign(base + 'user/' + encodeURIComponent(dialog.dataset.selfSlug || dialog.dataset.selfId));
             return;
         }
-        var turn = ++sequence; current = null; buy.disabled = true; body.replaceChildren(); status.textContent = 'Đang tải…';
+        var turn = ++sequence; current = null; retrySlug = null; buy.disabled = true; buy.textContent = 'Xem hồ sơ chi tiết'; body.replaceChildren(); status.textContent = 'Đang tải…';
         if (dialog.open) dialog.close();
         try {
-            var data = await fetch(base + 'user/' + encodeURIComponent(slug) + '/preview', {credentials:'same-origin',cache:'no-store'}).then(json);
+            var data = await preview(slug, turn);
             if (turn !== sequence) return;
             var p = data.preview;
+            if (p.charge_enabled === false) {
+                location.assign(p.logged_in ? p.url : base + 'dang-nhap?next=' + encodeURIComponent('user/' + p.slug));
+                return;
+            }
             if (p.logged_in && p.purchased) { location.assign(p.url); return; }
             if (!dialog.open) dialog.showModal();
             current = data; var image = node('img', undefined, 'profile-preview-avatar'); image.src = p.avatar; image.alt = '';
@@ -59,20 +99,35 @@
             if (turn === sequence) {
                 if (!dialog.open) dialog.showModal();
                 status.textContent = error.message;
+                if (error.retryable || error.code === 429) {
+                    retrySlug = slug; buy.textContent = 'Thử lại'; buy.disabled = false;
+                }
             }
         }
     }
     buy.onclick = async function () {
-        if (!current || busy) return;
+        if (busy) return;
+        if (retrySlug !== null) { await load(retrySlug); return; }
+        if (!current) return;
         var p = current.preview;
         if (!p.logged_in) { location.assign(base + 'dang-nhap?next=' + encodeURIComponent('user/' + p.slug)); return; }
         busy = true; buy.disabled = true; status.textContent = 'Đang xác nhận…';
         try {
-            var response = await fetch(base+'user/'+encodeURIComponent(p.slug)+'/purchase',{method:'POST',credentials:'same-origin',body:new URLSearchParams({csrf:current.csrf,version:p.version})}).then(json);
+            var response;
+            try { response = await fetch(base+'user/'+encodeURIComponent(p.slug)+'/purchase',{method:'POST',credentials:'same-origin',cache:'no-store',headers:headers,body:new URLSearchParams({csrf:current.csrf,version:p.version})}); }
+            catch (error) { throw responseError(0); }
+            response = await json(response);
+            if (typeof response.url !== 'string' || !response.url) throw responseError(502);
             location.assign(response.url);
         } catch (error) {
             if (error.code === 409) await load(p.slug,'Điều kiện đã thay đổi. Vui lòng xem lại và xác nhận lần nữa.');
-            else status.textContent = error.message;
+            else {
+                status.textContent = error.message;
+                if (error.retryable) {
+                    current = null; retrySlug = p.slug; buy.textContent = 'Thử lại'; buy.disabled = false;
+                    status.textContent = 'Chưa nhận được kết quả mở hồ sơ. Bấm Thử lại để kiểm tra quyền xem và số dư.';
+                }
+            }
         } finally { busy = false; if (current) buy.disabled = !!(current.preview.logged_in && current.preview.cost && current.preview.balance < current.preview.cost); }
     };
     function cardSlug(card) {
