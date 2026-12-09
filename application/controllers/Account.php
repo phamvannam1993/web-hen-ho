@@ -297,14 +297,19 @@ class Account extends Member_Controller
         $me = $this->auth->user();
 
         if ($this->input->method() === 'post') {
-            foreach ($this->upload_gallery('photos') as $path) {
+            $paths = $this->upload_gallery('photos');
+            foreach ($paths as $path) {
                 $this->db->insert('user_photos', array(
                     'user_id' => $me['id'],
                     'path'    => $path,
-                    'status'  => setting('auto_approve_post', '0') === '1' ? 'approved' : 'pending',
+                    'status'  => 'approved',
                 ));
             }
-            set_flash('success', 'Đã tải ảnh lên, ảnh sẽ hiển thị sau khi được duyệt.');
+            if ($paths) {
+                set_flash('success', 'Đã tải ảnh lên.');
+            } else {
+                set_flash('warning', 'Chưa tải được ảnh. Hãy kiểm tra định dạng và dung lượng tệp.');
+            }
             redirect('tai-khoan/anh');
         }
 

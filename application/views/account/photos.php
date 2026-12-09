@@ -8,11 +8,9 @@
 
 // trạng thái ảnh => (nhãn, sắc thái pill)
 $trang_thai = array(
-    'approved' => array('Đã duyệt', 'success'),
     'pending'  => array('Chờ duyệt', 'warning'),
     'rejected' => array('Bị từ chối', 'danger'),
 );
-$so_duyet = count(array_filter($photos, function ($ph) { return $ph['status'] === 'approved'; }));
 ?>
 <header class="tk-ph">
     <div class="tk-ph__b">
@@ -38,7 +36,7 @@ $so_duyet = count(array_filter($photos, function ($ph) { return $ph['status'] ==
     <div class="tk-card__h">
         <div>
             <h2 class="tk-card__t">Album của bạn</h2>
-            <p class="tk-card__d"><?= count($photos) ?> ảnh • <?= $so_duyet ?> đã duyệt</p>
+            <p class="tk-card__d"><?= count($photos) ?> ảnh</p>
         </div>
     </div>
 
@@ -57,7 +55,9 @@ $so_duyet = count(array_filter($photos, function ($ph) { return $ph['status'] ==
                 <figure class="tk-ap-ph">
                     <button type="button" class="tk-ap-ph__img profile-image-trigger" data-profile-image aria-label="Xem ảnh lớn hơn">
                         <img src="<?= e($src) ?>" alt="Ảnh <?= (int) $ph['id'] ?>" loading="lazy" width="768" height="960">
-                        <span class="tk-ap-ph__tag"><span class="tk-pill tk-pill--<?= $tt[1] ?>"><?= $tt[0] ?></span></span>
+                        <?php if ($ph['status'] !== 'approved'): ?>
+                            <span class="tk-ap-ph__tag"><span class="tk-pill tk-pill--<?= $tt[1] ?>"><?= $tt[0] ?></span></span>
+                        <?php endif; ?>
                     </button>
                     <figcaption class="tk-ap-ph__acts">
                         <a class="tk-btn tk-btn--ghost tk-btn--icon-sm" href="<?= e($src) ?>" data-profile-image
@@ -73,11 +73,11 @@ $so_duyet = count(array_filter($photos, function ($ph) { return $ph['status'] ==
 
 <section class="tk-card">
     <div class="tk-card__h">
-        <div><h2 class="tk-card__t">Quy định ảnh &amp; kiểm duyệt</h2></div>
+        <div><h2 class="tk-card__t">Quy định đăng ảnh</h2></div>
     </div>
     <ul class="tk-ap-rules">
         <li><?= tk_icon('shield') ?><span>Chỉ đăng ảnh của chính bạn, rõ mặt, không phản cảm, không chèn số điện thoại hay liên kết.</span></li>
-        <li><?= tk_icon('shield') ?><span>Ảnh mới tải lên ở trạng thái <strong>Chờ duyệt</strong> và chỉ hiển thị công khai sau khi được duyệt.</span></li>
+        <li><?= tk_icon('shield') ?><span>Ảnh tải lên thành công xuất hiện ngay trong album, theo quyền xem hồ sơ của bạn.</span></li>
         <li><?= tk_icon('shield') ?><span>Ảnh <strong>Bị từ chối</strong> không hiển thị với người khác; bạn có thể xoá và tải ảnh khác.</span></li>
     </ul>
 </section>

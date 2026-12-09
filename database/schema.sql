@@ -295,7 +295,7 @@ CREATE TABLE `user_photos` (
   `user_id`    BIGINT UNSIGNED NOT NULL,
   `path`       VARCHAR(255) NOT NULL,
   `is_primary` TINYINT(1) NOT NULL DEFAULT 0,
-  `status`     ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+  `status`     ENUM('pending','approved','rejected') NOT NULL DEFAULT 'approved',
   `sort`       SMALLINT NOT NULL DEFAULT 0,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),

@@ -405,4 +405,5 @@ require __DIR__ . '/migrate_call_messages.php';
 $pdo->exec(file_get_contents(__DIR__ . '/migrate_conversation_notifications.sql'));
 echo "Đã sẵn sàng bật/tắt thông báo inbox.\n";
 require __DIR__ . '/migrate_conversation_mute_options.php';
+$pdo->exec(file_get_contents(__DIR__ . '/migrate_gallery_auto_publish.sql'));
 echo "\nHoàn tất. Nhớ xoá cache trình duyệt (Ctrl+Shift+R) để nạp lại CSS mới.\n";

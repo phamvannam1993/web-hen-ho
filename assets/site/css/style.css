@@ -27,8 +27,8 @@
     display: block;
     width: 100%;
     height: auto;
-    margin: 16px 0 20px;
-    border-radius: 12px;
+    margin: 10px 0 20px;
+    border-radius: 5px;
 }
 
 /* Thanh cuộn chung cho trang, danh sách, hộp thoại và ô nhập nhiều dòng. */
@@ -4346,57 +4346,35 @@ html.cw-page-locked .site-mobile-nav { bottom: var(--cw-keyboard-inset, 0px); }
 }
 
 @media (min-width: 901px) {
+    :root { --hd-h: 54px; }
     body:is(.is-messages-page, .is-group-chat-page) .site-header > .container.header-inner {
         box-sizing: border-box;
         width: 100%;
         max-width: none;
         padding-inline: 24px;
     }
-    .header-inner {
-        flex-wrap: wrap; column-gap: 18px; row-gap: 0;
-        min-height: 0; padding: 12px 0 0;
-    }
-    .brand          { order: 1; }
-    .header-actions { order: 3; margin-left: 0; gap: 12px; }
-
-    .header-search {
-        order: 2; display: flex; align-items: center; gap: 9px;
-        flex: 0 1 420px; margin-left: auto;
-        padding: 0 16px; height: 42px;
-        background: #f4f5f7; border: 1.5px solid transparent; border-radius: 21px;
-        transition: border-color .15s, background .15s;
-    }
-    .header-search:focus-within { background: #fff; border-color: var(--pink); }
-    .header-search .ic {
-        width: 18px; height: 18px; flex: 0 0 18px;
-        fill: none; stroke: #9aa0a8; stroke-width: 2; stroke-linecap: round;
-    }
-    .header-search input {
-        flex: 1 1 auto; min-width: 0;
-        border: 0; background: none; outline: none;
-        font-size: 14.5px; color: var(--ink);
-    }
-    .header-search input::placeholder { color: #9aa0a8; }
-    /* Hàng trên: logo (1) - ô tìm kiếm (2) - nhóm nút (3).
-       Menu để số 4 nên luôn nằm hàng dưới cùng. */
+    .topbar { display: none; }
+    .header-inner { flex-wrap: nowrap; gap: 12px; min-height: var(--hd-h); }
+    .brand { order: 1; }
+    .header-actions { order: 3; margin-left: 0; gap: 8px; }
+    .hd-mini { flex-shrink: 0; margin-left: 0; }
     .nav-list {
-        order: 4; flex: 1 0 100%;
-        gap: 4px; margin: 12px 0 0;
-        border-top: 1px solid #eef0f3;
+        order: 2; flex: 1 1 0; gap: clamp(12px, 3vw, 44px); margin: 0;
+        justify-content: center;
+        justify-content: safe center;
+        overflow-x: auto; scrollbar-width: thin;
     }
-    .nav-list > li { flex: 1 1 0; text-align: center; }
-    /* Mục menu: chữ thoáng hai bên, gạch chân nằm sát mép dưới header */
-    .nav-list > li > a {
-        position: relative; padding: 14px 8px 13px;
-        border-radius: 8px 8px 0 0; font-size: 13px;
+    .nav-list > li { flex: 0 0 auto; }
+    .site-header .nav-list > li:not(.nav-priority) { display: none; }
+    .site-header .nav-list > .nav-priority { flex: 0 0 88px; }
+    .site-header .nav-list > li > :is(a, .install-menu-trigger) {
+        display: flex; align-items: center; justify-content: center;
+        min-height: 40px; padding: 8px 10px; font-size: 13px;
+        font-weight: 600; line-height: 20px;
     }
     .nav-list > li > a:hover { background: #fdf3f8; }
-    .nav-list > li > a.active { background: transparent; }
-    .nav-list > li > a.active::after {
-        content: ""; display: block; position: absolute;
-        left: 16px; right: 16px; bottom: 0; height: 3px;
-        border-radius: 3px 3px 0 0; background: var(--pink);
-    }
+    .nav-list > li > a.active { background: #fff1f4; }
+    .nav-list > li > a.active::after { display: none; }
 }
 
 /* ---------------------- Khung hồ sơ dạng bảng thông tin ----------------------
@@ -5157,6 +5135,14 @@ button.cw-close {
  */
 .hd-streak--drawer { display: none; }
 
+@media (min-width: 901px) {
+    .site-header .hd-streak--head,
+    .site-header .hd-noti .hd-bell {
+        border: 0;
+        background: transparent;
+    }
+}
+
 @media (max-width: 900px) {
     .hd-streak--head { display: none; }
 
@@ -5381,12 +5367,6 @@ button.cw-close {
 .nav-list > li > .install-menu-trigger[hidden] { display:none; }
 @media(max-width:900px) { .nav-list > li > .install-menu-trigger { width:100%; padding:12px 16px; text-align:left; } }
 
-/* Every main-menu item occupies an equal column, including the install action. */
-@media(min-width:901px) {
-    .site-header .nav-list { width:100%; gap:4px; justify-content:flex-start; }
-    .site-header .nav-list > li { flex:0 1 120px; min-width:0; }
-    .site-header .nav-list > li > :is(a,.install-menu-trigger) { box-sizing:border-box; display:flex; align-items:center; justify-content:center; width:100%; min-height:48px; margin:0; padding:14px 8px 13px; border-radius:8px 8px 0 0; font-size:13px; font-weight:600; line-height:20px; text-align:center; }
-}
 @media(max-width:900px) {
     .site-header .nav-list > li > .install-menu-trigger { display:flex; align-items:center; width:100%; min-height:44px; padding:12px 14px; border-radius:10px; color:#5c5157; font-size:14px; font-weight:500; line-height:1.5; }
 }

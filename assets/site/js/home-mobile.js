@@ -10,6 +10,22 @@
         img.addEventListener('error', fallback, { once: true });
         if (img.complete && !img.naturalWidth) fallback();
     });
+    var carousel = document.querySelector('.home-mobile-list--carousel');
+    if (carousel && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        carousel.addEventListener('wheel', function (event) {
+            if (event.ctrlKey || event.shiftKey || !event.deltaY || event.deltaX || !event.cancelable) return;
+
+            var maxScroll = carousel.scrollWidth - carousel.clientWidth;
+            var current = carousel.scrollLeft;
+            var step = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? carousel.clientWidth : 1;
+            var next = Math.max(0, Math.min(maxScroll, current + event.deltaY * step));
+            if (maxScroll <= 0 || next === current) return;
+
+            event.preventDefault();
+            carousel.scrollLeft = next;
+        }, { passive: false });
+    }
+
     var more = document.querySelector('[data-home-load-more]');
     if (more) {
         var list = more.previousElementSibling;

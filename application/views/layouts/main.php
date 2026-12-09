@@ -111,8 +111,7 @@ $site_contact = editorial_contact($settings);
     <span class="brand-text"><?= e($settings['site_name'] ?? 'Saigon Cupid') ?></span>
 </a>
 
-        <?php /* Ô tìm kiếm gọn ở giữa hàng trên, lấp khoảng trống giữa logo và nhóm nút.
-                 Chỉ hiện trên màn rộng; màn hẹp dùng bộ lọc trong trang Thành viên. */ ?>
+        <?php /* Ô tìm kiếm mở từ nút tìm kiếm trên mobile. */ ?>
         <form id="header-search" class="header-search" method="get" action="<?= site_url('tim-kiem') ?>" role="search">
             <button class="header-search-close" type="button" aria-label="Đóng tìm kiếm">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
@@ -201,7 +200,7 @@ $site_contact = editorial_contact($settings);
             array('url' => '',              'label' => 'Trang chủ',  'match' => array('')),
             array('url' => 'hen-ho',        'label' => 'Hẹn hò',     'match' => array('hen-ho')),
             array('url' => 'tam-su',        'label' => 'Tâm sự',     'match' => array('tam-su')),
-            array('url' => 'clubs',         'label' => "Clubs Chat's", 'match' => array('clubs')),
+            array('url' => 'clubs',         'label' => 'Clubs',      'match' => array('clubs')),
             array('url' => 'swipe-match',      'label' => 'Ghép đôi ẩn',   'match' => array('swipe-match')),
             array('url' => 'khu-vuc',       'label' => 'Khu vực',    'match' => array('khu-vuc')),
             array('url' => 'tin-tuc',       'label' => 'Sforum',   'match' => array('tin-tuc')),
@@ -220,7 +219,7 @@ $site_contact = editorial_contact($settings);
         <ul class="nav-list">
             <?php foreach ($nav_items as $item): ?>
                 <?php $is_active = in_array($seg1, $item['match'], true); ?>
-                <li>
+                <li<?= in_array($item['url'], array('hen-ho', 'clubs', 'khu-vuc'), true) ? ' class="nav-priority"' : '' ?>>
                     <?php if ($item['url'] === 'tin-tuc'): ?><span class="drawer-group-title">Thông tin &amp; tiện ích</span><?php endif; ?>
                     <a<?= $is_active ? ' class="active" aria-current="page"' : '' ?>
                        href="<?= site_url($item['url']) ?>"><span class="drawer-nav-icon" aria-hidden="true"><?= tk_icon($nav_icons[$item['url']]) ?></span><span><?= $item['label'] ?></span><span class="drawer-nav-arrow" aria-hidden="true">›</span></a></li>
@@ -268,7 +267,7 @@ $site_contact = editorial_contact($settings);
     <?php endif; ?>
 </div>
 
-<main<?= empty($bare) && $content_view !== 'home/index' ? ' class="site-page-content"' : '' ?>>
+<main<?= empty($bare) && $content_view !== 'home/index' ? ' class="site-page-content' . ($content_view === 'groups/index' ? ' site-page-content--clubs' : '') . '"' : '' ?>>
     <?php $this->load->view($content_view, array('user' => $user)); ?>
 </main>
 <?php endif; ?>

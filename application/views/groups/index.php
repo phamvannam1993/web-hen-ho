@@ -10,14 +10,21 @@
 <select name="province" aria-label="Khu vực"><option value="">Toàn quốc</option><?php foreach ($provinces as $p): ?><option value="<?= (int) $p['id'] ?>" <?= $province === (int) $p['id'] ? 'selected' : '' ?>><?= e($p['name']) ?></option><?php endforeach; ?></select><button><?= tk_icon('search', 'cg-icon') ?> Tìm nhóm</button>
 </form>
 */ ?>
-<div class="cg-catalog"><?php foreach ($groups as $g): ?>
-<article class="cg-group-card"><div class="cg-card-head"><img src="<?= base_url($g['avatar'] ?: 'assets/images/' . ($g['identity_mode'] === 'guest' ? 'chat-guest.svg' : 'chat-community.svg')) ?>" alt="">
-<?php if ($g['identity_mode'] === 'guest'): ?><span class="cg-tag">Khách ẩn danh</span><?php endif; ?>
-</div><h2><?= e($g['name']) ?></h2>
-<div class="cg-card-meta"><span><?= number_format((int) $g['member_count'], 0, ',', '.') ?> thành viên<?= $g['status'] === 'readonly' ? ' · Chỉ đọc' : '' ?></span>
+<div class="cg-catalog"><?php foreach ($groups as $g):
+    $avatar = $g['avatar'] ?: 'assets/images/' . ($g['identity_mode'] === 'guest' ? 'chat-guest.svg' : 'chat-community.svg');
+    $avatar_styles = array(
+        'assets/images/chat-guest.svg' => 'cg-avatar--guest',
+        'assets/images/chat-community.svg' => 'cg-avatar--community',
+    );
+?>
+<a class="cg-group-card" href="<?= e(site_url('clubs/' . $g['slug'])) ?>"><div class="cg-card-head"><img class="<?= $avatar_styles[ltrim($avatar, '/')] ?? '' ?>" src="<?= e(base_url($avatar)) ?>" alt=""></div>
+<div class="cg-card-info"><div class="cg-card-title"><h2><?= e($g['name']) ?></h2>
+<span class="cg-tag"><?= $g['identity_mode'] === 'guest' ? 'Ẩn danh' : 'Công khai' ?></span>
+</div>
+<div class="cg-card-meta"><span><?= number_format((int) $g['member_count'], 0, ',', '.') ?> Thành viên<?= $g['status'] === 'readonly' ? ' · Chỉ đọc' : '' ?></span>
 <span>Cống hiến: 1000</span>
-<?php if ($g['last_activity_at']): ?><span class="cg-card-activity">Hoạt động <?= e(time_ago($g['last_activity_at'])) ?></span><?php endif; ?></div>
-<div class="cg-card-actions"><a class="cg-button" href="<?= site_url('clubs/' . $g['slug']) ?>" aria-label="<?= e('Mở nhóm ' . $g['name']) ?>">Mở nhóm <?= tk_icon('chevron-right', 'cg-icon') ?></a></div></article>
+</div></div>
+</a>
 <?php endforeach; ?></div>
 <?php if (!$groups): ?><p class="cg-empty">Chưa tìm thấy nhóm phù hợp. Thử đổi bộ lọc hoặc <a href="<?= site_url('clubs') ?>">xem tất cả nhóm</a>.</p><?php endif; ?>
 <div class="cg-pagination"><?php foreach (array($page - 1 => 'Trang trước', $page + 1 => 'Xem thêm') as $n => $label): if ($n < 1 || ($n > $page && !$more)) continue; ?><a href="<?= e(site_url('clubs') . '?' . http_build_query(array('q'=>$q,'mode'=>$mode,'category'=>$category,'province'=>$province,'page'=>$n))) ?>"><?= $label ?></a><?php endforeach; ?></div>

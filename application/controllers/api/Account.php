@@ -380,7 +380,7 @@ class Account extends Api_Controller
             $this->db->insert('user_photos', array(
                 'user_id' => $this->me['id'],
                 'path'    => $path,
-                'status'  => setting('auto_approve_post', '0') === '1' ? 'approved' : 'pending',
+                'status'  => 'approved',
             ));
         }
 
@@ -392,7 +392,7 @@ class Account extends Api_Controller
         return $this->ok(array(
             'items'   => $ds,
             'message' => $this->input->method() === 'post'
-                ? 'Đã tải ảnh lên, ảnh sẽ hiển thị sau khi được duyệt.' : null,
+                ? 'Đã tải ảnh lên.' : null,
         ));
     }
 
