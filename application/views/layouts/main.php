@@ -242,8 +242,8 @@ $site_contact = editorial_contact($settings);
                 </div>
                 <a class="btn-nav-ghost" href="<?= site_url('dang-xuat') ?>">Đăng xuất</a>
             <?php else: ?>
-                <a class="btn-nav-ghost" href="<?= site_url('dang-nhap') ?>">Đăng nhập</a>
-                <a class="btn-nav-solid" href="<?= site_url('dang-ky') ?>">Đăng ký</a>
+                <a class="btn-nav-ghost btn-nav-auth" href="<?= site_url('dang-nhap') ?>">Đăng nhập</a>
+                <a class="btn-nav-solid btn-nav-auth" href="<?= site_url('dang-ky') ?>">Đăng ký</a>
             <?php endif; ?>
 
         </div>
@@ -354,6 +354,7 @@ $site_contact = editorial_contact($settings);
      data-conversation-token="<?= e($message_action_token ?? '') ?>"
      data-private-groups-api="<?= e(site_url('ajax/nhom-inbox')) ?>"
      data-private-user="<?= (int) ($user['id'] ?? 0) ?>" data-inbox-url="<?= e(site_url('messenger')) ?>"
+     data-private-group-avatar="<?= e(base_url('assets/images/group-default.jpg')) ?>"
      data-ws-url="<?= e($ws_url ?? '') ?>" data-ws-token="<?= e($ws_token ?? '') ?>"
      data-guest="<?= $user ? '0' : '1' ?>"
      data-need-verify="<?= !empty($chua_xac_thuc) ? '1' : '0' ?>">
@@ -388,9 +389,12 @@ $site_contact = editorial_contact($settings);
                  phòng chat chung nằm trong danh sách như một mục bình thường. */ ?>
         <aside class="cw-side" id="cw-side">
             <div class="cw-side-list" id="cw-side-list">
+                <div id="cw-list"<?= $user ? ' data-ig-list' : '' ?>
+                    <?php if (chat_groups_enabled()): ?>
+                        data-cg-saved="<?= site_url('ajax/nhom/0/sticky') ?>" data-panel-base="<?= site_url('ajax/nhom-panel') ?>"
+                    <?php endif; ?>>
                 <?php if (!chat_groups_enabled()): ?>
-                <?php /* Phòng chung luôn đứng đầu, ai cũng vào được kể cả khách */ ?>
-                <button type="button" class="cw-row is-room" id="cw-row-room" data-name="Nhóm Hẹn Hò 4 Phương">
+                <button type="button" class="cw-row is-room" id="cw-row-room" data-name="Nhóm Hẹn Hò 4 Phương" data-last-at="">
                     <span class="cw-row-avatar cw-row-room-ic" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M16.2 5.8a3.2 3.2 0 0 1 0 5.4M17.5 19a6 6 0 0 0-1.6-4"/></svg>
                     </span>
@@ -408,22 +412,11 @@ $site_contact = editorial_contact($settings);
 
                 <?php endif; ?>
 
-                <?php if (chat_groups_enabled()): ?>
-                    <p class="cw-side-label cg-sticky-heading">Nhóm trò chuyện</p>
-                    <div class="cg-saved-list" data-cg-saved="<?= site_url('ajax/nhom/0/sticky') ?>" data-panel-base="<?= site_url('ajax/nhom-panel') ?>"></div>
-                    <?php /* Tạm ẩn mục Khám phá nhóm trong chat sticky.
-                    <a class="cg-sticky-discover" href="<?= site_url('clubs') ?>"><span class="cg-sticky-discover-icon" aria-hidden="true"><?= tk_icon('plus', 'cg-icon') ?></span><span><strong>Khám phá nhóm</strong><small>Tìm thêm những kết nối mới</small></span><?= tk_icon('chevron-right', 'cg-icon') ?></a>
-                    */ ?>
-                <?php endif; ?>
+                </div>
+                <p class="cw-empty" id="cw-list-status" role="status"<?= chat_groups_enabled() ? '' : ' hidden' ?>>Đang tải…</p>
                 <?php if ($user): ?>
-                    <section class="ig-sidebar" aria-label="Nhóm riêng của bạn">
-                        <div class="ig-sidebar-head"><strong>Nhóm của bạn</strong></div>
-                        <p data-ig-list-status role="status">Đang tải nhóm…</p>
-                        <ul class="ig-groups" data-ig-list></ul>
-                        <button type="button" data-ig-list-more hidden>Xem thêm nhóm</button>
-                    </section>
-                    <p class="cw-side-label">Trò chuyện riêng</p>
-                    <div id="cw-list"><p class="cw-empty">Đang tải…</p></div>
+                    <p class="cw-empty" data-ig-list-status role="status" hidden></p>
+                    <button type="button" class="ig-more-groups cw-more-groups" data-ig-list-more hidden>Xem thêm nhóm</button>
                 <?php else: ?>
                     <p class="cw-empty">
                         <a href="<?= site_url('dang-nhap') ?>">Đăng nhập</a> để nhắn tin riêng với thành viên khác.

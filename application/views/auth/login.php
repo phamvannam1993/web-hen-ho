@@ -19,7 +19,7 @@
             </label>
 
             <div class="auth-actions">
-                <button type="submit" class="btn btn-primary">Đăng nhập</button>
+                <button type="submit" class="btn btn-primary auth-submit">Đăng nhập</button>
                 <a class="btn btn-ghost" href="<?= site_url('dang-ky') ?>">Tạo tài khoản</a>
             </div>
 

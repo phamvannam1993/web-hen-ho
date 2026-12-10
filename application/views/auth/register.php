@@ -51,7 +51,7 @@ $gioi_tinh = array('female' => 'Nữ', 'male' => 'Nam', 'other' => 'Khác');
             </label>
 
             <div class="auth-actions">
-                <button type="submit" class="btn btn-primary">Đăng ký</button>
+                <button type="submit" class="btn btn-primary auth-submit">Đăng ký</button>
                 <a class="btn btn-ghost" href="<?= site_url('dang-nhap') ?>">Đã có tài khoản</a>
             </div>
         </form>

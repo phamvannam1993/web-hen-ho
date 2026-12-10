@@ -53,7 +53,7 @@ html.site-explore-open body { overflow: hidden; }
 .guest-banner strong, .guest-banner p span { display: block; }
 .guest-banner p span { margin-top: 2px; color: #ffe5eb; font-size: 12px; }
 .guest-banner-actions { display: flex; align-items: center; flex-shrink: 0; gap: 8px; }
-.guest-banner-actions a { display: flex; align-items: center; justify-content: center; min-height: 38px; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; white-space: nowrap; text-decoration: none; }
+.guest-banner-actions a { display: flex; align-items: center; justify-content: center; min-height: 38px; padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; white-space: nowrap; text-decoration: none; }
 .guest-banner-login { background: #fff; color: var(--pink-dark); }
 .guest-banner-register { border: 1px solid #ffffff80; color: #fff; }
 .guest-banner-actions a:hover { box-shadow: 0 0 0 2px #ffffff60; }
@@ -67,7 +67,7 @@ body.has-guest-banner .site-footer { padding-bottom: 115px; margin-bottom: 0 !im
     .guest-banner p { font-size: 11px; line-height: 1.4; }
     .guest-banner p span { font-size: 10px; }
     .guest-banner-actions { flex-direction: column; align-items: stretch; gap: 5px; }
-    .guest-banner-actions a { min-height: 30px; padding: 5px 10px; font-size: 11px; border-radius: 6px; }
+    .guest-banner-actions a { min-height: 30px; padding: 5px 10px; font-size: 11px; }
     body.has-guest-banner .chat-widget { bottom: calc(210px + env(safe-area-inset-bottom, 0px)); }
 }
 .site-mobile-nav.tk-bnav .tk-dot-count {

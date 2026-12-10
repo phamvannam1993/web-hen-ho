@@ -48,6 +48,7 @@
         border-width: 1px; border-style: solid; border-radius: 12px;
         font-size: 14px; font-weight: 600; line-height: 20px;
     }
+    .nav-drawer .header-actions .btn-nav-auth { border-radius: 10px; }
     .nav-drawer .header-actions .btn-nav-ghost { border-color: #eddce3; background: #fff; color: #856573; }
 }
 @media (prefers-reduced-motion: reduce) {

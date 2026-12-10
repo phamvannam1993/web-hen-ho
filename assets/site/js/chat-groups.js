@@ -776,7 +776,7 @@
             if (sidebarFeedback.toast) sidebarFeedback.toast.remove();
         });
     }
-    var saved = document.querySelector('[data-cg-saved]'), groupPanel = null;
+    var saved = document.querySelector('[data-cg-saved]'), groupPanel = null, savedVersion = 0;
     var widget = document.getElementById('chat-widget');
     function close() {
         if (!groupPanel) return;
@@ -808,13 +808,18 @@
     }
     function refreshSaved() {
         if (!saved || document.hidden) return;
+        var version = ++savedVersion;
         fetch(saved.dataset.cgSaved, {credentials:'same-origin'}).then(function (r) { return r.json(); }).then(function (r) {
-            if (!r.ok) return; saved.replaceChildren();
+            if (!r.ok || version !== savedVersion) return;
+            saved.querySelectorAll('.cg-sticky-row').forEach(function (row) { row.remove(); });
+            var fragment = document.createDocumentFragment();
             var groups = r.groups;
             if (widget) widget.dispatchEvent(new CustomEvent('cw:group-unread', {detail: groups.reduce(function (total, g) { return total + (Number(g.unread) || 0); }, 0)}));
             groups.forEach(function (g) {
                 var a = node('a', 'cw-row cg-sticky-row' + (g.unread ? ' is-unread' : ''));
                 a.dataset.cwGroup = g.id;
+                a.dataset.name = g.name;
+                a.dataset.lastAt = g.last_at || '';
                 a.classList.toggle('is-on', !!widget && widget.dataset.activeGroup === String(g.id));
                 a.href = g.url;
                 var avatar = node('span', 'cw-row-avatar');
@@ -835,10 +840,10 @@
                 text.append(meta, top, node('span', 'cw-row-last', preview));
                 a.append(avatar, text);
                 if (g.unread) { var badge = node('i', 'cw-row-unread', g.unread > 99 ? '99+' : String(g.unread)); badge.setAttribute('aria-label', g.unread + ' tin chưa đọc'); a.append(badge); }
-                a.onclick = function (e) { e.preventDefault(); openPanel(g.id); }; saved.append(a);
+                a.onclick = function (e) { e.preventDefault(); openPanel(g.id); }; fragment.appendChild(a);
             });
-            if (!groups.length) saved.append(node('p', 'cg-sticky-empty', 'Chưa có nhóm chat phù hợp.'));
-
+            saved.appendChild(fragment);
+            if (widget) widget.dispatchEvent(new CustomEvent('cw:list-updated'));
         }).catch(function () {});
     }
     var sidebar = document.querySelector('[data-cg-sidebar]');

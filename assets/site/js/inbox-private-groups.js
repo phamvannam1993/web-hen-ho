@@ -130,7 +130,7 @@
     function active() { return gid > 0 && !!chat && chat.isConnected && !pane.hidden && !document.hidden; }
     function atBottom() { return feed.scrollHeight - feed.scrollTop - feed.clientHeight < 70; }
     function groupRow(group) {
-        var item = node('li', 'ig-group-row'); item.dataset.lastAt = group.last_at || ''; item.dataset.name = group.name.toLocaleLowerCase('vi');
+        var item = node(sticky ? 'div' : 'li', 'ig-group-row'); item.dataset.lastAt = group.last_at || ''; item.dataset.name = group.name.toLocaleLowerCase('vi');
         var link = node('a'); link.href = groupUrl(group.id); link.dataset.igGroupId = group.id;
         var avatar = node('img', 'ig-group-avatar'); avatar.src = root.dataset.privateGroupAvatar; avatar.alt = ''; avatar.width = avatar.height = 40; avatar.loading = 'lazy';
         var text = node('span', 'ig-group-text'), preview = node('small', 'tk-ms-preview-line');
@@ -166,6 +166,7 @@
             closeRowMenu();
             if (!more) list.querySelectorAll('.ig-group-row').forEach(function (row) { row.remove(); });
             groups.forEach(function (group) { list.append(groupRow(group)); });
+            if (sticky) root.dispatchEvent(new CustomEvent('cw:list-updated'));
             loadedPages = more ? loadedPages + 1 : pages;
             groupCursor = data.next_before || 0; moreGroups.hidden = !data.has_more;
             listStatus.textContent = '';

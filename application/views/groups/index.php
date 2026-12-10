@@ -1,7 +1,7 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
 <link rel="stylesheet" href="<?= base_url('assets/site/css/chat-groups.css') ?>?v=<?= filemtime(FCPATH . 'assets/site/css/chat-groups.css') ?>">
 <main class="container cg-discovery">
-<img class="community-page-banner" src="<?= base_url('assets/images/clubs-banner.jpg') ?>" width="2172" height="724" alt="Saigon Cupid Clubs — Tìm nhóm hợp gu. Cùng trò chuyện, cùng sẻ chia." fetchpriority="high">
+<img class="community-page-banner" src="<?= base_url('assets/images/clubs-banner.jpg') ?>?v=<?= md5_file(FCPATH . 'assets/images/clubs-banner.jpg') ?>" width="2172" height="724" alt="Saigon Cupid Clubs. Tìm hội hợp gu. Chọn nhóm và bắt đầu trò chuyện." fetchpriority="high">
 <?php /* Tạm ẩn thanh tìm kiếm và bộ lọc nhóm.
 <form class="cg-filters" method="get" action="<?= site_url('clubs') ?>">
 <input name="q" value="<?= e($q) ?>" placeholder="Tìm tên hoặc mô tả nhóm" aria-label="Tìm nhóm">

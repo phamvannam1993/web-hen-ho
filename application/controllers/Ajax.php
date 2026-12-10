@@ -318,6 +318,7 @@ class Ajax extends MY_Controller
                     ? display_name($cuoi) . ': ' . $this->tom_tat_tin($cuoi['type'], $cuoi['content'])
                     : 'Chưa có tin nhắn nào',
                 'time'     => $cuoi ? time_ago($cuoi['created_at']) : '',
+                'last_at'  => $cuoi ? $cuoi['created_at'] : null,
             ));
         }
 

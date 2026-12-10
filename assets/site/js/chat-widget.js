@@ -131,6 +131,7 @@
 
     var sideEl   = document.getElementById('cw-side');
     var listEl   = document.getElementById('cw-list');
+    var listStatus = document.getElementById('cw-list-status');
     var searchEl = document.getElementById('cw-search');
     var idleEl   = document.getElementById('cw-idle');
     var convoEl  = document.getElementById('cw-convo');
@@ -311,7 +312,28 @@
 
     /* ------------------------- Danh sách hội thoại ------------------------- */
 
-    var duLieuList = [];   // giữ lại để lọc theo ô tìm kiếm mà không gọi lại máy chủ
+    var duLieuList = [];
+
+    function updateInbox() {
+        if (!listEl) return;
+        var key = boDau((searchEl && searchEl.value || '').trim());
+        var rows = Array.from(listEl.children).filter(function (row) { return row.hasAttribute('data-last-at'); });
+        var visible = 0;
+        var sorted = rows.map(function (row) {
+            row.hidden = !!key && boDau(row.dataset.name || '').indexOf(key) === -1;
+            if (!row.hidden) visible++;
+            return {row: row, time: Date.parse(row.dataset.lastAt.replace(' ', 'T')) || 0};
+        }).sort(function (a, b) { return b.time - a.time; });
+        if (sorted.some(function (item, index) { return item.row !== rows[index]; })) {
+            sorted.forEach(function (item) { listEl.appendChild(item.row); });
+        }
+        if (listStatus) {
+            listStatus.hidden = visible > 0;
+            listStatus.textContent = key ? 'Không tìm thấy cuộc trò chuyện nào.' : 'Chưa có cuộc trò chuyện nào.';
+        }
+        danhDauDangMo();
+    }
+    root.addEventListener('cw:list-updated', updateInbox);
 
     function boDau(s) {
         return s.normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -321,24 +343,9 @@
     function veList() {
         if (!listEl) { return; }
 
-        var key = boDau((searchEl && searchEl.value || '').trim());
-        var hien = duLieuList.filter(function (it) {
-            return !key || boDau(it.name).indexOf(key) !== -1;
-        });
-
-        listEl.textContent = '';
-
-        if (!hien.length) {
-            var p = document.createElement('p');
-            p.className = 'cw-empty';
-            p.textContent = key
-                ? 'Không tìm thấy ai tên như vậy.'
-                : 'Chưa có cuộc trò chuyện nào. Mở một hồ sơ và nhắn tin để làm quen.';
-            listEl.appendChild(p);
-            return;
-        }
-
-        hien.forEach(function (it) {
+        listEl.querySelectorAll('.cw-conversation-row').forEach(function (row) { row.remove(); });
+        var fragment = document.createDocumentFragment();
+        duLieuList.forEach(function (it) {
             var row = document.createElement('button');
             row.type = 'button';
             row.className = 'cw-row' + (it.unread > 0 ? ' is-unread' : '');
@@ -395,12 +402,16 @@
             row.addEventListener('click', function () { moChat(it); });
             var holder = document.createElement('div'); holder.className = 'cw-conversation-row';
             holder.dataset.conversationRow = '';
+            holder.dataset.name = it.name;
+            holder.dataset.lastAt = it.last_at || '';
             var more = document.createElement('button'); more.type = 'button'; more.className = 'cw-conversation-more';
             more.textContent = '⋯'; more.dataset.cwConversationMore = '';
             more.setAttribute('aria-label', 'Tùy chọn cuộc trò chuyện với ' + it.name);
             more.setAttribute('aria-haspopup','true'); more.setAttribute('aria-expanded','false');
-            conversationActions(more,it); holder.append(row,more); listEl.appendChild(holder);
+            conversationActions(more,it); holder.append(row,more); fragment.appendChild(holder);
         });
+        listEl.appendChild(fragment);
+        updateInbox();
     }
 
     function loadList() {
@@ -415,9 +426,6 @@
             }
             setBadge(res.unread || 0);
             veList();
-
-            // Dòng đang mở được tô sáng để biết mình đang ở đâu
-            danhDauDangMo();
         }).catch(function () { /* mất mạng thì để nguyên danh sách cũ */ });
     }
 
@@ -442,7 +450,7 @@
         if (row) { row.classList.add('is-on'); }
     }
 
-    /** Tóm tắt phòng chung cho dòng đầu danh sách + số online trên thẻ dọc. */
+    /** Tóm tắt phòng chung và số online trên thẻ dọc. */
     function loadRoomSummary() {
         loadOnline();
         return api('ajax/phong-chat?only=online').then(function (res) {
@@ -450,6 +458,10 @@
             setOnline(res.online);
             if (roomLastEl) { roomLastEl.textContent = res.last || ''; }
             if (roomTimeEl) { roomTimeEl.textContent = res.time || ''; }
+            if (rowRoom) {
+                rowRoom.dataset.lastAt = res.last_at || '';
+                updateInbox();
+            }
         }).catch(function () {});
     }
 
@@ -1090,7 +1102,7 @@
         searchEl.addEventListener('focus', function () {
             if (mobileLayout.matches && root.classList.contains('is-chat')) veDanhSach();
         });
-        searchEl.addEventListener('input', function () { veList(); danhDauDangMo(); });
+        searchEl.addEventListener('input', updateInbox);
     }
 
     document.addEventListener('click', function () {
@@ -1158,7 +1170,8 @@
                 deleted_through_message_id:msg.deleted_through_message_id}}));
         });
         RT.on('room.message', function (msg) {
-            if (!dang_mo || dang_mo.kind !== 'room') { loadRoomSummary(); return; }
+            loadRoomSummary();
+            if (!dang_mo || dang_mo.kind !== 'room') return;
             themTin(msg.message);
             if (msg.message.id > lastId) { lastId = msg.message.id; }
         });
