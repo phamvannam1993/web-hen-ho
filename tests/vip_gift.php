@@ -45,6 +45,23 @@ require APPPATH . 'models/M_user.php';
 class GiftTestUser extends M_user { public function recalc_profile_score($id) {} }
 $giftModel = new GiftTestUser(); $giftModel->db = $db;
 $newId = $giftModel->register(array('email'=>'gift-test@example.invalid','phone'=>null,'password'=>'test-password','display_name'=>'VIP Welcome','gender'=>'female','birthday'=>'1995-01-01','province_id'=>null));
+function signup_messages($id) {
+    global $db;
+    return $db->query('SELECT m.*, c.last_message_id, u.uuid, u.status, u.email, u.phone
+        FROM messages m JOIN conversations c ON c.id=m.conversation_id JOIN users u ON u.id=m.sender_id
+        WHERE ? IN (c.user_low_id, c.user_high_id) ORDER BY m.id', array($id))->result_array();
+}
+$botUuids = require APPPATH . 'config/signup_bots.php';
+$inbox = signup_messages($newId);
+check_group(count($inbox) === 2 && array_column($inbox, 'uuid') === array_values($botUuids), 'Signup without a super admin has two distinct bot conversations');
+foreach ($inbox as $message) {
+    check_group($message['type'] === 'system' && $message['id'] == $message['last_message_id'] && $message['read_at'] === null
+        && $message['status'] === 'locked' && $message['email'] === null && $message['phone'] === null, 'Bot message is unread and its sender cannot sign in');
+}
+check_group(strpos($inbox[1]['content'], '/tro-giup') !== false && strpos($inbox[1]['content'], 'đổi quà') === false, 'Guide links to help and describes available features');
+$sendSignup = new ReflectionMethod(M_user::class, 'send_signup_messages');
+$sendSignup->invoke($giftModel, $newId);
+check_group(count(signup_messages($newId)) === 2, 'Repeating signup delivery keeps only two messages');
 $newUser = $db->where('id',$newId)->get('users')->row_array();
 check_group($newUser['is_vip'] == 1 && abs(strtotime($newUser['vip_expired_at']) - strtotime('+30 days')) < 5, 'New registration receives thirty days of VIP immediately');
 require FCPATH . 'database/migrate_vip_gift.php';
@@ -85,3 +102,7 @@ foreach (array(0, -1, 3651) as $invalidDays) {
     catch (InvalidArgumentException $e) { $rejected = true; }
     check_group($rejected, 'Invalid grant duration is rejected: ' . $invalidDays);
 }
+$db->where('id',1)->update('users', array('role'=>'super_admin'));
+$withAdmin = $giftModel->register(array('email'=>'guide-test@example.invalid','phone'=>null,'password'=>'test-password','display_name'=>'Guide Member','gender'=>'male','birthday'=>'1995-01-01','province_id'=>null));
+$inbox = signup_messages($withAdmin);
+check_group(count($inbox) === 2 && (int) $inbox[0]['sender_id'] === 1 && $inbox[1]['uuid'] === $botUuids['guide'], 'Active super admin sends the welcome and the second sender is the guide bot');

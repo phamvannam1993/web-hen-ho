@@ -408,7 +408,8 @@ class Api_Controller extends CI_Controller
 
         // Chuỗi ngày vẫn được chấm công khi dùng qua ứng dụng
         $this->load->model('m_streak');
-        $this->m_streak->cham_cong($u['id']);
+        $streak = $this->m_streak->cham_cong($u['id']);
+        $this->me['longest_streak'] = $streak['longest'];
 
         return true;
     }
@@ -470,6 +471,9 @@ class Api_Controller extends CI_Controller
             'verified' => ($u['kyc_status'] ?? '') === 'verified',
             'is_vip'   => member_has_vip($u),
         );
+        if (isset($u['longest_streak'])) {
+            $ra['rank'] = profile_rank($u['longest_streak']);
+        }
         // Khoá xu như thẻ web (profile_access_card): hồ sơ bật thu xu mà người xem chưa mua → khung vàng + "🔒 N xu";
         // đã mua → khung trắng. Không dùng detail_locked để vẽ khoá (khách chưa đăng nhập luôn detail_locked).
         if (function_exists('profile_access_card') && array_key_exists('charge_enabled', $u)) {

@@ -27,7 +27,7 @@ class M_streak extends CI_Model
         if ($row) {
             return $row;
         }
-        $this->db->insert('user_streaks', array('user_id' => $user_id));
+        $this->db->query('INSERT INTO user_streaks (user_id) VALUES (?) ON DUPLICATE KEY UPDATE user_id = user_id', array($user_id));
         return $this->db->where('user_id', $user_id)->get('user_streaks')->row_array();
     }
 
@@ -35,7 +35,7 @@ class M_streak extends CI_Model
      * Ghi nhận một ngày hoạt động. Gọi mỗi lần vào trang, chạy nhiều lần trong
      * ngày cũng chỉ tính một.
      *
-     * Trả về ['streak'=>int, 'moc_moi'=>array|null] — mốc_moi khác null nghĩa
+     * Trả về chuỗi hiện tại, kỷ lục và mốc_moi — mốc_moi khác null nghĩa
      * là vừa đạt mốc mới, để giao diện chúc mừng.
      */
     public function cham_cong($user_id)
@@ -44,8 +44,8 @@ class M_streak extends CI_Model
         $hom_nay = date('Y-m-d');
         $hom_qua = date('Y-m-d', strtotime('-1 day'));
 
-        if ($s['last_active_date'] === $hom_nay) {
-            return array('streak' => (int) $s['current_streak'], 'moc_moi' => null);
+        if ($s['last_active_date'] >= $hom_nay) {
+            return array('streak' => (int) $s['current_streak'], 'longest' => (int) $s['longest_streak'], 'moc_moi' => null);
         }
 
         if ($s['last_active_date'] === $hom_qua) {
@@ -56,15 +56,21 @@ class M_streak extends CI_Model
             $moi = 1;                                        // đứt chuỗi, bắt đầu lại
         }
 
-        $this->db->where('user_id', (int) $user_id)->update('user_streaks', array(
-            'current_streak'   => $moi,
-            'longest_streak'   => max($moi, (int) $s['longest_streak']),
-            'last_active_date' => $hom_nay,
-        ));
+        $longest = max($moi, (int) $s['longest_streak']);
+        $this->db->where('user_id', (int) $user_id)->where('last_active_date', $s['last_active_date'])
+            ->update('user_streaks', array(
+                'current_streak'   => $moi,
+                'longest_streak'   => $longest,
+                'last_active_date' => $hom_nay,
+            ));
+        if ($this->db->affected_rows() !== 1) {
+            $s = $this->get($user_id);
+            return array('streak' => (int) $s['current_streak'], 'longest' => (int) $s['longest_streak'], 'moc_moi' => null);
+        }
 
         require_once APPPATH . 'libraries/Achievements.php';
         Achievements::sync($this->db, $user_id);
-        return array('streak' => $moi, 'moc_moi' => $this->trao_moc($user_id, $moi));
+        return array('streak' => $moi, 'longest' => $longest, 'moc_moi' => $this->trao_moc($user_id, $moi));
     }
 
     /**

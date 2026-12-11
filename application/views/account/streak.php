@@ -8,6 +8,9 @@ $da_dat  = array_column($badges, 'ma');
 $chuoi   = (int) $s['current_streak'];
 $ky_luc  = (int) $s['longest_streak'];
 $giu     = (int) $s['streak_freeze_count'];
+$rank    = profile_rank($ky_luc);
+$ranks   = profile_ranks();
+$next_rank = $ranks[$rank['level'] + 1] ?? null;
 
 /* 7 ngày gần nhất: ngày nằm trong chuỗi hiện tại (tính lùi từ ngày hoạt động
    cuối) thì sáng lên. Chỉ suy ra từ current_streak + last_active_date. */
@@ -38,6 +41,27 @@ $tien_do = $ke_tiep ? (int) round(($chuoi - $moc_truoc) / max(1, $ke_tiep['ngay'
         <p>Đăng nhập mỗi ngày để giữ chuỗi và nhận thưởng.</p>
     </div>
 </div>
+
+<section class="tk-card profile-rank-roadmap" id="cap-bac" aria-labelledby="profile-rank-heading">
+    <div class="tk-card__h"><div>
+        <h2 id="profile-rank-heading" class="tk-card__t">Cấp <?= (int) $rank['level'] ?> · <?= e($rank['name']) ?></h2>
+        <p class="tk-hint">Khung <?= e($rank['frame_name']) ?>. Cấp bậc dựa trên kỷ lục chuỗi ngày hoạt động liên tiếp.</p>
+    </div></div>
+    <?php if ($next_rank): ?>
+        <p class="profile-rank-next">Đạt chuỗi <?= (int) $next_rank['days'] ?> ngày để lên cấp <?= (int) $next_rank['level'] ?> và tự động dùng khung <?= e($next_rank['frame_name']) ?>.</p>
+    <?php else: ?>
+        <p class="profile-rank-next">Bạn đã đạt cấp cao nhất.</p>
+    <?php endif; ?>
+    <ol class="profile-rank-tiers">
+        <?php foreach ($ranks as $tier): ?>
+            <li<?= $tier['level'] === $rank['level'] ? ' aria-current="step"' : '' ?>>
+                <span class="profile-frame-preview profile-frame-preview--<?= e($tier['frame']) ?>" aria-hidden="true"><?= tk_icon('trophy') ?></span>
+                <span><strong>Cấp <?= (int) $tier['level'] ?> · <?= e($tier['name']) ?></strong><small>Khung <?= e($tier['frame_name']) ?></small></span>
+                <span><?= $tier['days'] ? (int) $tier['days'] . ' ngày' : 'Mặc định' ?></span>
+            </li>
+        <?php endforeach; ?>
+    </ol>
+</section>
 
 <section class="tk-card achievement-section">
     <h2>Thành tựu của bạn</h2>

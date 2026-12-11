@@ -4,8 +4,8 @@ $marital = array('doc_than' => 'Độc thân', 'ly_hon' => 'Ly hôn', 'goa' => '
 $edu = array('thpt' => 'THPT', 'trung_cap' => 'Trung cấp', 'cao_dang' => 'Cao đẳng',
              'dai_hoc' => 'Đại học', 'sau_dai_hoc' => 'Sau đại học');
 $is_me = $user && (int) $user['id'] === (int) $m['id'];
-$profile_frame = $m['profile_frame'] ?? 'none';
-if (!array_key_exists($profile_frame, profile_frame_catalog())) $profile_frame = 'none';
+$profile_rank = profile_rank($m['longest_streak'] ?? 0);
+$profile_frame = $profile_rank['frame'];
 $profile_cover = base_url(!empty($m['cover_image']) ? ltrim($m['cover_image'], '/') : 'assets/site/images/profile-cover.jpg');
 $pp_icon = function ($name) {
     $paths = array(
@@ -86,6 +86,7 @@ $pp_icon = function ($name) {
 </div>
                 <div class="profile-headline">
                     <h1><?= e(display_name($m)) ?></h1>
+                    <span class="pp-rank">Cấp <?= (int) $profile_rank['level'] ?> · <?= e($profile_rank['name']) ?></span>
                     <p class="profile-tags">
                         <!--<?php if ($p_online): ?><span class="tag tag-online">Online</span><?php endif; ?>-->
                         <!--<?php if ($p_new): ?><span class="tag tag-new">Mới tham gia</span><?php endif; ?>-->

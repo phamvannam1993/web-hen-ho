@@ -450,18 +450,12 @@
             if (['ocean', 'rose', 'celestial', 'imperial', 'phoenix', 'ngan_ha', 'ngu_long'].indexOf(p.frame) !== -1) dialog.classList.add('cg-profile-theme-' + p.frame);
             var banner = node('div', 'cg-profile-banner'); banner.setAttribute('aria-hidden', 'true');
             var content = node('div', 'cg-profile-content');
-            if (p.edit_frame_url) {
-                var editFrame = node('a', 'cg-profile-edit-frame'); editFrame.href = p.edit_frame_url;
-                editFrame.title = 'Thay khung hồ sơ'; editFrame.setAttribute('aria-label', 'Thay khung hồ sơ');
-                editFrame.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z"/></svg>';
-                banner.removeAttribute('aria-hidden');
-                banner.append(editFrame);
-            }
             var profileAvatar = node('img', 'cg-profile-avatar'); profileAvatar.src = p.avatar; profileAvatar.alt = '';
             var avatarFrame = node('div', 'cg-profile-avatar-frame'); avatarFrame.append(profileAvatar);
             var profileHeading = node('h3', 'cg-profile-name', p.name); profileHeading.id = 'cg-profile-heading-' + self.root.dataset.groupId;
             dialog.setAttribute('aria-labelledby', profileHeading.id);
             var profileStats = node('div', 'cg-profile-stats');
+            if (p.rank) profileStats.append(node('p', '', 'Cấp ' + p.rank.level + ' · ' + p.rank.name));
             profileStats.append(node('p', '', 'Gia nhập: ' + p.joined_at.replace(/-/g, '.')));
             content.append(avatarFrame, profileHeading, profileStats);
             var badges = node('div', 'achievement-badges');

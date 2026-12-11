@@ -1,15 +1,25 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-function profile_frame_catalog()
+function profile_ranks()
 {
-    return array('none' => 'Không dùng khung', 'aurora' => 'Hoàng hôn', 'ocean' => 'Đại dương', 'rose' => 'Hoa hồng',
-        'celestial' => 'Tinh vân', 'imperial' => 'Hoàng kim', 'phoenix' => 'Phượng hoàng', 'ngan_ha' => 'Ngân Hà', 'ngu_long' => 'Ngự Long', 'halloween' => 'Halloween');
+    return array(
+        1 => array('level' => 1, 'days' => 0, 'name' => 'Thành viên mới', 'frame' => 'none', 'frame_name' => 'Mặc định'),
+        2 => array('level' => 2, 'days' => 3, 'name' => 'Khởi đầu', 'frame' => 'aurora', 'frame_name' => 'Hoàng hôn'),
+        3 => array('level' => 3, 'days' => 7, 'name' => 'Kiên trì', 'frame' => 'ocean', 'frame_name' => 'Đại dương'),
+        4 => array('level' => 4, 'days' => 14, 'name' => 'Bền bỉ', 'frame' => 'rose', 'frame_name' => 'Hoa hồng'),
+        5 => array('level' => 5, 'days' => 30, 'name' => 'Thành tâm', 'frame' => 'celestial', 'frame_name' => 'Tinh vân'),
+        6 => array('level' => 6, 'days' => 60, 'name' => 'Chung thuỷ', 'frame' => 'ngan_ha', 'frame_name' => 'Ngân Hà'),
+        7 => array('level' => 7, 'days' => 100, 'name' => 'Huyền thoại', 'frame' => 'ngu_long', 'frame_name' => 'Ngự Long'),
+    );
 }
 
-function profile_frame_prices()
+function profile_rank($longest_streak)
 {
-    return array('none'=>0, 'aurora'=>0, 'ocean'=>0, 'rose'=>0, 'celestial'=>0, 'imperial'=>0, 'phoenix'=>0, 'ngan_ha'=>1500, 'ngu_long'=>2000, 'halloween'=>2000);
+    foreach (array_reverse(profile_ranks()) as $rank) {
+        if ((int) $longest_streak >= $rank['days']) return $rank;
+    }
+    return profile_ranks()[1];
 }
 
 function super_admin_unlimited($user, $benefit)

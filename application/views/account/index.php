@@ -7,8 +7,8 @@ $vip_until = $is_vip && !$vip_forever ? date('d/m/Y', strtotime($me['vip_expired
 $streak_days = (int)($streak['streak'] ?? 0);
 $coins = super_admin_unlimited($me, 'coins') ? '∞' : number_format((int)($me['coin_balance'] ?? 0));
 $verified = !empty($me['email_verified_at']);
-$account_frame = $me['profile_frame'] ?? 'none';
-if (!array_key_exists($account_frame, profile_frame_catalog())) $account_frame = 'none';
+$account_rank = profile_rank($streak['longest'] ?? $me['longest_streak'] ?? 0);
+$account_frame = $account_rank['frame'];
 $stats = array(
     array('Thích', $liked_count, 'tai-khoan/quan-tam?tab=thich-ban'),
     array('Đã thích', $my_liked_count, 'tai-khoan/quan-tam?tab=ban-thich'),
@@ -19,7 +19,7 @@ $features = array(
     array('user', 'Chỉnh sửa hồ sơ', 'tai-khoan/ho-so', null),
     array('images', 'Ảnh của tôi', 'tai-khoan/anh', null),
     array('eye', 'Xem trang cá nhân', 'profile/' . $me['slug'], null),
-    array('crown', 'Khung hồ sơ', 'tai-khoan/ho-so#kho-khung', null),
+    array('trophy', 'Cấp bậc và khung hồ sơ', 'tai-khoan/chuoi#cap-bac', null),
 );
 if (!empty($settings['enable_posts'])) {
     $features[] = array('file', 'Tin đăng của tôi', 'tai-khoan/tin-dang', $post_count);
@@ -39,12 +39,13 @@ $features = array_merge($features, array(
 <div class="account-hub">
     <section class="account-hub-identity" aria-labelledby="account-hub-name">
         <div class="account-hub-person">
-            <a class="account-hub-avatar<?= $account_frame !== 'none' ? ' has-frame profile-frame-preview profile-frame-preview--' . e($account_frame) : '' ?>" href="<?= site_url('tai-khoan/ho-so') ?>" aria-label="<?= e('Chỉnh sửa ảnh đại diện' . ($account_frame !== 'none' ? ' · Khung ' . profile_frame_catalog()[$account_frame] : '')) ?>">
+            <a class="account-hub-avatar<?= $account_frame !== 'none' ? ' has-frame profile-frame-preview profile-frame-preview--' . e($account_frame) : '' ?>" href="<?= site_url('tai-khoan/ho-so') ?>" aria-label="Chỉnh sửa ảnh đại diện">
                 <img src="<?= e(avatar_url($me['avatar'] ?? null, $me['gender'] ?? 'other')) ?>" alt="<?= e(display_name($me)) ?>" width="88" height="88">
                 <span class="account-hub-avatar-edit" aria-hidden="true"><?= tk_icon('edit') ?></span>
             </a>
             <div class="account-hub-person-info">
                 <h1 id="account-hub-name"><?= e(display_name($me)) ?></h1>
+                <a class="account-hub-rank" href="<?= site_url('tai-khoan/chuoi#cap-bac') ?>">Cấp <?= (int) $account_rank['level'] ?> · <?= e($account_rank['name']) ?></a>
                 <?php if ($is_vip || !$verified): ?>
                 <div class="account-hub-status">
                     <?php if ($is_vip): ?><button type="button" class="account-hub-vip-pill" data-vip-benefits aria-haspopup="dialog" aria-controls="vip-benefits-dialog"><?= tk_icon('crown') ?>Thành viên VIP</button><?php endif; ?>

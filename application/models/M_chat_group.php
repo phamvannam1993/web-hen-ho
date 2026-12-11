@@ -340,9 +340,8 @@ class M_chat_group extends CI_Model
         $streak = $p['user_id'] ? $this->db->where('user_id', $p['user_id'])->get('user_streaks')->row_array() : null;
         require_once APPPATH . 'libraries/Achievements.php';
         $member = $p['user_id'] ? $this->db->where('id', $p['user_id'])->where('status', 'active')->where('deleted_at', null)->get('users')->row_array() : null;
-        $frame = $member['profile_frame'] ?? 'none';
-        if (!array_key_exists($frame, profile_frame_catalog())) $frame = 'none';
-        return array('frame'=>$frame, 'edit_frame_url'=>!empty($actor['user']) && (int) $actor['user']['id'] === (int) $p['user_id'] ? site_url('tai-khoan/ho-so#kho-khung') : null, 'can_view_profile'=>!empty($member['slug']), 'profile_cost'=>20, 'badges'=>$p['user_id'] ? Achievements::badges($this->db, $p['user_id']) : array(), 'name'=>$p['nickname'], 'avatar'=>chat_group_guest_avatar_url($p['public_id']),
+        $rank = $member ? profile_rank($streak['longest_streak'] ?? 0) : null;
+        return array('frame'=>$rank['frame'] ?? 'none', 'rank'=>$rank, 'edit_frame_url'=>null, 'can_view_profile'=>!empty($member['slug']), 'profile_cost'=>20, 'badges'=>$p['user_id'] ? Achievements::badges($this->db, $p['user_id']) : array(), 'name'=>$p['nickname'], 'avatar'=>chat_group_guest_avatar_url($p['public_id']),
             'joined_at'=>substr($p['joined_at'], 0, 10), 'streak'=>$streak && $streak['last_active_date'] >= date('Y-m-d', strtotime('-1 day')) ? (int) $streak['current_streak'] : 0);
     }
 

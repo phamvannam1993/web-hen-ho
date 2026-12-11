@@ -55,6 +55,7 @@
 .public-profile .profile-photo .dot-online { width: 20px; height: 20px; right: 8%; bottom: 8%; border: 3px solid var(--card); background: #31a24c; border-radius: 50%; box-sizing: border-box; }
 .public-profile .profile-headline { flex: auto; width: 100%; min-width: 0; }
 .public-profile .profile-headline h1 { font-size: 18px; margin: 12px 0 6px; overflow-wrap: anywhere; }
+.public-profile .pp-rank { display:inline-block; padding:3px 9px; border-radius:999px; background:#fff0f4; color:#ab234c; font-size:12px; font-weight:600; }
 .public-profile .profile-tags { justify-content: center; align-items: center; gap: 0; margin: 4px 0 0; }
 .public-profile .profile-tags span { font-size: 12px; padding: 0; border: 0; background: transparent; color: var(--muted); border-radius: 0; }
 .public-profile .profile-tags span + span::before { content: '·'; margin: 0 6px; }
@@ -228,6 +229,7 @@
 .public-profile .pp-framed .profile-photo img { border:2px solid var(--pf-dark); border-radius:50%; background:var(--pf-dark); }
 .public-profile .pp-framed .profile-photo .dot-online { border-color:var(--pf-dark); z-index:2; }
 .public-profile .pp-framed .profile-headline h1 { color:#fff5fa; margin-top:20px; }
+.public-profile .pp-framed .pp-rank { background:rgba(255,255,255,.12); color:var(--pf-accent); }
 .public-profile .pp-framed .profile-tags span, .public-profile .pp-framed .profile-active { color:#d8cedd; }
 .public-profile .pp-framed .profile-tags .tag-vip { color:var(--pf-accent); background:#ffffff15; }
 .public-profile .pp-framed .profile-tags .tag-verified { color:#a5f4cf; background:#ffffff15; }

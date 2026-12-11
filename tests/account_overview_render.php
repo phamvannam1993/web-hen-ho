@@ -47,9 +47,12 @@ $expired = render_account_overview(array('is_vip'=>1,'vip_expired_at'=>'2020-01-
 overview_check(str_contains($expired,'Nâng cấp VIP') && !str_contains($expired,'VIP đang hiệu lực'), 'Expired VIP does not get active status');
 $admin = render_account_overview(array('role'=>'super_admin'));
 overview_check(str_contains($admin,'∞ xu') && str_contains($admin,'không thời hạn'), 'Unlimited administrator benefits remain accurate');
-foreach (array_keys(profile_frame_catalog()) as $frame) {
-    $framed = render_account_overview(array('profile_frame'=>$frame));
-    overview_check($frame === 'none' ? !str_contains($framed,'has-frame') : str_contains($framed,'has-frame profile-frame-preview profile-frame-preview--'.$frame), 'Overview renders equipped frame '.$frame);
+foreach (profile_ranks() as $rank) {
+    $framed = render_account_overview(array('longest_streak'=>$rank['days'], 'profile_frame'=>'halloween'));
+    $frame = $rank['frame'];
+    overview_check($frame === 'none' ? !str_contains($framed,'has-frame') : str_contains($framed,'has-frame profile-frame-preview profile-frame-preview--'.$frame), 'Overview uses rank frame '.$frame);
+    overview_check(str_contains($framed,'Cấp '.$rank['level'].' · '.$rank['name']), 'Overview shows current rank');
+    overview_check(!str_contains($framed,'profile-frame-preview--halloween'), 'A legacy purchased frame cannot override the rank');
 }
-overview_check(!str_contains(render_account_overview(array('profile_frame'=>'invalid-frame')),'has-frame'), 'Unknown frame falls back safely');
+overview_check(profile_rank(2)['level'] === 1 && profile_rank(6)['frame'] === 'aurora' && profile_rank(101)['frame'] === 'ngu_long', 'Rank resolves thresholds and is capped at the top level');
 echo "PASS: account overview totals, routes, VIP expiry, verification, wallet, streak, escaping and feature flags.\n";

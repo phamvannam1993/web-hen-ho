@@ -12,7 +12,10 @@ $pdo->exec('CREATE TABLE IF NOT EXISTS vip_gift_grants (user_id BIGINT UNSIGNED 
 $giftCount = 0;
 try {
     $pdo->beginTransaction();
-    $giftUsers = $pdo->query("SELECT id,is_vip,vip_expired_at FROM users WHERE deleted_at IS NULL ORDER BY id FOR UPDATE")->fetchAll(PDO::FETCH_ASSOC);
+    $signupBots = require __DIR__ . '/../application/config/signup_bots.php';
+    $giftQuery = $pdo->prepare('SELECT id,is_vip,vip_expired_at FROM users WHERE deleted_at IS NULL AND uuid NOT IN (?, ?) ORDER BY id FOR UPDATE');
+    $giftQuery->execute(array_values($signupBots));
+    $giftUsers = $giftQuery->fetchAll(PDO::FETCH_ASSOC);
     $giftInsert = $pdo->prepare("INSERT IGNORE INTO vip_gift_grants(user_id,campaign,source) VALUES (?,'vip30_20261021','existing')");
     $giftUpdate = $pdo->prepare("UPDATE users SET vip_expired_at=CASE WHEN is_vip=1 AND vip_expired_at IS NULL THEN NULL ELSE DATE_ADD(GREATEST(COALESCE(vip_expired_at,NOW()),NOW()),INTERVAL 30 DAY) END,is_vip=1 WHERE id=?");
     $giftNotify = $pdo->prepare("INSERT INTO notifications(user_id,type,title,body,url) VALUES (?,'system','Bạn nhận được quà VIP 30 ngày!',?,'/tai-khoan')");

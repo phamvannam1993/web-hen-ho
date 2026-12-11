@@ -300,10 +300,6 @@
 .cg-chat .cg-profile-theme-aurora .cg-profile-close:hover { background:#ffffff18; border-color:#e6b8ce; color:#fff; }
 .cg-profile-theme-aurora button:focus-visible { outline-color:#edc58b; }
 .cg-profile-theme-aurora .cg-profile-content { position:relative; }
-.cg-profile-edit-frame { position:absolute; z-index:1; right:12px; top:12px; display:grid; place-items:center; width:34px; height:34px; border:1px solid #ffffff40; border-radius:50%; background:#ffffff14; color:#fff; }
-.cg-profile-edit-frame:hover { background:#ffffff30; color:#fff; }
-.cg-profile-edit-frame:focus-visible { outline:2px solid #edc58b; outline-offset:3px; }
-.cg-profile-edit-frame svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .cg-anonymous-profile.cg-profile-theme-ocean { background:linear-gradient(155deg,#103e50,#132844 60%,#164b4c); border-color:#70d9d4; }
 .cg-profile-theme-ocean .cg-profile-banner { background:radial-gradient(ellipse at 75% 20%,#5fdfc866,transparent 60%),linear-gradient(125deg,#153b70,#176d7b); }
 .cg-profile-theme-ocean .cg-profile-avatar-frame { border-color:#a5f4e6; background:linear-gradient(135deg,#62b2ff,#7deacb); }
@@ -550,8 +546,6 @@ body.is-group-chat-page { height:100dvh; overflow:hidden; overscroll-behavior:no
 @keyframes cg-frame-shimmer { 50% { filter:brightness(1.15); } }
 @media(prefers-reduced-motion:reduce) { .cg-profile-avatar-frame { animation:none !important; } }
 .cg-profile-unframed .cg-profile-banner { position:relative; }
-.cg-profile-unframed .cg-profile-edit-frame { top:-16px; right:-12px; border-color:var(--cg-border); background:var(--cg-soft); color:var(--cg-brand); }
-.cg-profile-unframed .cg-profile-edit-frame:hover { background:#f9e3eb; }
 
 /* Ngân Hà — bộ tài nguyên thiết kế riêng. */
 .cg-anonymous-profile.cg-profile-theme-ngan_ha { min-height:460px; border-color:#c8c3df; background:#11162a; color:#f3f1fa; text-align:center; box-shadow:0 0 28px #b7a4ef35,0 24px 80px #100d2466; }

@@ -23,6 +23,7 @@
 .account-hub-avatar > span .tk-ic { width:12px; height:12px; }
 .account-hub-person-info { min-width:0; width:100%; }
 .account-hub #account-hub-name { margin:3px 0 4px; color:#302639; font-size:28px; line-height:1.3; font-weight:800; overflow-wrap:anywhere; }
+.account-hub .account-hub-rank { color:#ab234c; font-size:13px; font-weight:700; }
 .account-hub-status { display:flex; flex-wrap:wrap; align-items:center; gap:7px 12px; margin-top:9px; font-size:12px; }
 .account-hub-status > a,.account-hub-verified { display:inline-flex; align-items:center; gap:5px; color:#327b99; }
 .account-hub-status .tk-ic { width:15px; height:15px; }

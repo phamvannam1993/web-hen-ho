@@ -114,27 +114,15 @@ class Account extends Member_Controller
     public function profile()
     {
         $me = $this->auth->user();
-        $frame_token = $this->session->userdata('profile_frame_token');
-        if (!$frame_token) { $frame_token = bin2hex(random_bytes(32)); $this->session->set_userdata('profile_frame_token', $frame_token); }
-        $this->data['frame_token'] = $frame_token;
-        $this->load->model('m_profile_frame');
-        $this->data['owned_frames'] = $this->m_profile_frame->owned($me['id']);
-        if ($this->input->method() === 'post' && $this->input->post('save_profile_frame') === '1') {
-            $frame = (string) $this->input->post('profile_frame');
-            $buy_frame = (string) $this->input->post('buy_profile_frame');
-            if ($buy_frame !== '') $frame = $buy_frame;
-            if (!hash_equals($frame_token, (string) $this->input->post('frame_token'))) show_error('Phiên đã thay đổi. Hãy tải lại trang.', 403);
-            if (!array_key_exists($frame, profile_frame_catalog())) show_error('Khung không hợp lệ.', 422);
-            if ($buy_frame !== '' && $this->input->post('frame_purchase_confirmed') !== '1') {
-                set_flash('warning', 'Vui lòng xác nhận trước khi mua khung.');
-                redirect('tai-khoan/ho-so#kho-khung'); return;
+        if (($me['role'] ?? '') === 'super_admin') {
+            $token = $this->session->userdata('super_benefits_token');
+            if (!$token) {
+                $token = bin2hex(random_bytes(32));
+                $this->session->set_userdata('super_benefits_token', $token);
             }
-            try {
-                $purchased = $this->m_profile_frame->equip($me['id'], $frame, $buy_frame !== '');
-                set_flash('success', $purchased ? 'Đã mua và sử dụng khung ' . profile_frame_catalog()[$frame] . '.' : 'Đã thay khung hồ sơ chat.');
-                redirect('tai-khoan/ho-so#khung-dang-dung');
-                return;
-            } catch (RuntimeException $e) { set_flash('warning', $e->getMessage()); }
+            $this->data['super_benefits_token'] = $token;
+        }
+        if ($this->input->method() === 'post' && $this->input->post('save_profile_frame') !== null) {
             redirect('tai-khoan/ho-so#kho-khung');
             return;
         }
@@ -142,7 +130,7 @@ class Account extends Member_Controller
         if ($this->input->method() === 'post') {
             if ($this->input->post('super_benefits_settings') === '1') {
                 if (!$this->auth->is_super_admin()) { show_error('Bạn không có quyền thay đổi chế độ này.', 403); return; }
-                if (!hash_equals($frame_token, (string) $this->input->post('frame_token'))) { show_error('Phiên đã thay đổi. Hãy tải lại trang.', 403); return; }
+                if (!hash_equals($token, (string) $this->input->post('super_benefits_token'))) { show_error('Phiên đã thay đổi. Hãy tải lại trang.', 403); return; }
                 if (!$this->db->field_exists('super_unlimited_coins', 'users') || !$this->db->field_exists('super_unlimited_vip', 'users')) {
                     set_flash('warning', 'Chế độ đặc quyền chưa sẵn sàng. Vui lòng thử lại sau.');
                     redirect('tai-khoan/ho-so#dac-quyen'); return;

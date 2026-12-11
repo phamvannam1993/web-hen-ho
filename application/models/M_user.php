@@ -5,16 +5,18 @@ class M_user extends CI_Model
 {
     public function find($id)
     {
-        return $this->db->select('u.*, p.name AS province_name')
+        return $this->db->select('u.*, p.name AS province_name, COALESCE(s.longest_streak, 0) AS longest_streak')
             ->from('users u')->join('provinces p', 'p.id = u.province_id', 'left')
+            ->join('user_streaks s', 's.user_id = u.id', 'left')
             ->where('u.id', $id)->where('u.deleted_at', null)
             ->get()->row_array();
     }
 
     public function by_slug($slug)
     {
-        return $this->db->select('u.*, p.name AS province_name')
+        return $this->db->select('u.*, p.name AS province_name, COALESCE(s.longest_streak, 0) AS longest_streak')
             ->from('users u')->join('provinces p', 'p.id = u.province_id', 'left')
+            ->join('user_streaks s', 's.user_id = u.id', 'left')
             ->where('u.slug', $slug)->where('u.deleted_at', null)
             ->get()->row_array();
     }
@@ -82,57 +84,42 @@ class M_user extends CI_Model
         return $id;
     }
 
-    /** Put the welcome messages in the inbox without sending three extra emails. */
+    /** Hai tin nhắn tự động dùng chung cho đăng ký web và ứng dụng. */
     private function send_signup_messages($user_id)
     {
         $debug = $this->db->db_debug;
         $this->db->db_debug = false;
         $started = false;
         try {
-            $sender = $this->db->select('id')->where_in('role', array('admin', 'super_admin'))
-                ->where('status', 'active')->where('deleted_at', null)->where('id !=', $user_id)
+            $sender = $this->db->select('id')->where('role', 'super_admin')
+                ->where('status', 'active')->where('deleted_at', null)
                 ->order_by('id')->limit(1)->get('users');
             if (!$sender) throw new RuntimeException('Unable to look up the signup message sender.');
-            $sender_id = (int) ($sender->row_array()['id'] ?? 0);
-            if (!$sender_id) return;
-
-            $messages = array(
-                "Chào mừng bạn đến với Saigon Cupid!\n\n"
-                    . 'Bạn có thể bắt đầu bằng cách thêm ảnh và viết vài dòng giới thiệu trong Tài khoản → Chỉnh sửa hồ sơ. '
-                    . 'Sau đó, ghé Hẹn hò để làm quen hoặc vào Clubs để trò chuyện cùng cộng đồng.',
-                "Phần thưởng Saigon Cupid\n\n"
-                    . 'Đăng nhập và sử dụng Saigon Cupid để ghi nhận ngày hoạt động. '
-                    . 'Khi đủ mốc chuỗi, hệ thống tự ghi nhận huy hiệu và cộng Xu nếu mốc đó có thưởng. '
-                    . "Xem các mốc và phần thưởng tại " . site_url('phan-thuong'),
-                "Hướng dẫn sử dụng và nhận thưởng\n\n"
-                    . 'Vào Hẹn hò để xem hồ sơ, thả tim hoặc nhắn tin khi người nhận cho phép. '
-                    . 'Mở Tài khoản → Chuỗi hoạt động để theo dõi mốc thưởng và Nạp xu / VIP để xem số dư. '
-                    . 'Bạn có thể dùng Xu cho các tính năng có hiển thị giá, chẳng hạn mở hồ sơ trả phí. '
-                    . "Xem thêm tại " . site_url('tro-giup'),
-            );
+            $admin_id = (int) ($sender->row_array()['id'] ?? 0);
 
             $started = $this->db->trans_begin();
             if (!$started) throw new RuntimeException('Unable to start the signup inbox transaction.');
-            if (!$this->db->insert('conversations', array(
-                'user_low_id' => min($sender_id, $user_id),
-                'user_high_id' => max($sender_id, $user_id),
-            ))) throw new RuntimeException('Unable to create the signup conversation.');
 
-            $conversation_id = (int) $this->db->insert_id();
-            $now = date('Y-m-d H:i:s');
-            foreach ($messages as $content) {
-                if (!$this->db->insert('messages', array(
-                    'conversation_id' => $conversation_id,
-                    'sender_id' => $sender_id,
-                    'type' => 'system',
-                    'content' => $content,
-                    'created_at' => $now,
-                ))) throw new RuntimeException('Unable to save a signup message.');
-            }
-            $last_message_id = (int) $this->db->insert_id();
-            if (!$this->db->where('id', $conversation_id)->update('conversations', array(
-                'last_message_id' => $last_message_id, 'last_message_at' => $now,
-            )) || !$this->db->trans_status() || !$this->db->trans_commit()) {
+            $bots = require APPPATH . 'config/signup_bots.php';
+            $welcome_id = $admin_id ?: $this->signup_bot($bots['welcome'],
+                'saigon-cupid-chao-mung', 'Saigon Cupid · Chào mừng');
+            $guide_id = $this->signup_bot($bots['guide'],
+                'saigon-cupid-huong-dan', 'Saigon Cupid · Hướng dẫn');
+
+            $this->save_signup_message($welcome_id, $user_id, 'Chào mừng bạn đến với Saigon Cupid!',
+                "Rất vui vì bạn đã tham gia. Hãy thêm ảnh đại diện và viết vài dòng giới thiệu để mọi người dễ làm quen với bạn.\n\n"
+                . "Bạn có thể ghé Hẹn hò để khám phá hồ sơ hoặc vào Clubs để trò chuyện với cộng đồng. "
+                . 'Tin nhắn từ Saigon Cupid · Hướng dẫn trong Messenger sẽ chỉ bạn cách bắt đầu.');
+
+            $this->save_signup_message($guide_id, $user_id, 'Hướng dẫn bắt đầu với Saigon Cupid',
+                "1. Hoàn thiện hồ sơ: vào Tài khoản → Chỉnh sửa hồ sơ để thêm ảnh, giới thiệu và chọn tiêu chí tìm bạn.\n\n"
+                . "2. Làm quen: vào Hẹn hò để xem hồ sơ và thả tim. Khi cả hai cùng thích, bạn có thể xem kết nối trong Quan tâm & ghép đôi. Vào Clubs nếu muốn trò chuyện theo nhóm.\n\n"
+                . "3. Theo dõi phần thưởng: vào Tài khoản → Chuỗi hoạt động để xem các mốc và phần thưởng tương ứng. Xem số dư ở Nạp xu / VIP. Xu có thể dùng cho tính năng có hiển thị giá, ví dụ mở hồ sơ trả phí.\n\n"
+                . 'Trung tâm trợ giúp: ' . site_url('tro-giup') . "\n"
+                . 'Hẹn hò an toàn: ' . site_url('an-toan') . "\n\n"
+                . 'Đây là tin nhắn tự động. Nếu cần hỗ trợ, hãy vào ' . site_url('contact-us') . '.');
+
+            if (!$this->db->trans_status() || !$this->db->trans_commit()) {
                 throw new RuntimeException('Unable to commit the signup inbox messages.');
             }
         } catch (Throwable $error) {
@@ -140,6 +127,66 @@ class M_user extends CI_Model
             log_message('error', 'Signup inbox for user ' . $user_id . ': ' . $error->getMessage());
         } finally {
             $this->db->db_debug = $debug;
+        }
+    }
+
+    /** Tài khoản bot chỉ dùng để gửi tin hệ thống, ngoài danh sách khám phá. */
+    private function signup_bot($uuid, $slug, $name)
+    {
+        $bot = $this->db->select('id')->where('uuid', $uuid)->where('deleted_at', null)->get('users');
+        if (!$bot) throw new RuntimeException('Unable to look up the signup bot.');
+        $id = (int) ($bot->row_array()['id'] ?? 0);
+        if ($id) return $id;
+
+        $inserted = $this->db->query(
+            "INSERT INTO users (uuid, slug, display_name, password_hash, status, avatar)
+             VALUES (?, ?, ?, ?, 'locked', 'assets/images/logo.png')
+             ON DUPLICATE KEY UPDATE id = id",
+            array($uuid, unique_slug('users', $slug), $name, password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT))
+        );
+        $bot = $inserted ? $this->db->query(
+            'SELECT id FROM users WHERE uuid = ? AND deleted_at IS NULL FOR UPDATE',
+            array($uuid)
+        ) : false;
+        $id = $bot ? (int) ($bot->row_array()['id'] ?? 0) : 0;
+        if (!$id) throw new RuntimeException('Unable to create the signup bot.');
+        return $id;
+    }
+
+    private function save_signup_message($sender_id, $user_id, $title, $body)
+    {
+        // Khóa hội thoại trong giao dịch để lần chạy lại không gửi trùng tin.
+        $conversation = $this->db->query(
+            'INSERT INTO conversations (user_low_id, user_high_id) VALUES (?, ?)
+             ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)',
+            array(min($sender_id, $user_id), max($sender_id, $user_id))
+        );
+        if (!$conversation) throw new RuntimeException('Unable to create the signup conversation.');
+        $conversation_id = (int) $this->db->insert_id();
+        $prefix = $title . "\n";
+        $existing = $this->db->query(
+            "SELECT m.id FROM conversations c JOIN messages m ON m.conversation_id = c.id
+             WHERE c.id = ? AND c.last_message_id IS NOT NULL AND m.sender_id = ? AND m.type = 'system'
+             AND LEFT(m.content, CHAR_LENGTH(?)) = ? LIMIT 1 FOR UPDATE",
+            array($conversation_id, $sender_id, $prefix, $prefix)
+        );
+        if (!$existing) throw new RuntimeException('Unable to check the signup conversation.');
+        if ($existing->num_rows()) return;
+
+        $now = date('Y-m-d H:i:s');
+        if (!$this->db->insert('messages', array(
+            'conversation_id' => $conversation_id,
+            'sender_id' => $sender_id,
+            'type' => 'system',
+            'content' => $title . "\n\n" . $body,
+            'created_at' => $now,
+        ))) throw new RuntimeException('Unable to save the signup message.');
+
+        $message_id = (int) $this->db->insert_id();
+        if (!$this->db->where('id', $conversation_id)
+            ->group_start()->where('last_message_id', null)->or_where('last_message_id <', $message_id)->group_end()
+            ->update('conversations', array('last_message_id' => $message_id, 'last_message_at' => $now))) {
+            throw new RuntimeException('Unable to update the signup conversation.');
         }
     }
 
@@ -878,7 +925,11 @@ class M_user extends CI_Model
         $this->db->trans_begin();
         $count = 0; $lifetime = 0;
         try {
-            $users = $this->db->query('SELECT id,is_vip,vip_expired_at FROM users WHERE deleted_at IS NULL ORDER BY id FOR UPDATE')->result_array();
+            $bots = require APPPATH . 'config/signup_bots.php';
+            $users = $this->db->query(
+                'SELECT id,is_vip,vip_expired_at FROM users WHERE deleted_at IS NULL AND uuid NOT IN ? ORDER BY id FOR UPDATE',
+                array(array_values($bots))
+            )->result_array();
             foreach ($users as $user) {
                 if ($user['is_vip'] && $user['vip_expired_at'] === null) { $lifetime++; continue; }
                 $this->db->query("INSERT IGNORE INTO vip_gift_grants(user_id,campaign,source) VALUES (?,?,'admin')", array($user['id'], 'admin_' . $request_key));

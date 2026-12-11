@@ -122,6 +122,8 @@ class Engagement extends Api_Controller
         return $this->ok(array(
             'current'  => (int) $s['current_streak'],
             'longest'  => (int) $s['longest_streak'],
+            'rank'     => profile_rank($s['longest_streak']),
+            'ranks'    => array_values(profile_ranks()),
             'freezes'  => (int) $s['streak_freeze_count'],
             'boost'    => $this->m_streak->boost($this->me['id']),
             'next'     => $this->m_streak->moc_ke_tiep((int) $s['current_streak']),
