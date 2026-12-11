@@ -1,5 +1,5 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
-<p>Gửi yêu cầu tới <a href="mailto:<?= e($contact['email']) ?>"><?= e($contact['email']) ?></a> hoặc gọi <a href="tel:<?= e(preg_replace('/[^+0-9]/', '', $contact['phone'])) ?>"><?= e($contact['phone']) ?></a>. Đơn vị vận hành là <?= e($contact['company']) ?>.</p>
+<p>Gửi yêu cầu tới <a href="mailto:{{contact_email}}">{{contact_email}}</a> hoặc gọi <a href="tel:{{contact_phone_link}}">{{contact_phone}}</a>. Đơn vị vận hành là {{company_name}}.</p>
 <h2>Thông tin nên gửi</h2>
 <ul>
 <li><strong>Tài khoản:</strong> Email đăng ký, tên hiển thị, thao tác gặp lỗi, thiết bị và nội dung lỗi.</li>

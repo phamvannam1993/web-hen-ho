@@ -288,7 +288,7 @@ $site_contact = editorial_contact($settings);
             <div class="site-footer__links">
                 <?php
                 $footer_sections = array(
-                    'Về Saigon Cupid' => array('gioi-thieu' => 'Giới thiệu', 'hop-tac' => 'Hợp tác và quảng cáo', 'phan-thuong' => 'Phần thưởng'),
+                    'Về Saigon Cupid' => array('about-us' => 'Giới thiệu', 'hop-tac' => 'Hợp tác và quảng cáo', 'phan-thuong' => 'Phần thưởng'),
                     'Hướng dẫn và hỗ trợ' => array('tro-giup' => 'Trung tâm trợ giúp', 'huong-dan/dang-ky' => 'Cách tạo tài khoản',
                         'huong-dan/ghep-doi' => 'Hướng dẫn ghép đôi', 'cai-dat-ung-dung' => 'Cài đặt ứng dụng'),
                     'Chính sách và an toàn' => array('policies-center' => 'Nội quy cộng đồng', 'dieu-khoan' => 'Điều khoản sử dụng',

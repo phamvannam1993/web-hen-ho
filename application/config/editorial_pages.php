@@ -2,7 +2,7 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 return array(
-    'gioi-thieu' => array('Giới thiệu Saigon Cupid', 'Tìm hiểu Saigon Cupid, các cách kết nối và cách bắt đầu tham gia cộng đồng.'),
+    'about-us' => array('Giới thiệu Saigon Cupid', 'Tìm hiểu Saigon Cupid, các cách kết nối và cách bắt đầu tham gia cộng đồng.'),
     'contact-us' => array('Liên hệ và hỗ trợ', 'Kênh hỗ trợ Saigon Cupid dành cho tài khoản, thanh toán, báo cáo, dữ liệu cá nhân và hợp tác.'),
     'policies-center' => array('Nội quy cộng đồng', 'Quy tắc về tài khoản, hồ sơ, ảnh, bài đăng, giao tiếp và xử lý vi phạm trên Saigon Cupid.'),
     'dieu-khoan' => array('Điều khoản sử dụng', 'Điều kiện sử dụng Saigon Cupid, trách nhiệm thành viên và quy định về xu, VIP và quyền mở hồ sơ.'),

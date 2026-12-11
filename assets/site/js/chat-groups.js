@@ -226,13 +226,8 @@
         };
         this.visibility = function () { if (!document.hidden && self.active()) { self.open().then(function () { self.presence(); self.load(); }); } else self.presence(); };
         document.addEventListener('visibilitychange', this.visibility); window.addEventListener('focus', this.visibility); window.addEventListener('blur', this.visibility);
-        this.onlineDialog = root.querySelector('[data-cg-online-dialog]');
         this.rulesDialog = root.querySelector('[data-cg-rules-dialog]');
         this.setupMembers();
-        root.querySelector('[data-cg-online]').onclick = function () {
-            if (!self.onlineDialog.open) self.onlineDialog.showModal();
-            self.people();
-        };
         root.querySelector('[data-cg-rules-open]').onclick = function () { if (!self.rulesDialog.open) self.rulesDialog.showModal(); };
         root.querySelectorAll('[data-cg-close-info]').forEach(function (button) { button.onclick = function () { button.closest('dialog').close(); }; });
         this.open().then(function () { self.presence(); self.load(); }).catch(function (e) { self.status.textContent = e.message; self.load(); });
@@ -383,14 +378,6 @@
         if (!this.identity || this.destroyed) return; this.heart = Date.now();
         this.request('presence', {active: this.active() ? '1' : '0'}).catch(function () {});
     };
-    Chat.prototype.people = function () {
-        var self = this;
-        this.request('online').then(function (r) {
-            var target = self.root.querySelector('[data-cg-people]'); target.replaceChildren();
-            r.people.forEach(function (p) { var item = node(p.url ? 'a' : 'span', 'cg-person'); if (p.url) item.href = p.url; var img = node('img'); img.src = p.avatar; img.alt = ''; item.append(img, node('span', '', p.name)); target.append(item); });
-            if (!r.people.length) target.textContent = 'Chưa có ai đang trò chuyện.';
-        }).catch(function () {});
-    };
     Chat.prototype.load = function (older) {
         if (this.polling || this.destroyed || (older && (!this.hasOlder || !this.first))) return Promise.resolve();
         this.polling = true; var self = this, atBottom = this.bottom(), height = this.feed.scrollHeight, top = this.feed.scrollTop;
@@ -433,15 +420,13 @@
             if (older) { self.feed.scrollTop = top + self.feed.scrollHeight - height; }
             else if (atBottom) self.feed.scrollTop = self.feed.scrollHeight;
             else if (changed) self.jump.hidden = false;
-            self.root.querySelector('[data-cg-online]').textContent = r.group.online + ' người đang online';
             self.notificationsButton.querySelector('[data-cg-notifications-label]').textContent = r.group.notifications ? 'Tắt thông báo' : 'Bật thông báo';
             var pin = self.root.querySelector('[data-cg-pin]'); pin.hidden = !r.group.pinned; pin.textContent = r.group.pinned ? '📌 ' + (r.group.pinned.type === 'image' ? 'Hình ảnh' : r.group.pinned.content) : '';
             if (self.form) { self.form.querySelector('button[type=submit]').disabled = self.busy || !!(self.identity && self.identity.needs_nickname) || r.group.status !== 'active'; self.form.content.disabled = !!(self.identity && self.identity.needs_nickname) || r.group.status !== 'active'; }
             self.read();
-            if (self.onlineDialog.open) self.people();
         }).catch(function (e) {
             self.status.textContent = e.message;
-            if (e.code === 401 || e.code === 403 || e.code === 404) { self.feed.replaceChildren(); self.messages.clear(); var pin = self.root.querySelector('[data-cg-pin]'); pin.hidden = true; pin.textContent = ''; self.root.querySelector('[data-cg-people]').replaceChildren(); if (self.socket) self.socket.close(); }
+            if (e.code === 401 || e.code === 403 || e.code === 404) { self.feed.replaceChildren(); self.messages.clear(); var pin = self.root.querySelector('[data-cg-pin]'); pin.hidden = true; pin.textContent = ''; if (self.socket) self.socket.close(); }
         }).finally(function () {
             self.polling = false;
             self.loading.hidden = true;
@@ -672,7 +657,7 @@
         if (this.emojiPanel) this.emojiPanel.remove();
         if (this.nicknameDialog && this.nicknameDialog.open) this.nicknameDialog.close();
         if (this.uploadAuth && this.uploadAuth.open) this.uploadAuth.close();
-        [this.onlineDialog, this.rulesDialog, this.membersDialog].forEach(function (dialog) { if (dialog && dialog.open) dialog.close(); });
+        [this.rulesDialog, this.membersDialog].forEach(function (dialog) { if (dialog && dialog.open) dialog.close(); });
         this.request('presence', {active: '0'}).catch(function () {}); this.destroyed = true;
         clearInterval(this.timer); clearTimeout(this.reconnect);
         document.removeEventListener('visibilitychange', this.visibility); window.removeEventListener('focus', this.visibility); window.removeEventListener('blur', this.visibility);

@@ -97,9 +97,6 @@
 .cg-info summary { cursor:pointer; }
 .cg-info summary::marker { color:var(--cg-brand); }
 .cg-info p { margin:12px 0; white-space:pre-wrap; line-height:1.7; }
-.cg-info [data-cg-people] { display:flex; flex-wrap:wrap; gap:8px; }
-.cg-person { display:inline-flex; align-items:center; gap:6px; padding:4px 8px 4px 4px; border:1px solid var(--cg-border); border-radius:999px; background:#fff; color:var(--cg-ink); font-size:11px; }
-.cg-person img { width:24px; height:24px; border-radius:50%; object-fit:cover; }
 .cg-notice,.cg-consent { flex-shrink:0; margin:0; padding:10px 18px; background:#fff7fa; color:var(--cg-muted); font-size:11px; line-height:1.7; }
 .cg-consent { border-top:1px solid #f4edf0; background:#fff; }
 .cg-consent input { width:14px; height:14px; margin:0 6px 0 0; vertical-align:-2px; accent-color:var(--cg-brand); }
@@ -424,8 +421,6 @@ body.is-group-chat-page { height:100dvh; overflow:hidden; overscroll-behavior:no
 .cg-upload-login { color:var(--cg-brand); font-size:12px; font-weight:600; }
 .cg-chat .cg-upload-auth > button { border:0; background:transparent; color:var(--cg-muted); }
 
-.cg-chat .cg-header .cg-online-trigger { display:block; min-height:24px; margin:1px 0 0; padding:0; border:0; border-radius:4px; background:transparent; color:var(--cg-muted); font-size:11px; font-weight:400; text-align:left; }
-.cg-chat .cg-header .cg-online-trigger:hover { color:var(--cg-brand); text-decoration:underline; }
 .cg-info-dialog { box-sizing:border-box; width:min(420px,calc(100vw - 32px)); max-height:80dvh; overflow:auto; padding:24px; border:1px solid var(--cg-border); border-radius:18px; background:#fff; color:var(--cg-ink); box-shadow:0 16px 60px #382d3840; overscroll-behavior:contain; }
 .cg-info-dialog::backdrop { background:#24182266; }
 .cg-members-dialog { max-height:80vh; max-height:80dvh; }
@@ -438,7 +433,6 @@ body.is-group-chat-page { height:100dvh; overflow:hidden; overscroll-behavior:no
 .cg-member-row:focus-visible { outline:2px solid var(--cg-brand); outline-offset:2px; }
 .cg-chat .cg-members-dialog > button[hidden] { display:none; }
 .cg-info-dialog h3 { margin:0 0 16px; font-size:18px; }
-.cg-online-people { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
 .cg-rules-text { white-space:normal; overflow-wrap:anywhere; font-size:13px; line-height:1.8; }
 .cg-chat .cg-info-dialog > button { display:flex; margin:16px 0 0 auto; padding-inline:18px; background:var(--cg-soft); color:var(--cg-brand); }
 

@@ -21,18 +21,16 @@ class Pages extends MY_Controller
             return;
         }
 
-        // Existing CMS copy is editorially owned. Seed placeholders use the maintained copy.
-        $page = $this->db->where('slug', $slug)->get('pages')->row_array();
-        if (!$page && $slug === 'policies-center') {
-            $page = $this->db->where('slug', 'noi-quy')->get('pages')->row_array();
-        }
+        $legacy = editorial_legacy_slugs()[$slug] ?? $slug;
+        $pages = $this->db->where_in('slug', array_unique(array($slug, $legacy)))->get('pages')->result_array();
+        $page = editorial_managed_page(array_column($pages, null, 'slug'), $slug);
         if ($page && !(int) $page['is_active']) { show_404(); return; }
         $custom = editorial_cms_override($page);
         $this->render('pages/policy', array(
-            'title' => $slug === 'contact-us' || !$custom ? $metadata[0] : $page['title'],
+            'title' => $custom ? $page['title'] : $metadata[0],
             'meta_desc' => $metadata[1],
             'policy_slug' => $slug,
-            'editorial_content' => $custom ? $page['content'] : null,
+            'editorial_content' => $custom ? $page['content'] : editorial_default_content($this->load, $slug),
         ));
     }
 

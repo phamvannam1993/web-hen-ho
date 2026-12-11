@@ -10,12 +10,15 @@ $v = function ($k, $d = '') use ($p) { return e($p[$k] ?? $d); };
                 <input type="text" name="title" value="<?= $v('title') ?>" required>
             </div>
             <div>
-                <label>Đường dẫn (để trống sẽ tự sinh)</label>
-                <input type="text" name="slug" value="<?= $v('slug') ?>" placeholder="vd: policies-center">
+                <label><?= !empty($editorial) ? 'Đường dẫn' : 'Đường dẫn (để trống sẽ tự sinh)' ?></label>
+                <input type="text" name="slug" value="<?= $v('slug') ?>" placeholder="vd: policies-center"<?= !empty($editorial) ? ' readonly' : '' ?>>
             </div>
             <div class="full">
                 <label>Nội dung (cho phép HTML)</label>
                 <textarea class="rich-editor" name="content" data-upload-url="<?= site_url('admin/pages/upload_image') ?>" required><?= $v('content') ?></textarea>
+                <?php if (!empty($editorial) && preg_match_all('/\{\{(?:company_name|contact_email|contact_phone|contact_phone_link|profile_unlock_cost)\}\}/', $p['content'], $fields)): ?>
+                    <p>Giữ các mã sau để nội dung tự cập nhật theo cấu hình: <code><?= e(implode(', ', array_unique($fields[0]))) ?></code>.</p>
+                <?php endif; ?>
             </div>
             <div>
                 <label>Hiển thị</label>
