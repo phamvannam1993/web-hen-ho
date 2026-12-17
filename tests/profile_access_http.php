@@ -1,4 +1,5 @@
 <?php
+define('PROFILE_HTTP_FIXTURE_ONLY', true);
 require __DIR__.'/profile_access.php';
 $db->where('buyer_id',1)->where('owner_id',2)->delete('profile_purchases');
 $db->where('id',1)->update('users',array('coin_balance'=>100,'transferable_coin_balance'=>100,'is_vip'=>0));
@@ -29,6 +30,11 @@ try {
     check_group($locked[0]===200 && strpos($locked[1],'profile-access-locked')!==false && strpos($locked[1],'HIDDEN_DETAIL_SENTINEL')===false,'Direct URL presents only preview to a guest');
     $guestPurchase=profile_http('user/vip-member/purchase',array('csrf'=>$preview[2]['csrf'],'version'=>$preview[2]['preview']['version']));
     check_group($guestPurchase[0]===401,'Guest cannot purchase even with valid preview token');
+    $db->where('id',2)->update('users',array('charge_enabled'=>0,'contact_vip_required'=>0));
+    $free=profile_http('user/vip-member');
+    check_group($free[0]===200 && strpos($free[1],'HIDDEN_DETAIL_SENTINEL')!==false,'Guest can open free profile details directly');
+    check_group(strpos($free[1],'090SECRET')===false && strpos($free[1],'public@test.invalid')===false,'Guest cannot read contact details');
+    $db->where('id',2)->update('users',array('charge_enabled'=>1,'contact_vip_required'=>1));
     preg_match('/henho_session\t([^\r\n]+)/',file_get_contents($cookies),$match);
     check_group(!empty($match[1]) && preg_match('/^[a-zA-Z0-9,-]+$/D',$match[1]),'Test issued its own session');
     $sessionFile=FCPATH.'writable/sessions/henho_session'.$match[1];

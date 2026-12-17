@@ -17,11 +17,13 @@ class M_profile_access extends CI_Model
     }
     public function can_detail($owner,$viewer)
     {
+        if (!$viewer) return isset($owner['charge_enabled']) && !$owner['charge_enabled'];
         if ($viewer && super_admin_unlimited($this->db->where('id',$viewer)->get('users')->row_array(), 'coins')) return true;
         return $viewer && ((int)$owner['id']===(int)$viewer || !$owner['charge_enabled'] || $this->purchased($viewer,$owner['id']));
     }
     public function contacts($owner,$viewer)
     {
+        if (!$viewer) throw new RuntimeException('Vui lòng đăng nhập để xem liên hệ.',401);
         $this->allowed_target($owner,$viewer);
         if (!$this->can_detail($owner,$viewer)) throw new RuntimeException('Mở hồ sơ chi tiết trước khi xem liên hệ.',403);
         $user=$this->db->where('id',$viewer)->get('users')->row_array();

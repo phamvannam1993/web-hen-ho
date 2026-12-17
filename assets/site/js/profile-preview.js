@@ -58,11 +58,10 @@
             var data = await preview(slug, turn);
             if (turn !== sequence) return;
             var p = data.preview;
-            if (p.charge_enabled === false) {
-                location.assign(p.logged_in ? p.url : base + 'dang-nhap?next=' + encodeURIComponent('user/' + p.slug));
+            if (p.charge_enabled === false || (p.logged_in && p.purchased)) {
+                location.assign(p.url);
                 return;
             }
-            if (p.logged_in && p.purchased) { location.assign(p.url); return; }
             if (!dialog.open) dialog.showModal();
             current = data; var image = node('img', undefined, 'profile-preview-avatar'); image.src = p.avatar; image.alt = '';
             var title = node('h2', p.name); title.id = 'profile-preview-title';

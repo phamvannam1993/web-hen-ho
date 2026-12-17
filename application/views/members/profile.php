@@ -158,13 +158,15 @@ $pp_icon = function ($name) {
                     <div class="pp-about-facts"><div><h3>Bạn đang tìm kiếm ai?</h3><p><?= e($muc_tieu ?: 'Chưa cập nhật') ?></p></div><div><h3>Con cái</h3><p><?= (int) $m['has_children'] === 1 ? 'Đã có con' : 'Chưa có con' ?></p></div></div>
                 </section>
                 <section class="pp-panel pp-contact"><h2>Thông tin liên hệ</h2>
-                <?php if (!empty($profile_contacts)): ?><dl class="fact-list">
+                <?php if (!$user): ?>
+                    <a href="<?= e(site_url('dang-nhap?next=' . rawurlencode('user/' . $m['slug']))) ?>">Đăng nhập để xem thông tin liên hệ</a>
+                <?php elseif (!empty($profile_contacts)): ?><dl class="fact-list">
                     <?php foreach (array('zalo'=>'Zalo','email'=>'Email') as $key=>$label): ?><div><dt><?= e($label) ?></dt><dd><?= e($profile_contacts[$key] ?: 'Chưa chia sẻ') ?></dd></div><?php endforeach; ?>
                 </dl><?php else: ?><p>Thông tin liên hệ chỉ dành cho VIP.</p><a href="<?= site_url('tai-khoan/nap-xu') ?>">Xem gói VIP</a><?php endif; ?></section>
                 <section class="pp-panel"><h2>Sở thích</h2><div class="pp-interests"><?php foreach ($interests as $interest): ?><span><?= e($interest['name']) ?></span><?php endforeach; ?><?php if (!$interests): ?><p>Chưa cập nhật sở thích.</p><?php endif; ?></div></section>
             </div>
             <div id="pp-photos" role="tabpanel" aria-labelledby="pp-tab-photos" hidden>
-                <section class="pp-panel"><h2>Album ảnh</h2><?php if (!$photos): ?><p><?= $user ? 'Chưa có ảnh trong album.' : 'Đăng nhập để xem ảnh trong album.' ?></p><?php if (!$user): ?><a class="btn btn-primary" href="<?= site_url('dang-nhap') ?>">Đăng nhập để xem ảnh</a><?php endif; ?><?php endif; ?>            <?php if ($photos): ?>
+                <section class="pp-panel"><h2>Album ảnh</h2><?php if (!$photos): ?><p>Chưa có ảnh trong album.</p><?php else: ?>
                 <section class="profile-section">
                     <h2 class="info-heading">Album ảnh</h2>
                     <div class="photo-grid">

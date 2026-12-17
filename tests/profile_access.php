@@ -11,6 +11,9 @@ $username = getenv('CHAT_TEST_DB_USER') ?: 'root';
 $password = getenv('CHAT_TEST_DB_PASS') ?: '';
 $pdo = new PDO('mysql:host=' . $host . ';charset=utf8mb4', $username, $password, array(PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION));
 $pdo->exec("CREATE DATABASE `$testName` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+register_shutdown_function(function () use ($pdo, $testName) {
+    $pdo->exec("DROP DATABASE IF EXISTS `$testName`");
+});
 $pdo->exec("USE `$testName`"); $pdo->exec('SET FOREIGN_KEY_CHECKS=0');
 preg_match_all('/CREATE TABLE(?: IF NOT EXISTS)?\s+`?[a-z_]+`?\s*\(.*?\) ENGINE=InnoDB[^;]*;/si', file_get_contents(FCPATH . 'database/schema.sql'), $ddl);
 foreach ($ddl[0] as $sql) $pdo->exec($sql);
@@ -32,6 +35,7 @@ require FCPATH . 'database/migrate_profile_access.php';
 $pdo->exec("INSERT INTO provinces(id,name,slug) VALUES (1,'Test Province','test-province')");
 $pdo->exec("UPDATE users SET avatar='avatar.png',province_id=1,job='Engineer',bio='A short bio',phone=CONCAT('090SECRET',id),email=CONCAT('private',id,'@test.invalid'),shared_phone='0912345678',shared_zalo='public-zalo',shared_email='public@test.invalid'");
 $pdo->exec("INSERT INTO user_preferences(user_id,seeking_gender,purpose) VALUES (1,'all','hen_ho'),(2,'all','hen_ho')");
+if (defined('PROFILE_HTTP_FIXTURE_ONLY')) return;
 $access=new M_profile_access(); $access->db=$db;
 function owner() { global $db; return $db->where('id',2)->get('users')->row_array(); }
 function denied($fn,$code,$label) { try { $fn(); } catch (RuntimeException $e) { check_group($e->getCode()===$code,$label); return; } throw new RuntimeException('Expected denial: '.$label); }

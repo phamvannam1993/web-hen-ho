@@ -40,7 +40,7 @@ async function flush() { for (let i = 0; i < 16; i++) await Promise.resolve(); }
     navigation.length = 0;
     response = {ok:true, preview:{...basePreview, charge_enabled:false, cost:0, logged_in:false}};
     click('member'); await flush();
-    assert.deepEqual(navigation, ['/dang-nhap?next=user%2Fmember'], 'Guests sign in to access free profile details');
+    assert.deepEqual(navigation, ['/user/member'], 'Guests open free profile details directly');
     assert.equal(opens, 0, 'Guests do not see a payment popup for free profiles');
     assert(requests.every(r => r.url.endsWith('/preview')), 'Free profiles never submit a purchase');
     navigation.length = 0;

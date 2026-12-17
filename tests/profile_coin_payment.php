@@ -78,10 +78,18 @@ $db->query('DROP TRIGGER fail_payment');
 $db->where('id', 2)->update('users', array('charge_enabled'=>0));
 $free = $model->quote(wallet(2), 1);
 verify_payment($free['cost'] === 0 && $model->can_detail(wallet(2), 1), 'Earnings disabled gives free detail access');
+verify_payment($model->can_detail(wallet(2), 0), 'Guests can view free profiles');
+try {
+    $model->contacts(wallet(2), 0);
+    throw new RuntimeException('Guest contacts must remain private');
+} catch (RuntimeException $e) {
+    verify_payment($e->getCode() === 401, 'Contacts still require login');
+}
 verify_payment($model->purchase(2, 1, $free['version'])['charged'] === 0
     && (int) wallet(1)['coin_balance'] === 100 && wallet(2)['coin_balance'] === $beforeOwner
     && $db->count_all_results('coin_transactions') === 0, 'Disabled earnings never transfers coins');
 $db->where('id', 2)->update('users', array('charge_enabled'=>1));
+verify_payment(!$model->can_detail(wallet(2), 0), 'Guests cannot view locked profiles');
 verify_payment($model->quote(wallet(2), 1)['cost'] === 20, 'Explicit opt-in restores charging');
 try { $model->purchase(2, 1, $free['version']); throw new Exception('Expected stale quote rejection'); }
 catch (RuntimeException $e) { verify_payment($e->getCode() === 409, 'Preference change invalidates a stale purchase quote'); }
