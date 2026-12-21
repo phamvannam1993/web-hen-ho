@@ -55,7 +55,7 @@ $ic_close  = '<path d="M6 6l12 12M18 6L6 18"/>';
                             <?php endif; ?>
                         </p>
                         <?php if (!empty($history_card)): ?>
-                            <time class="tk-gy-history-date" datetime="<?= e($history_card['date']) ?>"><?= date('d/m/Y', strtotime($history_card['date'])) ?></time>
+                            <time class="tk-gy-history-date" datetime="<?= e($history_card['date']) ?>"><?= date('d/m/Y', strtotime($history_card['date'])) ?><?= isset($history_card['slot']) ? ' · ' . (int)$history_card['slot'] . 'h' : '' ?></time>
                         <?php endif; ?>
                     </div>
 

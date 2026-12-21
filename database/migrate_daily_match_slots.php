@@ -22,6 +22,7 @@ if (!isset($pdo)) {
         exit(1);
     }
 }
+$pdo->exec("SET time_zone='+07:00'");
 // Keep existing recommendation history and delivered notifications.
 $added = !$pdo->query("SHOW COLUMNS FROM daily_matches LIKE 'match_slot'")->fetch();
 if ($added) $pdo->exec('ALTER TABLE daily_matches ADD COLUMN match_slot TINYINT UNSIGNED NOT NULL DEFAULT 8 AFTER match_date');

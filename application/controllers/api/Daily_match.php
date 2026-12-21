@@ -20,12 +20,13 @@ class Daily_match extends Api_Controller
         $d = $this->m_daily->today($this->me['id']) ?: $this->m_daily->tao_cho($this->me['id']);
 
         if (!$d) {
-            return $this->ok(array('match' => null, 'message' => 'Hôm nay chưa có ai phù hợp.'));
+            return $this->ok(array('match' => null, 'message' => 'Lượt này chưa có ai phù hợp.'));
         }
 
         return $this->ok(array('match' => array(
             'id'         => (int) $d['id'],
             'status'     => $d['status'],
+            'slot'       => (int)$d['match_slot'],
             'score'      => min(99, 60 + (int) $d['score'] * 2),
             'expires_at' => date('c', strtotime($d['expires_at'])),
             'profile'    => $this->ho_so($d, true),
@@ -71,6 +72,7 @@ class Daily_match extends Api_Controller
             $ra[] = array(
                 'id'      => (int) $d['id'],
                 'date'    => $d['match_date'],
+                'slot'    => (int)$d['match_slot'],
                 'status'  => $d['status'],
                 'profile' => $this->ho_so($d),
             );

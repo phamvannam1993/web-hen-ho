@@ -9,7 +9,8 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  *
  * Lịch chạy đề nghị (giờ Việt Nam, GMT+7):
  *   * * * * *  php index.php cron worker      # gửi thư trong hàng đợi, mỗi phút
- *   0 8 * * *  php index.php cron goi_y       # gợi ý ghép đôi, 8h sáng
+ *   0 8,20 * * * php index.php cron goi_y_ngay # gợi ý + thông báo + bot, hai lượt
+ *   5 8 * * * php index.php cron goi_y       # email gợi ý / quay lại
  *   # keo_lai và nhac_ho_so gọi lại goi_y; không cần lịch riêng.
  *   0 20 * * * php index.php cron gom_thong_bao  # gom lượt thích/xem, 20h
  */
@@ -348,9 +349,8 @@ class Cron extends CI_Controller
     /* ===================== Gợi ý mỗi ngày ===================== */
 
     /**
-     * Chốt gợi ý hôm nay cho từng người còn hoạt động trong 30 ngày.
-     * Chạy 8h sáng. Chạy lại trong ngày cũng không sinh trùng vì bảng có khoá
-     * duy nhất trên (user_id, match_date).
+     * Chốt hồ sơ khác giới phù hợp cho người còn hoạt động trong 30 ngày.
+     * Chạy 8h và 20h; khoá duy nhất (user_id, match_date, match_slot) chống trùng.
      */
     public function goi_y_ngay()
     {

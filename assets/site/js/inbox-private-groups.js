@@ -41,7 +41,7 @@
         closeRowMenu(); menuGroup = group; menuTrigger = trigger;
         if (!rowMenu) {
             rowMenu = node('div', 'ig-row-menu'); rowMenu.id = 'ig-row-menu'; rowMenu.setAttribute('popover', 'auto'); rowMenu.setAttribute('aria-label', 'Tùy chọn nhóm');
-            [['members', 'Danh sách thành viên'], ['add', 'Thêm người vào nhóm'], ['rename', 'Đổi tên nhóm'], ['copy', 'Sao chép liên kết nhóm']].forEach(function (option) {
+            [['members', 'Thành viên'], ['add', 'Thêm người vào nhóm'], ['rename', 'Đổi tên nhóm'], ['copy', 'Sao chép liên kết nhóm']].forEach(function (option) {
                 var button = node('button', '', option[1]); button.type = 'button'; button.dataset.igMenuAction = option[0];
                 button.onclick = function () {
                     var selected = menuGroup, origin = menuTrigger; closeRowMenu();

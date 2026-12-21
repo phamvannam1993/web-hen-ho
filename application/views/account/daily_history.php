@@ -27,7 +27,7 @@ if ($today) {
 <header class="tk-ph">
     <div class="tk-ph__b">
         <h1>Gợi ý mỗi ngày</h1>
-        <p>Mỗi ngày lúc 8h sáng, hệ thống chọn một hồ sơ phù hợp nhất với tiêu chí của bạn.</p>
+        <p>Mỗi ngày lúc 8h và 20h, hệ thống chọn một hồ sơ khác giới phù hợp nhất với bạn.</p>
     </div>
     <?php if ($cho): ?>
         <div class="tk-ph__act">
@@ -70,9 +70,9 @@ if ($today) {
                     <p class="dm-state is-ok">Đã ghép đôi!</p>
                     <a class="btn-hm btn-hm-solid" href="<?= site_url('messenger') . '?to=' . (int) $today['match_user_id'] ?>">Nhắn tin ngay</a>
                 <?php elseif ($today['status'] === 'skipped'): ?>
-                    <p class="dm-state">Đã bỏ qua — hẹn gặp ngày mai.</p>
+                    <p class="dm-state">Đã bỏ qua — hẹn bạn ở lượt gợi ý tiếp theo.</p>
                 <?php else: ?>
-                    <p class="dm-state">Đã hết hạn — quay lại lúc 8h sáng mai nhé.</p>
+                    <p class="dm-state">Đã hết hạn — quay lại ở lượt 8h hoặc 20h tiếp theo nhé.</p>
                 <?php endif; ?>
             </div>
             <p class="tk-gy-note">Hồ sơ đã bỏ qua sẽ không được gợi ý lại.</p>
@@ -82,7 +82,7 @@ if ($today) {
     <div class="tk-empty">
         <span class="tk-empty__ic"><?= tk_icon('sparkles') ?></span>
         <h3>Hôm nay chưa có gợi ý</h3>
-        <p>Gợi ý mới được chọn lúc 8h sáng mỗi ngày. Khai đủ tiêu chí tìm kiếm để hệ thống dễ tìm người hợp với bạn.</p>
+        <p>Gợi ý mới được chọn lúc 8h và 20h mỗi ngày. Khai đủ tiêu chí tìm kiếm để hệ thống dễ tìm người hợp với bạn.</p>
         <div class="tk-empty__act"><a class="tk-btn tk-btn--brand" href="<?= site_url('tai-khoan/ho-so') ?>">Cập nhật tiêu chí</a></div>
     </div>
 <?php endif; ?>
@@ -95,7 +95,7 @@ if ($today) {
         <div class="tk-empty">
             <span class="tk-empty__ic"><?= tk_icon('clock') ?></span>
             <h3>Chưa có gợi ý nào</h3>
-            <p>Quay lại vào 8h sáng mai nhé!</p>
+            <p>Quay lại ở lượt 8h hoặc 20h tiếp theo nhé!</p>
         </div>
     <?php else: ?>
         <link rel="stylesheet" href="<?= base_url('assets/site/css/home-mobile.css') ?>?v=<?= md5_file(FCPATH . 'assets/site/css/home-mobile.css') ?>">
@@ -104,7 +104,7 @@ if ($today) {
                 list($label, $tone) = $nhan[$entry['status']] ?? array('Không rõ trạng thái', '');
                 $this->load->view('home/_suggestion', array(
                     'm' => $entry,
-                    'history_card' => array('date' => $entry['match_date'], 'label' => $label, 'tone' => $tone),
+                    'history_card' => array('date' => $entry['match_date'], 'slot' => (int)$entry['match_slot'], 'label' => $label, 'tone' => $tone),
                 ));
             endforeach; ?>
         </div>

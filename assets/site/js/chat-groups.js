@@ -273,7 +273,7 @@
         this.root.querySelector('[data-cg-members-open]').onclick = function () {
             if (self.membersDialog.open) return;
             input.value = ''; cursor = null; list.replaceChildren(); more.hidden = true;
-            self.membersDialog.showModal(); input.focus(); load(false);
+            self.membersDialog.showModal(); load(false);
         };
         input.addEventListener('input', function () {
             generation++; clearTimeout(self.memberSearchTimer);
@@ -722,9 +722,9 @@
             menu.id = 'cg-inbox-menu-' + key(); toggle.setAttribute('aria-controls', menu.id);
             menu.addEventListener('toggle', function () { toggle.setAttribute('aria-expanded', popoverOpen(menu) ? 'true' : 'false'); });
             [
-                ['Danh sách thành viên', '[data-cg-members-open]'],
+                ['Thành viên', '[data-cg-members-open]'],
                 ['Mời bằng liên kết', 'copy'],
-                ['Nội quy', '[data-cg-rules-open]'],
+                ['Hướng dẫn', '[data-cg-rules-open]'],
                 ['Tìm tin nhắn cũ', '[data-message-history]']
             ].forEach(function (option) {
                 var button = node('button', '', option[0]); button.type = 'button';

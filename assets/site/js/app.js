@@ -630,7 +630,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 var p = document.createElement('p');
                 p.className = 'dm-state' + (res.matched ? ' is-ok' : '');
                 p.textContent = act === 'skip'
-                    ? 'Đã bỏ qua — hẹn gặp ngày mai.'
+                    ? 'Đã bỏ qua — hẹn bạn ở lượt gợi ý tiếp theo.'
                     : (res.matched ? 'Đã ghép đôi!' : 'Đã thả tim — đang chờ người ấy trả lời.');
                 oNut.appendChild(p);
 

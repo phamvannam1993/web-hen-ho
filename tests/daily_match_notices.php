@@ -42,7 +42,7 @@ check_group(strpos($alert['title'],'Gợi ý ghép đôi')!==false && (int)$aler
 check_group(strpos($message['content'],'Gợi ý ghép đôi hôm nay: VIP Member')!==false
     && strpos($message['content'],'Nhắn tin: /messenger?to=2')!==false
     && strpos($message['content'],'đã ghép đôi!')===false,'Bot includes a profile summary and chat link without claiming a mutual match');
-check_group($pdo->query("SELECT sent_on FROM inbox_notice_deliveries WHERE kind='daily_match'")->fetchColumn()===$record['match_date'],'Deduplication follows the 08:00 cycle instead of midnight');
+check_group($pdo->query("SELECT sent_on FROM inbox_notice_deliveries WHERE kind LIKE 'daily_match%'")->fetchColumn()===$record['match_date'],'Deduplication follows the recommendation slot instead of midnight');
 $again=$daily->tao_cho(1);
 check_group($again['id']===$record['id'] && !$daily->vua_tao && daily_counts()===array(1,1),'Repeated cron keeps the same recommendation and does not resend either channel');
 check_group($inbox->deliver(1,2,'daily_match',(int)$record['id']+999)===null,'Wrong or stale daily event cannot send');
@@ -57,7 +57,7 @@ $excluded=array(
     "UPDATE users SET birthday=DATE_SUB(CURDATE(),INTERVAL 17 YEAR) WHERE id=2",
     "UPDATE users SET status='banned' WHERE id=2",
     "UPDATE users SET last_active_at=DATE_SUB(NOW(),INTERVAL 31 DAY) WHERE id=2",
-    "UPDATE user_preferences SET seeking_gender='male' WHERE user_id=1",
+    "UPDATE user_preferences SET age_min=50 WHERE user_id=1",
     "INSERT INTO blocks(user_id,blocked_id) VALUES(1,2)",
     "INSERT INTO blocks(user_id,blocked_id) VALUES(2,1)",
     "INSERT INTO likes(user_id,target_type,target_id) VALUES(1,'user',2)",
@@ -97,3 +97,71 @@ $afterCron=daily_counts();
 check_group(strpos($firstRun,'chốt mới 1')!==false,'Scheduled task creates the remaining member recommendation');
 ob_start(); $cron->goi_y_ngay(); $secondRun=ob_get_clean();
 check_group(daily_counts()===$afterCron && strpos($secondRun,'chốt mới 0')!==false,'Running the daily cron twice does not resend either channel');
+
+// Two independent rounds, opposite-sex delivery and recommendation priority.
+class SlotNoticeDaily extends DailyNoticeModel { public $clock; protected function now() { return $this->clock; } }
+$daily=new SlotNoticeDaily(); $daily->db=$db; $daily->load=new DailyNoticeLoader();
+$daily->m_user=$users; $daily->m_inbox_notice=$inbox; $inbox->m_daily=$daily;
+$zone=new DateTimeZone('Asia/Ho_Chi_Minh');
+$morningTime=(new DateTimeImmutable('today',$zone))->setTime(8,0);
+$daily->clock=$morningTime->getTimestamp();
+reset_daily_fixture();
+$pdo->exec("UPDATE user_preferences SET seeking_gender='male' WHERE user_id=1");
+$pdo->exec("UPDATE user_preferences SET seeking_gender='female' WHERE user_id=2");
+$pdo->exec("UPDATE users SET bio=REPEAT('A',80),last_active_at=NOW() WHERE id=2");
+$db->insert('users',array('uuid'=>'703f066a-1855-4b2a-887a-21c3812dbf94','slug'=>'evening-person',
+    'display_name'=>'Evening Person','password_hash'=>'fixture','gender'=>'female','birthday'=>'1990-01-01',
+    'avatar'=>'avatar.png','province_id'=>1,'status'=>'active','role'=>'member','last_active_at'=>date('Y-m-d H:i:s',strtotime('-20 days'))));
+$extra=(int)$db->insert_id();
+$db->insert('user_preferences',array('user_id'=>$extra,'seeking_gender'=>'all','purpose'=>'hen_ho'));
+$before=daily_counts();
+$morning=$daily->tao_cho(1);
+check_group($morning && (int)$morning['match_user_id']===2 && (int)$morning['match_slot']===8,
+    'Male recipient gets the highest-scoring eligible female in the morning');
+check_group($morning['expires_at']===$morningTime->setTime(20,0)->format('Y-m-d H:i:s'), 'Morning round expires at 20:00');
+$daily->clock=$morningTime->setTime(19,59,59)->getTimestamp();
+check_group($daily->tao_cho(1)['id']===$morning['id'] && daily_counts()===array($before[0]+1,$before[1]+1),
+    'Repeated morning requests do not send extra alerts');
+$daily->clock=$morningTime->setTime(20,0)->getTimestamp();
+$evening=$daily->tao_cho(1);
+check_group($evening && (int)$evening['match_user_id']===$extra && (int)$evening['match_slot']===20
+    && $evening['id']!==$morning['id'],'Evening round chooses another eligible female profile');
+check_group($evening['expires_at']===$morningTime->modify('+1 day')->format('Y-m-d H:i:s')
+    && daily_counts()===array($before[0]+2,$before[1]+2),'Each round delivers one alert and one bot message, with a 12-hour expiry');
+$daily->tao_cho(1);
+check_group(daily_counts()===array($before[0]+2,$before[1]+2),'Evening cron reruns are deduplicated');
+$kinds=$pdo->query("SELECT kind FROM inbox_notice_deliveries WHERE user_id=1 ORDER BY kind")->fetchAll(PDO::FETCH_COLUMN);
+sort($kinds);
+check_group($kinds===array('daily_match_20','daily_match_8'),'Morning and evening have separate delivery keys');
+$history=$daily->history(1,30,true);
+check_group((int)$history[0]['match_slot']===20 && (int)$history[1]['match_slot']===8,'History shows both rounds in newest-first order');
+$daily->clock=$morningTime->modify('+1 day')->setTime(0,15)->getTimestamp();
+check_group($daily->tao_cho(1)['id']===$evening['id'] && daily_counts()===array($before[0]+2,$before[1]+2),
+    'Midnight does not create a third recommendation or another alert');
+$daily->clock=$morningTime->getTimestamp();
+$female=$daily->tao_cho(2);
+check_group($female && $female['gender']==='male','Female recipient gets a male profile even when her browsing preference is female');
+$daily->clock=$morningTime->modify('+1 day')->getTimestamp();
+$before=daily_counts();
+check_group($daily->tao_cho(1)===null && daily_counts()===$before,'No fresh eligible opposite-sex profile means no forced or repeated recommendation');
+
+// Upgrade the legacy one-round schema without dropping message or alert history.
+$pdo->exec('DELETE FROM daily_matches');
+$pdo->exec('ALTER TABLE daily_matches DROP INDEX uq_daily_user_slot, DROP COLUMN match_slot, ADD UNIQUE KEY uq_daily_user_date(user_id,match_date)');
+$insert=$pdo->prepare('INSERT INTO daily_matches(user_id,match_user_id,match_date,expires_at) VALUES(1,2,?,?)');
+$insert->execute(array($morningTime->format('Y-m-d'),$morningTime->modify('+1 day')->format('Y-m-d H:i:s')));
+$pdo->exec('DELETE FROM inbox_notice_deliveries');
+$insert=$pdo->prepare("INSERT INTO inbox_notice_deliveries(user_id,actor_user_id,kind,sent_on) VALUES(1,2,'daily_match',?)");
+$insert->execute(array($morningTime->format('Y-m-d')));
+$before=daily_counts();
+require FCPATH.'database/migrate_daily_match_slots.php';
+$legacy=$pdo->query('SELECT * FROM daily_matches')->fetch(PDO::FETCH_ASSOC);
+check_group((int)$legacy['match_slot']===8 && $legacy['expires_at']===$morningTime->setTime(20,0)->format('Y-m-d H:i:s'),
+    'Legacy recommendation becomes the morning round with the corrected expiry');
+check_group($pdo->query('SELECT kind FROM inbox_notice_deliveries')->fetchColumn()==='daily_match_8','Upgrade retains the old morning delivery deduplication');
+$insert=$pdo->prepare('INSERT INTO daily_matches(user_id,match_user_id,match_date,match_slot,expires_at) VALUES(1,?,?,20,?)');
+$insert->execute(array($extra,$morningTime->format('Y-m-d'),$morningTime->modify('+1 day')->format('Y-m-d H:i:s')));
+require FCPATH.'database/migrate_daily_match_slots.php';
+check_group((int)$pdo->query('SELECT COUNT(*) FROM daily_matches')->fetchColumn()===2 && daily_counts()===$before,
+    'Migration reruns preserve both rounds and all existing inbox and notification history');
+echo "PASS: morning/evening rounds, opposite-sex matching, priority, unique sends, expiry and safe legacy migration.\n";

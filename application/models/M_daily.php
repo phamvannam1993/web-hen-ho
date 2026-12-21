@@ -28,6 +28,7 @@ class M_daily extends CI_Model
     /** Gợi ý của hôm nay, kèm hồ sơ người được gợi ý. */
     public function today($user_id)
     {
+        $now = $this->now();
         $row = $this->db->select('d.*, u.display_name, u.nickname, u.slug, u.avatar, u.gender,
                                   u.birthday, u.bio, u.job, u.height_cm, u.marital_status,
                                   u.last_active_at, p.name AS province_name,
@@ -38,7 +39,7 @@ class M_daily extends CI_Model
             ->join('users u', 'u.id = d.match_user_id')
             ->join('provinces p', 'p.id = u.province_id', 'left')
             ->where('d.user_id', (int) $user_id)
-            ->where('d.match_date', $this->ngay_goi_y())->where('d.match_slot', $this->khung_goi_y())
+            ->where('d.match_date', $this->ngay_goi_y($now))->where('d.match_slot', $this->khung_goi_y($now))
             ->where('u.profile_visible', 1)
             ->where('u.deleted_at', null)
             ->get()->row_array();
@@ -70,6 +71,7 @@ class M_daily extends CI_Model
     public function tao_cho($user_id)
     {
         $this->vua_tao = false;
+        $now = $this->now();
         $user_id = (int) $user_id;
         $u = $this->db->where('id', $user_id)->get('users')->row_array();
         if (!$u) {
@@ -77,7 +79,7 @@ class M_daily extends CI_Model
         }
 
         // Mỗi lượt chỉ chốt một hồ sơ; chạy lại không đổi người
-        $da_co = $this->db->where('user_id', $user_id)->where('match_date', $this->ngay_goi_y())->where('match_slot', $this->khung_goi_y())
+        $da_co = $this->db->where('user_id', $user_id)->where('match_date', $this->ngay_goi_y($now))->where('match_slot', $this->khung_goi_y($now))
             ->count_all_results('daily_matches') > 0;
         if ($da_co) {
             $this->vua_tao = false;
@@ -92,7 +94,7 @@ class M_daily extends CI_Model
 
         $inserted = $this->db->query('INSERT IGNORE INTO daily_matches
             (user_id,match_user_id,match_date,match_slot,score,expires_at) VALUES (?,?,?,?,?,?)', array(
-                $user_id, (int)$chon['id'], $this->ngay_goi_y(), $this->khung_goi_y(), (int)$chon['diem'], $this->han_dung(),
+                $user_id, (int)$chon['id'], $this->ngay_goi_y($now), $this->khung_goi_y($now), (int)$chon['diem'], $this->han_dung($now),
             ));
         if (!$inserted) return null;
         $this->vua_tao = $this->db->affected_rows() === 1;

@@ -15,7 +15,7 @@ if (empty($daily)) { ?>
             <div class="dm-empty">
                 <b>Hôm nay chưa có ai phù hợp</b>
                 Bạn đã xem hết những người hợp tiêu chí. Thử nới rộng tiêu chí trong
-                <a href="<?= site_url('tai-khoan/ho-so') ?>">hồ sơ</a> hoặc quay lại vào 8h sáng mai nhé.
+                <a href="<?= site_url('tai-khoan/ho-so') ?>">hồ sơ</a> hoặc quay lại ở lượt 8h hoặc 20h tiếp theo nhé.
             </div>
         </div>
     </section>
@@ -38,7 +38,7 @@ $chips = array_filter(array(
             <header class="dm-head">
                 <div>
                     <h2>Người phù hợp với bạn hôm nay</h2>
-                    <p class="dm-sub">Mỗi ngày một người, làm mới lúc 8h sáng hằng ngày.</p>
+                    <p class="dm-sub">Hai lượt mỗi ngày lúc 8h và 20h, ưu tiên hồ sơ khác giới phù hợp.</p>
                 </div>
                 <?php if ($daily['status'] === 'pending'): ?>
                     <span class="dm-countdown" id="dm-countdown">—</span>
@@ -85,9 +85,9 @@ $chips = array_filter(array(
                             <p class="dm-state is-ok">Đã ghép đôi!</p>
                             <a class="btn-hm btn-hm-solid" href="<?= site_url('messenger') ?>">Nhắn tin ngay</a>
                         <?php elseif ($daily['status'] === 'skipped'): ?>
-                            <p class="dm-state">Đã bỏ qua — hẹn gặp ngày mai.</p>
+                            <p class="dm-state">Đã bỏ qua — hẹn bạn ở lượt gợi ý tiếp theo.</p>
                         <?php else: ?>
-                            <p class="dm-state">Đã hết hạn — quay lại lúc 8h sáng mai nhé.</p>
+                            <p class="dm-state">Đã hết hạn — quay lại ở lượt 8h hoặc 20h tiếp theo nhé.</p>
                         <?php endif; ?>
                     </div>
                 </div>
