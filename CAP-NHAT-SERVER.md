@@ -18,6 +18,19 @@
 
 Lệnh ở bước 4 in ra tiến trình theo từng phần:
 
+Các thay đổi về hiển thị hồ sơ, thông báo bot và gợi ý hai lượt cần cập nhật
+database cùng với code. Nếu chỉ triển khai các phần này, sau `git pull` chạy
+lần lượt các migration riêng sau (đã được gọi trong `database/update.php`):
+
+    php database/migrate_profile_visibility.php
+    php database/migrate_inbox_notices.php
+    php database/migrate_daily_match_slots.php
+
+Chúng bổ sung `users.profile_visible`, bảng `inbox_notice_deliveries` và
+`daily_matches.match_slot` cùng khoá duy nhất cho từng lượt. Chỉ kéo code mà
+chưa chạy migration có thể gây lỗi 500 do thiếu cột/bảng. Các lệnh chạy lại
+được và giữ nguyên lựa chọn hiển thị, tin nhắn và lịch sử gợi ý đã có.
+
 Trang `/hen-ho` cần chạy bước 4 để bổ sung `users.location_updated_at` và tọa độ tỉnh/thành. Tọa độ thành viên cũ chưa có thời điểm cấp quyền được xem là dữ liệu ước tính; trang dùng tọa độ tỉnh/thành thay thế. Vị trí trình duyệt được ưu tiên trong 30 ngày sau khi người dùng bấm “Dùng vị trí hiện tại” và cấp quyền. Khoảng cách tính theo đường chim bay, không phải quãng đường di chuyển. Trình duyệt cần HTTPS (hoặc localhost) để lấy vị trí.
 
 Badge chưa xem của “Quan tâm & ghép đôi” cần bảng `account_interest_seen`. Ứng dụng tự tạo bảng khi thiếu nếu tài khoản DB có quyền CREATE. Nếu máy chủ giới hạn quyền này, chạy `php database/update.php`, hoặc chỉ nhập [database/interest_seen.sql](database/interest_seen.sql). Trạng thái lưu theo tài khoản và từng tab; dữ liệu cũ chưa xem được tính lần đầu.
