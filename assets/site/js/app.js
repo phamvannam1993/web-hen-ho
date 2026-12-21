@@ -558,18 +558,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     btn.classList.toggle('is-liked', !!res.liked);
                     // Thích / bỏ thích không cần báo gì thêm, trạng thái nút đã đủ rõ.
                     // Riêng ghép đôi thì vẫn báo vì đó là việc đáng chú ý.
-                    var actions = btn.closest('.profile-actions');
-                    if (actions) {
-                        var note = actions.parentNode.querySelector('.matched-note');
-                        if (note) {
-                            note.classList.toggle('matched-note-wait', !res.matched);
-                            note.textContent = res.matched
-                                ? 'Hai bạn đã ghép đôi — hãy bắt đầu trò chuyện!'
-                                : res.liked
-                                    ? 'Bạn đã gửi lượt thích. Hãy nhắn tin để làm quen!'
-                                    : 'Bạn có thể nhắn tin ngay để làm quen hoặc bấm Thích để gửi lời quan tâm.';
-                        }
-                    }
                     if (res.matched) {
                         showModal({
                             type: 'success', title: 'Ghép đôi thành công!',

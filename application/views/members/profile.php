@@ -117,13 +117,6 @@ $pp_icon = function ($name) {
                                 <a class="btn btn-blue-outline" href="<?= e($profile_login_url) ?>"><?= $pp_icon('message') ?>Nhắn tin</a>
                             <?php endif; ?>
                         </div>
-                        <?php if ($matched): ?>
-                            <p class="matched-note">Hai bạn đã ghép đôi — hãy bắt đầu trò chuyện!</p>
-                        <?php elseif ($user && $liked): ?>
-                            <p class="matched-note matched-note-wait">
-                                Bạn đã gửi lượt thích. Hãy nhắn tin để làm quen!
-                            </p>
-                        <?php endif; ?>
                     <?php else: ?>
                         <div class="profile-actions">
                             <a class="btn btn-primary" href="<?= site_url('tai-khoan/ho-so') ?>">Sửa hồ sơ</a>

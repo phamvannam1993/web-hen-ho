@@ -301,6 +301,9 @@
 
 /* Mobile profile: compact identity, connection actions and an album-first layout. */
 @media (max-width: 900px) {
+    html:has(.public-profile),
+    body:has(.public-profile) { background: #fff; }
+    body:has(.public-profile) { box-sizing: border-box; min-height: 100vh; min-height: 100dvh; }
     .site-page-content:has(> .public-profile) { background: #fff; }
     .public-profile { position: relative; width: 100%; padding: 0 0 24px; background: #fff; }
     .public-profile .pp-breadcrumb { padding: 14px 16px; margin: 0; }
@@ -313,22 +316,23 @@
     .public-profile .pp-identity::after,
     .public-profile .pp-mini-cover { display: none; }
     .public-profile .pp-identity .profile-head {
-        display: grid; grid-template-columns: 120px minmax(0, 1fr);
-        align-items: center; column-gap: 12px; row-gap: 4px;
+        display: grid; grid-template-columns: 96px minmax(0, 1fr);
+        align-items: start; column-gap: 16px; row-gap: 4px;
         margin: 0; padding: 12px 16px 16px; text-align: left;
     }
     .public-profile .pp-identity .profile-photo {
         grid-column: 1; grid-row: 1 / 4; justify-self: center;
-        box-sizing: border-box; width: 120px; height: 120px; aspect-ratio: 1;
-        margin: 0; flex: none;
+        box-sizing: border-box; width: 96px; height: 96px; aspect-ratio: 1;
+        margin: 0; flex: none; border-radius: 5px;
     }
+    .public-profile .pp-identity .profile-photo::after { display: none; }
     .public-profile .pp-identity .profile-photo > .profile-image-trigger {
         display: block; width: 100%; height: 100%; min-width: 0;
-        padding: 0; border: 0; border-radius: 50%; overflow: hidden; line-height: 0;
+        padding: 0; border: 0; border-radius: 5px; overflow: hidden; line-height: 0;
     }
     .public-profile .pp-identity .profile-photo img {
         display: block; box-sizing: border-box; width: 100%; height: 100%;
-        max-width: none; aspect-ratio: 1; border-radius: 50%; object-fit: cover;
+        max-width: none; aspect-ratio: 1; border-radius: 5px; object-fit: cover;
     }
     .public-profile .pp-identity .profile-headline { display: contents; }
     .public-profile .pp-identity .profile-headline > :is(h1, .pp-rank, .profile-tags, .profile-active) {
@@ -347,7 +351,7 @@
         width: 100%; gap: 4px; margin: 6px 0 0; padding: 0;
         border: 0; color: var(--ink);
     }
-    .public-profile .pp-identity .pp-social-stats > div { gap: 3px; text-align: center; }
+    .public-profile .pp-identity .pp-social-stats > div { align-items: flex-start; gap: 3px; text-align: left; }
     .public-profile .pp-identity .pp-social-stats dt { font-size: 9px; line-height: 1.4; color: var(--muted); }
     .public-profile .pp-identity .pp-social-stats dd { font-size: 18px; }
     .public-profile .pp-identity .profile-actions {
