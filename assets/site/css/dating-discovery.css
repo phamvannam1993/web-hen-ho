@@ -97,10 +97,10 @@
 .dating-page .pcard-bio, .dating-page .pcard-chips { display: none; }
 .dating-page .pcard-actions { display: none; }
 .dating-page .pcard:has(> .pcard-dismiss) { position:relative; }
-.dating-page .pcard:has(> .pcard-dismiss) .pcard-body { padding-right:36px; }
-.dating-page .pcard-dismiss { position:absolute; top:5px; right:5px; z-index:3; display:grid; place-items:center; width:36px; height:36px; padding:8px; border:0; border-radius:5px; background:transparent; color:#827681; cursor:pointer; }
+.dating-page .pcard:has(> .pcard-dismiss) .pcard-body { padding-right:46px; }
+.dating-page .pcard-dismiss { position:absolute; top:50%; right:8px; transform:translateY(-50%); z-index:3; display:grid; place-items:center; box-sizing:border-box; width:38px; height:42px; padding:8px; border:1.5px solid #dfe3e8; border-radius:12px; background:#fff; color:#46505f; cursor:pointer; }
 .dating-page .pcard-dismiss .ic { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
-.dating-page .pcard-dismiss:hover { color:#b21f4b; background:#fff0f4; }
+.dating-page .pcard-dismiss:hover { border-color:#b9c0c9; background:#f7f8fa; }
 .dating-page .pcard-dismiss:focus-visible { outline:2px solid #b21f4b; outline-offset:1px; }
 .dating-page .pcard-dismiss:disabled { opacity:.45; cursor:wait; }
 .container.dating-page .member-grid .pcard-facts { display:none; }

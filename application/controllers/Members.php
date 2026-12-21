@@ -121,7 +121,6 @@ class Members extends MY_Controller
             'liked_me'   => $me ? $this->m_interaction->has_liked($member['id'], 'user', $me['id']) : false,
             'like_count' => $this->m_interaction->count_likes('user', $member['id']),
             'my_liked_count' => $this->m_interaction->my_likes_count($member['id']),
-            'match_count' => $this->m_interaction->matches_count($member['id']),
             'viewer_count' => $this->m_interaction->viewer_count($member['id']),
             'matched'    => $me ? $this->m_interaction->is_matched($me['id'], $member['id']) : false,
         ));

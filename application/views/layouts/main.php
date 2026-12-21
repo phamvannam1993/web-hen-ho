@@ -121,7 +121,7 @@ $site_contact = editorial_contact($settings);
                 <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>
             </svg>
             <input type="search" name="q" value="<?= e($this->input->get('q')) ?>"
-                   placeholder="Nhập tên hoặc số điện thoại..." aria-label="Tìm thành viên theo tên hoặc số điện thoại">
+                   placeholder="Tìm theo ID" aria-label="Tìm thành viên theo ID">
             </div>
             <button class="header-search-submit" type="submit">Tìm kiếm</button>
         </form>
@@ -272,7 +272,7 @@ $site_contact = editorial_contact($settings);
 </main>
 <?php endif; ?>
 
-<?php if (empty($bare) && !in_array($content_view, array('groups/index', 'groups/detail'), true)
+<?php if (empty($bare) && !in_array($content_view, array('groups/index', 'groups/detail', 'members/profile', 'members/profile_locked'), true)
     && !($content_view === 'members/index' && ($base_url ?? '') === 'thanh-vien')): ?>
 <footer class="site-footer">
     <div class="site-footer__container">

@@ -45,7 +45,7 @@
     }
     arrangeProfile();
     mobile.addEventListener('change', arrangeProfile);
-    if (mobile.matches) selectTab(root.querySelector('[data-profile-tab="photos"]'));
+    selectTab(root.querySelector('[data-profile-tab="about"]'));
     var shareStatusTimer;
     function showShareStatus(message) {
         var status = root.querySelector('[data-profile-share-status]');

@@ -87,7 +87,6 @@ $pp_icon = function ($name) {
 </div>
                 <div class="profile-headline">
                     <h1><?= e(display_name($m)) ?></h1>
-                    <span class="pp-rank">Cấp <?= (int) $profile_rank['level'] ?> · <?= e($profile_rank['name']) ?></span>
                     <p class="profile-tags">
                         <?php if (member_has_vip($m)): ?><span class="tag-vip">VIP</span><?php endif; ?>
                         <?php if ($m['kyc_status'] === 'verified'): ?><span class="tag-verified">Đã xác minh</span><?php endif; ?>
@@ -95,7 +94,6 @@ $pp_icon = function ($name) {
                     <dl class="pp-social-stats" aria-label="Thống kê kết nối">
                         <div><dt>Thích</dt><dd><?= number_format($like_count) ?></dd></div>
                         <div><dt>Đã thích</dt><dd><?= number_format($my_liked_count) ?></dd></div>
-                        <div><dt>Ghép đôi</dt><dd><?= number_format($match_count) ?></dd></div>
                         <div><dt>Thân mật</dt><dd><?= number_format($viewer_count) ?></dd></div>
                     </dl>
 
@@ -134,8 +132,7 @@ $pp_icon = function ($name) {
                 </div>
             </header></section>
             <section class="pp-panel pp-basic"><h2><span class="pp-heading-icon"><?= $pp_icon('user') ?></span>Thông tin cơ bản</h2>
-                <?php $ve_nhom(array_merge($nhom_chinh, $nhom_noi_o)); ?>
-                <details><summary>Xem tất cả thông tin</summary><?php $ve_nhom($nhom_khac); ?></details>
+                <?php $ve_nhom(array_merge($nhom_chinh, $nhom_noi_o, $nhom_khac)); ?>
             </section>
             <section class="pp-panel pp-trust"><h2>♡ Kết nối bằng sự chân thành</h2><p>Tôn trọng thông tin riêng tư của nhau. Không chia sẻ thông tin cá nhân khi chưa thực sự tin tưởng.</p></section>
         </aside>
@@ -144,22 +141,15 @@ $pp_icon = function ($name) {
                 <div class="pp-cover"><img src="<?= e($profile_cover) ?>" alt="Ảnh bìa của <?= e(display_name($m)) ?>"><span><?= $pp_icon('pin') ?><?= e($m['province_name'] ?: 'Việt Nam') ?></span><button type="button" class="pp-share" data-profile-share aria-label="Sao chép liên kết hồ sơ" title="Chia sẻ hồ sơ"><?= $pp_icon('share') ?></button></div>
                 <div class="pp-title"><h2>Hẹn hò kết bạn với <?= e(display_name($m)) ?></h2><p>Một kết nối mới, một câu chuyện mới.</p></div>
                 <div class="pp-tabs" role="tablist" aria-label="Nội dung hồ sơ">
-                    <button type="button" role="tab" id="pp-tab-photos" aria-selected="false" aria-controls="pp-photos" data-profile-tab="photos" tabindex="-1"><?= $pp_icon('photos') ?>Ảnh</button>
                     <button type="button" role="tab" id="pp-tab-about" aria-selected="true" aria-controls="pp-about" data-profile-tab="about"><?= $pp_icon('user') ?>Thông tin</button>
+                    <button type="button" role="tab" id="pp-tab-photos" aria-selected="false" aria-controls="pp-photos" data-profile-tab="photos" tabindex="-1"><?= $pp_icon('photos') ?>Ảnh</button>
                 </div>
             </section>
             <p class="pp-share-status" role="status" data-profile-share-status></p>
             <div id="pp-about" role="tabpanel" aria-labelledby="pp-tab-about">
-                <section class="pp-panel pp-about"><h2><span class="pp-heading-icon"><?= $pp_icon('sparkles') ?></span>Về mình</h2><h3>Đôi lời giới thiệu</h3><p><?= !empty($m['bio']) ? nl2br(e($m['bio'])) : 'Chưa có lời giới thiệu.' ?></p>
+                <section class="pp-panel pp-about"><h2><span class="pp-heading-icon"><?= $pp_icon('sparkles') ?></span>Giới thiệu</h2><p><?= !empty($m['bio']) ? nl2br(e($m['bio'])) : 'Chưa có lời giới thiệu.' ?></p>
                     <div class="pp-about-facts"><div><h3>Bạn đang tìm kiếm ai?</h3><p><?= e($muc_tieu ?: 'Chưa cập nhật') ?></p></div><div><h3>Con cái</h3><p><?= (int) $m['has_children'] === 1 ? 'Đã có con' : 'Chưa có con' ?></p></div></div>
                 </section>
-                <section class="pp-panel pp-contact"><h2>Thông tin liên hệ</h2>
-                <?php if (!$user): ?>
-                    <a href="<?= e(site_url('dang-nhap?next=' . rawurlencode('user/' . $m['slug']))) ?>">Đăng nhập để xem thông tin liên hệ</a>
-                <?php elseif (!empty($profile_contacts)): ?><dl class="fact-list">
-                    <?php foreach (array('zalo'=>'Zalo','email'=>'Email') as $key=>$label): ?><div><dt><?= e($label) ?></dt><dd><?= e($profile_contacts[$key] ?: 'Chưa chia sẻ') ?></dd></div><?php endforeach; ?>
-                </dl><?php else: ?><p>Thông tin liên hệ chỉ dành cho VIP.</p><a href="<?= site_url('tai-khoan/nap-xu') ?>">Xem gói VIP</a><?php endif; ?></section>
-                <section class="pp-panel"><h2>Sở thích</h2><div class="pp-interests"><?php foreach ($interests as $interest): ?><span><?= e($interest['name']) ?></span><?php endforeach; ?><?php if (!$interests): ?><p>Chưa cập nhật sở thích.</p><?php endif; ?></div></section>
             </div>
             <div id="pp-photos" role="tabpanel" aria-labelledby="pp-tab-photos" hidden>
                 <section class="pp-panel"><h2>Album ảnh</h2><?php if (!$photos): ?><p>Chưa có ảnh trong album.</p><?php else: ?>
