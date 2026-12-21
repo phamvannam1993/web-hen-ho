@@ -40,18 +40,28 @@ class Account extends Member_Controller
 
     public function earnings()
     {
+        return $this->save_profile_setting('charge_enabled');
+    }
+
+    public function visibility()
+    {
+        return $this->save_profile_setting('profile_visible');
+    }
+
+    private function save_profile_setting($field)
+    {
         if ($this->input->method() !== 'post') { show_404(); return; }
         $token = $this->session->userdata('earnings_token');
         $given = $this->input->post('earnings_token');
         if (!is_string($token) || $token === '' || !is_string($given) || !hash_equals($token, $given)) {
             show_error('Phiên đã thay đổi. Hãy tải lại trang.', 403); return;
         }
-        $value = $this->input->post('charge_enabled');
+        $value = $this->input->post($field);
         if (!in_array($value, array(null, '0', '1'), true)) {
             show_error('Trạng thái không hợp lệ.', 422); return;
         }
         $enabled = $value === '1' ? 1 : 0;
-        if (!$this->db->where('id', $this->auth->id())->update('users', array('charge_enabled' => $enabled))) {
+        if (!$this->db->where('id', $this->auth->id())->update('users', array($field => $enabled))) {
             show_error('Chưa lưu được. Vui lòng thử lại.', 503); return;
         }
         if ($this->input->is_ajax_request()) {

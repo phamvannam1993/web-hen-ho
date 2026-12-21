@@ -24,7 +24,7 @@ $pp_icon = function ($name) {
 
 <link rel="stylesheet" href="<?= base_url('assets/site/css/public-profile.css') ?>?v=<?= filemtime(FCPATH.'assets/site/css/public-profile.css') ?>">
 <div class="container public-profile" data-public-profile>
-    <nav class="pp-breadcrumb" aria-label="Đường dẫn"><a href="<?= site_url('hen-ho') ?>">← Khám phá hồ sơ</a><span>Hồ sơ cá nhân › <?= e(display_name($m)) ?></span></nav>
+    <nav class="pp-breadcrumb" aria-label="Đường dẫn"><span>Hồ sơ cá nhân › <?= e(display_name($m)) ?></span></nav>
                 <?php
             /* Khung hồ sơ dạng bảng: mỗi nhóm một thẻ, nhãn bên trái, giá trị bên phải.
                Giá trị nào là thông tin phân loại (giới tính, nơi ở, mục tiêu…) thì tô
@@ -117,16 +117,16 @@ $pp_icon = function ($name) {
                                     <button class="btn btn-blue-outline" type="button" data-chat-with="<?= (int) $m['id'] ?>"><?= $pp_icon('message') ?>Nhắn tin</button>
                                 <button class="btn btn-ghost" type="button" data-report-user="<?= (int) $m['id'] ?>">Báo cáo</button>
                             <?php else: ?>
-                                <a class="btn btn-primary" href="<?= site_url('dang-nhap') ?>">Đăng nhập để kết nối</a>
+                                <?php $profile_login_url = site_url('dang-nhap?next=' . rawurlencode('user/' . $m['slug'])); ?>
+                                <a class="btn btn-primary" href="<?= e($profile_login_url) ?>"><?= $pp_icon('heart') ?>Thích</a>
+                                <a class="btn btn-blue-outline" href="<?= e($profile_login_url) ?>"><?= $pp_icon('message') ?>Nhắn tin</a>
                             <?php endif; ?>
                         </div>
                         <?php if ($matched): ?>
                             <p class="matched-note">Hai bạn đã ghép đôi — hãy bắt đầu trò chuyện!</p>
-                        <?php elseif ($user): ?>
+                        <?php elseif ($user && $liked): ?>
                             <p class="matched-note matched-note-wait">
-                                <?= $liked
-                                    ? 'Bạn đã gửi lượt thích. Hãy nhắn tin để làm quen!'
-                                    : 'Bạn có thể nhắn tin ngay để làm quen hoặc bấm Thích để gửi lời quan tâm.' ?>
+                                Bạn đã gửi lượt thích. Hãy nhắn tin để làm quen!
                             </p>
                         <?php endif; ?>
                     <?php else: ?>
@@ -147,9 +147,8 @@ $pp_icon = function ($name) {
                 <div class="pp-cover"><img src="<?= e($profile_cover) ?>" alt="Ảnh bìa của <?= e(display_name($m)) ?>"><span><?= $pp_icon('pin') ?><?= e($m['province_name'] ?: 'Việt Nam') ?></span><button type="button" class="pp-share" data-profile-share aria-label="Sao chép liên kết hồ sơ" title="Chia sẻ hồ sơ"><?= $pp_icon('share') ?></button></div>
                 <div class="pp-title"><h2>Hẹn hò kết bạn với <?= e(display_name($m)) ?></h2><p>Một kết nối mới, một câu chuyện mới.</p></div>
                 <div class="pp-tabs" role="tablist" aria-label="Nội dung hồ sơ">
-                    <button type="button" role="tab" id="pp-tab-about" aria-selected="true" aria-controls="pp-about" data-profile-tab="about"><?= $pp_icon('user') ?>Giới thiệu</button>
                     <button type="button" role="tab" id="pp-tab-photos" aria-selected="false" aria-controls="pp-photos" data-profile-tab="photos" tabindex="-1"><?= $pp_icon('photos') ?>Ảnh</button>
-                    <button type="button" role="tab" id="pp-tab-posts" aria-selected="false" aria-controls="pp-posts" data-profile-tab="posts" tabindex="-1"><?= $pp_icon('message') ?>Bài viết</button>
+                    <button type="button" role="tab" id="pp-tab-about" aria-selected="true" aria-controls="pp-about" data-profile-tab="about"><?= $pp_icon('user') ?>Thông tin</button>
                 </div>
             </section>
             <p class="pp-share-status" role="status" data-profile-share-status></p>
@@ -179,127 +178,7 @@ $pp_icon = function ($name) {
 
 </section>
             </div>
-            <div id="pp-posts" role="tabpanel" aria-labelledby="pp-tab-posts" hidden><section class="pp-panel"><h2><span class="pp-heading-icon"><?= $pp_icon('message') ?></span>Bài viết</h2><?php if (!$posts): ?><div class="pp-posts-empty"><?= $pp_icon('message') ?><h3>Chưa có bài viết</h3><p>Các bài viết được chia sẻ sẽ xuất hiện tại đây.</p></div><?php endif; ?>            <?php if ($posts): ?>
-                <section class="profile-section">
-                    <h2 class="info-heading">Tin đăng của <?= e(display_name($m)) ?></h2>
-                    <div class="card-grid">
-                        <?php foreach ($posts as $p): ?>
-                            <?php $this->load->view('posts/_card', array('post' => $p)); ?>
-                        <?php endforeach; ?>
-                    </div>
-                </section>
-            <?php endif; ?>
-</section></div>
-            <section class="content-box comment-box" id="binh-luan">
-            <h2 class="info-heading"><?= count($comments) ?> bình luận</h2>
-
-            <?php if ($user): ?>
-                <form class="comment-form" method="post" enctype="multipart/form-data"
-                      action="<?= site_url('profile/' . $m['slug'] . '/binh-luan') ?>">
-                    <img src="<?= avatar_url($user['avatar'], $user['gender']) ?>" alt="">
-                    <div>
-                        <textarea name="content" rows="3" placeholder="Viết bình luận của bạn..."></textarea>
-                        <div class="comment-bar">
-                            <label class="attach-btn" title="Đính kèm ảnh">
-                                <input type="file" name="image" accept="image/*" hidden>
-                                <span>🖼 Ảnh</span>
-                            </label>
-                            <button class="btn btn-primary btn-small" type="submit">Gửi bình luận</button>
-                        </div>
-                    </div>
-                </form>
-            <?php else: ?>
-                <p class="comment-login"><a href="<?= site_url('dang-nhap') ?>">Đăng nhập</a> để bình luận.</p>
-            <?php endif; ?>
-
-            <?php
-            // gom bình luận thành cây: gốc và các trả lời theo parent_id
-            $roots = array();
-            $replies = array();
-            foreach ($comments as $c) {
-                if ($c['parent_id']) {
-                    $replies[$c['parent_id']][] = $c;
-                } else {
-                    $roots[] = $c;
-                }
-            }
-
-            /** Render một bình luận kèm các trả lời của nó. */
-            $render = function ($c, $depth = 0) use (&$render, $replies, $m, $user, $is_me) {
-                $can_delete = $user && ((int) $user['id'] === (int) $c['user_id'] || $is_me);
-                ?>
-                <li class="<?= $depth ? 'is-reply' : '' ?>">
-                    <div class="comment-row">
-                        <img src="<?= avatar_url($c['avatar'], $c['gender']) ?>" alt="">
-                        <div class="comment-content">
-                            <div class="comment-bubble">
-                                <a class="comment-author" href="<?= site_url('profile/' . $c['user_slug']) ?>"><?= e(display_name($c)) ?></a>
-                                <?php if (trim((string) $c['content']) !== ''): ?>
-                                    <p><?= nl2br(e($c['content'])) ?></p>
-                                <?php endif; ?>
-                            </div>
-                            <?php if (!empty($c['image'])): ?>
-                                <button class="comment-image" type="button" data-comment-image aria-label="Xem ảnh bình luận lớn hơn">
-                                    <img src="<?= base_url(ltrim($c['image'], '/')) ?>" alt="Ảnh bình luận" loading="lazy">
-                                </button>
-                            <?php endif; ?>
-                            <div class="comment-tools">
-                                <time><?= time_ago($c['created_at']) ?></time>
-                                <?php if ($user): ?>
-                                    <button type="button" class="comment-reply-btn" data-reply-to="<?= (int) $c['id'] ?>"
-                                            data-reply-name="<?= e(display_name($c)) ?>">Trả lời</button>
-                                <?php endif; ?>
-                                <?php if ($can_delete): ?>
-                                    <a class="comment-del" href="<?= site_url('profile/' . $m['slug'] . '/xoa-binh-luan/' . $c['id']) ?>"
-                                       data-confirm="Xoá bình luận này?" data-confirm-danger>Xoá</a>
-                                <?php endif; ?>
-                            </div>
-
-                            <?php if ($user): ?>
-                                <form class="comment-form reply-form" id="reply-form-<?= (int) $c['id'] ?>" method="post"
-                                      enctype="multipart/form-data"
-                                      action="<?= site_url('profile/' . $m['slug'] . '/binh-luan') ?>" hidden>
-                                    <img src="<?= avatar_url($user['avatar'], $user['gender']) ?>" alt="">
-                                    <div>
-                                        <input type="hidden" name="parent_id" value="<?= (int) $c['id'] ?>">
-                                        <textarea name="content" rows="2"
-                                                  placeholder="Trả lời <?= e(display_name($c)) ?>..."></textarea>
-                                        <div class="comment-bar">
-                                            <label class="attach-btn" title="Đính kèm ảnh">
-                                                <input type="file" name="image" accept="image/*" hidden>
-                                                <span>🖼 Ảnh</span>
-                                            </label>
-                                            <div class="reply-actions">
-                                                <button class="btn btn-primary btn-small" type="submit">Gửi</button>
-                                                <button class="btn btn-ghost btn-small" type="button" data-cancel-reply>Huỷ</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </form>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-
-                    <?php if (!empty($replies[$c['id']])): ?>
-                        <ul class="comment-children">
-                            <?php foreach ($replies[$c['id']] as $child) { $render($child, $depth + 1); } ?>
-                        </ul>
-                    <?php endif; ?>
-                </li>
-                <?php
-            };
-            ?>
-
-            <?php if (empty($roots)): ?>
-                <p class="empty">Chưa có bình luận nào. Hãy là người đầu tiên!</p>
-            <?php else: ?>
-                <ul class="comment-thread">
-                    <?php foreach ($roots as $c) { $render($c); } ?>
-                </ul>
-            <?php endif; ?>
-        </section>
-        </main>
-        <aside class="pp-right">                <?php if (!$user): ?>
+            <?php if (!$user): ?>
                     <section class="fact-card fact-cta">
                         <p class="fact-cta-lead"><b><?= e(display_name($m)) ?></b> là hồ sơ
                             <?= $m['is_vip'] ? 'VIP, ' : '' ?>đẹp. Nên không công khai nhiều thông tin.</p>
@@ -310,17 +189,9 @@ $pp_icon = function ($name) {
                             <a class="btn btn-blue-outline" href="<?= site_url('dang-nhap') ?>">Đăng nhập</a>
                         </div>
                     </section>
-                <?php endif; ?>        <div class="sidebar-box">
-            <h3>Tìm theo khu vực</h3>
-            <?php /* Dạng thẻ nhiều cột cho gọn, thay vì danh sách dọc dài lê thê */ ?>
-            <p class="area-chips">
-                <?php foreach (array_slice($quick_links, 0, 14) as $link): ?>
-                    <a href="<?= site_url($link['slug']) ?>"><?= e($link['name']) ?></a>
-                <?php endforeach; ?>
-            </p>
-            <a class="sidebar-more" href="<?= site_url('khu-vuc') ?>">Xem tất cả khu vực →</a>
-        </div>
-</aside>
+                <?php endif; ?>
+        </main>
+
     </div>
 </div>
 <script defer src="<?= base_url('assets/site/js/public-profile.js') ?>?v=<?= filemtime(FCPATH.'assets/site/js/public-profile.js') ?>"></script>

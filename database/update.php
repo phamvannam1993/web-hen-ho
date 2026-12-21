@@ -317,12 +317,13 @@ $pdo->exec("CREATE TABLE IF NOT EXISTS `daily_matches` (
   `user_id`       BIGINT UNSIGNED NOT NULL,
   `match_user_id` BIGINT UNSIGNED NOT NULL,
   `match_date`    DATE NOT NULL,
+  `match_slot`    TINYINT UNSIGNED NOT NULL DEFAULT 8,
   `status`        ENUM('pending','liked','skipped','expired','matched') NOT NULL DEFAULT 'pending',
   `score`         SMALLINT NOT NULL DEFAULT 0,
   `expires_at`    DATETIME NOT NULL,
   `created_at`    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_daily_user_date` (`user_id`,`match_date`),
+  UNIQUE KEY `uq_daily_user_slot` (`user_id`,`match_date`,`match_slot`),
   KEY `idx_daily_user` (`user_id`,`match_date`),
   CONSTRAINT `fk_daily_user`  FOREIGN KEY (`user_id`)       REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_daily_match` FOREIGN KEY (`match_user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
@@ -393,6 +394,9 @@ if ($demo > 0) {
 require __DIR__ . '/migrate_notification_actors.php';
 require __DIR__ . '/migrate_vip_gift.php';
 require __DIR__ . '/migrate_profile_access.php';
+require __DIR__ . '/migrate_profile_visibility.php';
+require __DIR__ . '/migrate_inbox_notices.php';
+require __DIR__ . '/migrate_daily_match_slots.php';
 require __DIR__ . '/migrate_profile_frames.php';
 require __DIR__ . '/migrate_super_admin.php';
 require __DIR__ . '/migrate_super_benefits.php';

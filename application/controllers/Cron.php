@@ -362,15 +362,16 @@ class Cron extends CI_Controller
             ->where('last_active_at >=', date('Y-m-d H:i:s', strtotime('-30 days')))
             ->get()->result_array();
 
-        $tao = $da_co = 0;
+        $tao = $da_co = $khong_co = 0;
         foreach ($ds as $u) {
-            $this->m_daily->tao_cho($u['id']);
+            $daily = $this->m_daily->tao_cho($u['id']);
+            if (!$daily) { $khong_co++; continue; }
             // Phân biệt "vừa chốt mới" với "hôm nay đã có rồi", để chạy lại cron
             // không báo con số sai lệch.
             $this->m_daily->vua_tao ? $tao++ : $da_co++;
         }
         $this->noi("gợi ý hôm nay: chốt mới $tao, đã có sẵn $da_co / " . count($ds)
-            . " người; đánh dấu hết hạn $het gợi ý cũ");
+            . " người, chưa có người phù hợp $khong_co; đánh dấu hết hạn $het gợi ý cũ");
     }
 
     /* ===================== Nhắc giữ chuỗi ===================== */

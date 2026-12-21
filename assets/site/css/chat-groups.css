@@ -380,6 +380,15 @@ body.is-group-chat-page { height:100dvh; overflow:hidden; overscroll-behavior:no
 .cg-groups-back { display:none; }
 .is-group-chat-page .cg-page .cg-groups-back { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; width:36px; height:36px; border:1px solid var(--cg-border); border-radius:50%; background:var(--cg-soft); color:var(--cg-brand); text-decoration:none; }
 .is-group-chat-page .cg-page .cg-groups-back:hover { background:#f7dce6; color:var(--cg-hover); }
+@media (max-width:900px) {
+    .is-group-chat-page .cg-page .cg-groups-back,
+    .is-group-chat-page .cg-page .cg-groups-back:hover,
+    .cg-widget-panel .cg-widget-back,
+    .cg-chat .cg-widget-back,
+    .cg-chat .cg-widget-back:hover {
+        border:0; border-radius:0; background:transparent; box-shadow:none;
+    }
+}
 
 .cg-identity { display:flex; flex-shrink:0; align-items:center; flex-wrap:wrap; gap:8px; padding:6px 18px; color:var(--cg-muted); font-size:11px; }
 .cg-identity[hidden] { display:none; }

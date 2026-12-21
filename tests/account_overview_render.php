@@ -32,6 +32,11 @@ preg_match('/<input[^>]*name="charge_enabled"[^>]*>/', $html, $earnings_switch);
 overview_check(!empty($earnings_switch) && !str_contains($earnings_switch[0], 'checked'), 'Earnings default off when no preference exists');
 preg_match('/<input[^>]*name="charge_enabled"[^>]*>/', render_account_overview(array('charge_enabled'=>1)), $enabled_switch);
 overview_check(str_contains($enabled_switch[0], 'checked') && str_contains($html, 'Bật kiếm tiền'), 'Account menu reflects explicit earnings opt-in');
+preg_match('/<input[^>]*name="profile_visible"[^>]*>/', $html, $visible_switch);
+overview_check(!empty($visible_switch) && str_contains($visible_switch[0], 'checked'), 'Profile is visible by default');
+preg_match('/<input[^>]*name="profile_visible"[^>]*>/', render_account_overview(array('profile_visible'=>0)), $hidden_switch);
+overview_check(!str_contains($hidden_switch[0], 'checked'), 'Hidden profile switch reflects saved preference');
+overview_check(str_contains($html, '/tai-khoan/hien-thi-ho-so'), 'Visibility form uses its own endpoint');
 overview_check(str_contains($html,'Nguyễn Minh Anh &lt;test&gt;') && !str_contains($html,'Anh <test>'), 'Names must be escaped');
 foreach (array('45','103','26','0') as $value) overview_check(str_contains($html,'<strong>'.$value.'</strong>'), 'Connection totals must use full supplied counts');
 foreach (array('/tai-khoan/ho-so','/tai-khoan/anh','/messenger','/tai-khoan/nap-xu','/tai-khoan/chuoi',

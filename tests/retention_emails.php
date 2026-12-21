@@ -57,7 +57,7 @@ check($select->invoke($cron, $base)['id'] === 2, 'Eligible candidate selected');
 $db->exec("INSERT INTO email_queue VALUES (1, 1, 'match_suggest', 2, 'sent', '" . date('Y-m-d H:i:s') . "', '" . date('Y-m-d H:i:s') . "')");
 check($select->invoke($cron, $base) === null, 'Recently suggested candidate excluded inside selection');
 check($select->invoke($cron, $base, 2)['id'] === 2, 'Queued candidate can be revalidated despite own history');
-$db->exec("DELETE FROM email_queue; INSERT INTO users SELECT 3, display_name, gender, birthday, province_id, avatar, bio, status, role, deleted_at, last_active_at FROM users WHERE id = 2;
+$db->exec("DELETE FROM email_queue; INSERT INTO users(id,display_name,gender,birthday,province_id,avatar,bio,status,role,deleted_at,last_active_at) SELECT 3, display_name, gender, birthday, province_id, avatar, bio, status, role, deleted_at, last_active_at FROM users WHERE id = 2;
     INSERT INTO user_preferences VALUES (3, 'male', 18, 60, 'hen_ho');
     INSERT INTO email_queue VALUES (1, 1, 'match_suggest', 2, 'pending', '" . date('Y-m-d H:i:s') . "', NULL)");
 check($select->invoke($cron, $base)['id'] === 3, 'Select next candidate instead of abandoning user');

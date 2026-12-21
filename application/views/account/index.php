@@ -88,6 +88,21 @@ $features = array_merge($features, array(
     <nav class="account-hub-features" aria-label="Chức năng tài khoản">
         <ul>
             <li>
+                <form class="account-hub-earnings" method="post" action="<?= site_url('tai-khoan/hien-thi-ho-so') ?>" data-profile-visibility-form>
+                    <input type="hidden" name="earnings_token" value="<?= e($earnings_token ?? '') ?>">
+                    <label class="account-hub-feature account-hub-earnings-toggle">
+                        <span class="account-hub-feature-icon"><?= tk_icon('eye') ?></span>
+                        <span class="account-hub-feature-text"><strong>Hiển thị hồ sơ</strong></span>
+                        <span class="tk-switch">
+                            <input type="checkbox" role="switch" name="profile_visible" value="1" <?= !isset($me['profile_visible']) || $me['profile_visible'] ? 'checked' : '' ?>>
+                            <span class="tk-switch__track"></span><span class="tk-switch__knob"></span>
+                        </span>
+                    </label>
+                    <p class="account-hub-earnings-status" role="status" aria-live="polite" data-earnings-status></p>
+                    <noscript><button type="submit">Lưu hiển thị hồ sơ</button></noscript>
+                </form>
+            </li>
+            <li>
                 <form class="account-hub-earnings" method="post" action="<?= site_url('tai-khoan/kiem-tien') ?>" data-earnings-form>
                     <input type="hidden" name="earnings_token" value="<?= e($earnings_token ?? '') ?>">
                     <label class="account-hub-feature account-hub-earnings-toggle">

@@ -13,7 +13,10 @@ $giftCount = 0;
 try {
     $pdo->beginTransaction();
     $signupBots = require __DIR__ . '/../application/config/signup_bots.php';
-    $giftQuery = $pdo->prepare('SELECT id,is_vip,vip_expired_at FROM users WHERE deleted_at IS NULL AND uuid NOT IN (?, ?) ORDER BY id FOR UPDATE');
+    $noticeBot = require __DIR__ . '/../application/config/notification_bot.php';
+    $signupBots[] = $noticeBot['uuid'];
+    $botPlaceholders = implode(',', array_fill(0, count($signupBots), '?'));
+    $giftQuery = $pdo->prepare('SELECT id,is_vip,vip_expired_at FROM users WHERE deleted_at IS NULL AND uuid NOT IN (' . $botPlaceholders . ') ORDER BY id FOR UPDATE');
     $giftQuery->execute(array_values($signupBots));
     $giftUsers = $giftQuery->fetchAll(PDO::FETCH_ASSOC);
     $giftInsert = $pdo->prepare("INSERT IGNORE INTO vip_gift_grants(user_id,campaign,source) VALUES (?,'vip30_20261021','existing')");

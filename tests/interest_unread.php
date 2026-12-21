@@ -3,6 +3,7 @@
 define('BASEPATH', __DIR__);
 class CI_Model {}
 require __DIR__ . '/../application/models/M_interest_badge.php';
+require __DIR__ . '/../application/models/M_user.php';
 class InterestResult {
     private $rows;
     function __construct($rows) { $this->rows = $rows; }
@@ -38,7 +39,11 @@ class InterestDb {
         return new InterestResult($rows);
     }
 }
-class InterestModel extends M_interest_badge { public $db; }
+class InterestLoader { function model($name) {} }
+class InterestModel extends M_interest_badge {
+    public $db, $load, $m_user;
+    function __construct() { $this->load = new InterestLoader(); $this->m_user = new M_user(); }
+}
 function check_interest($ok, $message) { if (!$ok) throw new Exception($message); }
 $model = new InterestModel(); $model->db = new InterestDb();
 foreach (array('thich-ban' => 2, 'ghep-doi' => 3, 'da-xem' => 1, 'ban-thich' => 10) as $tab => $size) {

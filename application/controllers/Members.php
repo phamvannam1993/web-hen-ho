@@ -108,11 +108,9 @@ class Members extends MY_Controller
             'm'          => $member,
             'photos'     => $this->db->where('user_id', $member['id'])->where('status', 'approved')
                 ->order_by('sort')->get('user_photos')->result_array(),
-            'posts'      => $this->m_post->by_user($member['id'], 'approved', 6),
             'interests'  => $this->db->select('i.name')->from('user_interests ui')
                 ->join('interests i', 'i.id = ui.interest_id')
                 ->where('ui.user_id', $member['id'])->get()->result_array(),
-            'comments'   => $this->m_user_comment->for_profile($member['id']),
             // Mục tiêu hẹn hò nằm ở bảng riêng, khung hồ sơ cần nên nạp kèm
             'prefs'      => $this->db->where('user_id', $member['id'])
                 ->get('user_preferences')->row_array(),
@@ -120,8 +118,6 @@ class Members extends MY_Controller
             'liked_me'   => $me ? $this->m_interaction->has_liked($member['id'], 'user', $me['id']) : false,
             'like_count' => $this->m_interaction->count_likes('user', $member['id']),
             'matched'    => $me ? $this->m_interaction->is_matched($me['id'], $member['id']) : false,
-            // Liên kết nhanh dẫn sang các khu vực, thay cho danh mục tin đăng đã ngưng
-            'quick_links' => $this->m_province->all(),
         ));
     }
 
@@ -156,57 +152,10 @@ class Members extends MY_Controller
         catch (RuntimeException $e) { return $this->json(array('ok'=>false,'message'=>$e->getMessage()),$e->getCode() ?: 400); }
     }
 
-    /** Gửi bình luận lên trang cá nhân. */
+    /** Kept for old clients; profile comments are disabled. */
     public function comment($slug)
     {
-        if (!$this->auth->check()) {
-            set_flash('warning', 'Vui lòng đăng nhập để bình luận.');
-            redirect('dang-nhap');
-        }
-        if (!$this->auth->da_xac_thuc()) {
-            set_flash('warning', 'Bạn cần xác thực email trước khi bình luận.');
-            redirect('xac-thuc');
-        }
-        $member = $this->m_user->by_slug($slug);
-        if (!$member) {
-            show_404();
-        }
-
-        $content = trim((string) $this->input->post('content', true));
-        $image   = $this->upload_comment_image();
-
-        if ($content === '' && !$image) {
-            set_flash('danger', 'Hãy nhập nội dung hoặc chọn ảnh để bình luận.');
-        } else {
-            $this->m_user_comment->create($member['id'], $this->auth->id(), $content,
-                $this->input->post('parent_id'), $image);
-            set_flash('success', 'Đã gửi bình luận.');
-        }
-        redirect('profile/' . $slug . '#binh-luan');
-    }
-
-    /** Tải ảnh đính kèm bình luận, trả về đường dẫn tương đối hoặc null. */
-    private function upload_comment_image()
-    {
-        if (empty($_FILES['image']['name'])) {
-            return null;
-        }
-        $dir = FCPATH . 'uploads/comments/' . date('Y/m');
-        if (!is_dir($dir)) {
-            mkdir($dir, 0775, true);
-        }
-        $this->load->library('upload', array(
-            'upload_path'   => $dir,
-            'allowed_types' => 'jpg|jpeg|png|webp|gif',
-            'max_size'      => 5120,
-            'encrypt_name'  => true,
-        ));
-        if (!$this->upload->do_upload('image')) {
-            set_flash('warning', strip_tags($this->upload->display_errors()));
-            return null;
-        }
-        $data = $this->upload->data();
-        return 'uploads/comments/' . date('Y/m') . '/' . $data['file_name'];
+        show_error('Bình luận hồ sơ đã được tắt.', 403);
     }
 
     public function delete_comment($slug, $id)

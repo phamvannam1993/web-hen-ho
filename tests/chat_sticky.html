@@ -14,11 +14,11 @@
  </div>
   <section id="cw-main"><div id="cw-idle">Choose chat</div>
    <div class="cw-private-group-pane" hidden><section data-private-group="0">
-    <b data-ig-name></b><span data-ig-count></span><button data-ig-header-more disabled>⋯</button>
+    <header class="ig-head"><button type="button" class="cw-chat-back" data-cw-chat-back>Back</button><b data-ig-name></b><span data-ig-count></span><button data-ig-header-more disabled>⋯</button></header>
     <button data-ig-older hidden>Older</button><div data-ig-feed></div><p data-ig-status></p>
     <form data-ig-send><textarea name="content" disabled></textarea><button type="submit" disabled>Send</button></form>
    </section></div>
-   <div class="cw-convo" id="cw-convo" hidden><header><a id="cw-avatar-link"><img id="cw-avatar"></a><span id="cw-avatar-room"></span><a id="cw-profile-link"><b id="cw-name"></b></a><small id="cw-status"></small>
+   <div class="cw-convo" id="cw-convo" hidden><header class="cw-head"><button type="button" class="cw-chat-back" data-cw-chat-back>Back</button><a id="cw-avatar-link"><img id="cw-avatar"></a><span id="cw-avatar-room"></span><a id="cw-profile-link"><b id="cw-name"></b></a><small id="cw-status"></small>
     <button id="cw-conversation-more" data-cw-conversation-more hidden>⋯</button></header>
     <div class="cw-body-wrap"><div id="cw-body"></div></div>
     <form class="cw-form" id="cw-form"><input id="cw-receiver" name="receiver_id"><input id="cw-input" name="content"><input id="cw-file" type="file" name="image"></form>
@@ -43,6 +43,7 @@ function response(data){return Promise.resolve({ok:true,json:()=>Promise.resolve
 window.fetch=function(url,options){options=options||{};var u=new URL(url),p=u.pathname,post=options.method==='POST';requests.push({p,post,body:options.body});
  if(post&&options.body.get('action_token')!=='fixture-token')throw Error('Missing action token');
  if(p.endsWith('/hoi-thoai'))return response({items:deleted?[]:[{id:9,user_id:2,name:'Peer',avatar:'',profile_url:'#profile',last:'Reply',last_at:peerLastAt,online:true,unread:0,blocked_by_me:blocked}],unread:0});
+ if(p.includes('/nhom-panel/'))return Promise.resolve({ok:true,text:async()=>'<header class="cg-header"><div class="cg-header-who"><a class="cg-groups-back">Back</a><b>Clubs</b></div><button>⋯</button></header>'});
  if(p.endsWith('/sticky'))return response({groups:[{id:3,name:'Clubs',url:'#clubs',avatar:'',last_at:'2026-12-10 12:03:00'}]});
  if(p.endsWith('/phong-chat')&&u.searchParams.get('only')==='online')return response({online:0,last_at:'2026-12-10 12:01:00'});
  if(p.endsWith('/chan')){blocked=options.body.get('action')==='block';return response({id:9,blocked_by_me:blocked})}
@@ -136,7 +137,7 @@ window.fetch=function(url,options){options=options||{};var u=new URL(url),p=u.pa
   const form=document.querySelector('[data-ig-send]');await until(()=>!form.querySelector('button').disabled);
   form.elements.content.value='Sticky group message';form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
   await until(()=>groupText==='Sticky group message');check(true,'Group sends with action token');
-  document.getElementById('cw-back').click();check(document.querySelector('.cw-private-group-pane').hidden,'Back in the toolbar closes the group');
+  document.querySelector('.cw-private-group-pane [data-cw-chat-back]').click();check(document.querySelector('.cw-private-group-pane').hidden,'Back in the group header returns to the list');
   document.querySelector('#cw-list [data-conv="9"]').click();await tick();
   header().click();await tick();window.InboxMuteDialog={choose:async()=>({scope:'both',duration:'3600'})};
   document.querySelector('.conversation-delete-menu [data-action="notifications"]').click();await until(()=>muted);check(true,'Mute works in sticky');
@@ -155,8 +156,13 @@ window.fetch=function(url,options){options=options||{};var u=new URL(url),p=u.pa
   modal=null;header().click();await tick();document.querySelector('.conversation-delete-menu [data-action="delete"]').click();check(!!modal,'Deletion asks confirmation');modal.onConfirm();await until(()=>deleted);await tick();
   check(!document.querySelector('#cw-list [data-conv="9"]'),'Deletion removes sticky row');
   document.getElementById('cw-row-room').click();await tick();check(header().hidden&&!document.getElementById('cw-body').dataset.pinUrl,'Room hides private actions');
-  document.getElementById('cw-back').click();
+  document.querySelector('#cw-convo [data-cw-chat-back]').click();
   check(document.getElementById('cw-convo').hidden&&!document.getElementById('cw-panel').hidden,'Back returns to the list first');
+  document.querySelector('.cg-sticky-row[data-cw-group="3"]').click();
+  await until(()=>document.querySelector('.cg-widget-panel .cg-header [data-cw-chat-back]'));
+  check(document.getElementById('chat-widget').classList.contains('is-chat'),'Clubs opens a conversation header');
+  document.querySelector('.cg-widget-panel .cg-header [data-cw-chat-back]').click();
+  check(!document.querySelector('.cg-widget-panel')&&!document.getElementById('chat-widget').classList.contains('is-chat'),'Clubs header back closes the group and returns to the list');
   document.getElementById('cw-back').click();
   check(document.getElementById('cw-panel').hidden&&document.activeElement===document.getElementById('cw-bubble'),'Back from the list closes sticky');
   check(errors.length===0,'No browser errors: '+errors.join(';'));

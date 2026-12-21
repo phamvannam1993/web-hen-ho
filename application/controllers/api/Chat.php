@@ -300,10 +300,11 @@ class Chat extends Api_Controller
         if (!$this->thu_auth()) {
             return;
         }
+        $this->load->model('m_user');
         $after = max(0, (int) $this->input->get('after'));
         $me = $this->me ? (int) $this->me['id'] : 0;
         $this->db->select('id, display_name, nickname, avatar, gender, slug')
-            ->from('users')->where('status', 'active')->where('deleted_at', null)
+            ->from('users')->where('status', 'active')->where('deleted_at', null)->where($this->m_user->dieu_kien_ho_so_du('users'), null, false)
             ->where('last_active_at >', date('Y-m-d H:i:s', time() - 300))
             ->where('birthday <=', date('Y-m-d', strtotime('-18 years')))
             ->where_in('role', array('member', 'super_admin', 'admin', 'moderator'))

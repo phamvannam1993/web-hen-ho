@@ -1,7 +1,9 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
 <section class="ig-chat" data-private-group="<?= (int) $private_group_id ?>" aria-label="Nhóm riêng trong inbox">
     <header class="ig-head">
-        <?php if (empty($sticky_group)): ?>
+        <?php if (!empty($sticky_group)): ?>
+            <button type="button" class="cw-chat-back" data-cw-chat-back aria-label="Về danh sách tin nhắn"><?= tk_icon('arrow-left') ?></button>
+        <?php else: ?>
             <a href="<?= e(site_url('messenger')) ?>" class="ig-button" aria-label="Về danh sách tin nhắn">‹</a>
         <?php endif; ?>
         <img class="ig-group-avatar" src="<?= e(base_url('assets/images/group-default.jpg')) ?>" alt="" width="40" height="40">

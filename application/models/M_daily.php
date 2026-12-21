@@ -1,29 +1,28 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-/**
- * Gợi ý mỗi ngày: mỗi người mỗi ngày đúng một hồ sơ, có hạn 24 giờ.
- *
- * Chọn xong thì chốt vào bảng daily_matches chứ không tính lại mỗi lần mở
- * trang — người dùng phải thấy đúng một người suốt cả ngày thì mới có cảm giác
- * "cơ hội có hạn", và số liệu thống kê mới đối chiếu được.
- */
+/** Two recommendation rounds per day: 08:00 and 20:00 Vietnam time. */
 class M_daily extends CI_Model
 {
     /** Lần gọi tao_cho() gần nhất có thực sự chốt gợi ý mới hay không. */
     public $vua_tao = false;
 
-    /** Hạn dùng: tới 8h sáng hôm sau. */
-    private function ngay_goi_y($now = null)
+    protected function now() { return time(); }
+
+    private function bat_dau_luot($now = null)
     {
-        $now = $now ?? time();
-        $reset = strtotime(date('Y-m-d', $now) . ' 08:00:00');
-        return date('Y-m-d', $now < $reset ? strtotime('-1 day', $reset) : $reset);
+        $time = (new DateTimeImmutable('@' . ($now ?? $this->now())))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'));
+        $hour = (int)$time->format('H');
+        if ($hour < 8) $time = $time->modify('-1 day');
+        return $time->setTime($hour >= 8 && $hour < 20 ? 8 : 20, 0);
     }
 
-    private function han_dung($now = null)
+    private function ngay_goi_y($now = null) { return $this->bat_dau_luot($now)->format('Y-m-d'); }
+    private function khung_goi_y($now = null) { return (int)$this->bat_dau_luot($now)->format('H'); }
+    private function han_dung($now = null) { return $this->bat_dau_luot($now)->modify('+12 hours')->format('Y-m-d H:i:s'); }
+    private function con_han($expires)
     {
-        return date('Y-m-d 08:00:00', strtotime($this->ngay_goi_y($now) . ' +1 day'));
+        return (new DateTimeImmutable($expires, new DateTimeZone('Asia/Ho_Chi_Minh')))->getTimestamp() > $this->now();
     }
 
     /** Gợi ý của hôm nay, kèm hồ sơ người được gợi ý. */
@@ -39,7 +38,8 @@ class M_daily extends CI_Model
             ->join('users u', 'u.id = d.match_user_id')
             ->join('provinces p', 'p.id = u.province_id', 'left')
             ->where('d.user_id', (int) $user_id)
-            ->where('d.match_date', $this->ngay_goi_y())
+            ->where('d.match_date', $this->ngay_goi_y())->where('d.match_slot', $this->khung_goi_y())
+            ->where('u.profile_visible', 1)
             ->where('u.deleted_at', null)
             ->get()->row_array();
 
@@ -56,7 +56,7 @@ class M_daily extends CI_Model
         }
 
         // Quá hạn mà cron chưa kịp quét thì đánh dấu ngay khi đọc
-        if ($row['status'] === 'pending' && strtotime($row['expires_at']) <= time()) {
+        if ($row['status'] === 'pending' && !$this->con_han($row['expires_at'])) {
             $this->db->where('id', $row['id'])->update('daily_matches', array('status' => 'expired'));
             $row['status'] = 'expired';
         }
@@ -64,7 +64,7 @@ class M_daily extends CI_Model
     }
 
     /**
-     * Chọn người phù hợp nhất rồi chốt cho hôm nay.
+     * Chọn hồ sơ khác giới phù hợp nhất cho lượt hiện tại.
      * Trả về mảng gợi ý, hoặc null nếu không tìm được ai.
      */
     public function tao_cho($user_id)
@@ -76,11 +76,12 @@ class M_daily extends CI_Model
             return null;
         }
 
-        // Đã có gợi ý hôm nay thì trả về luôn, không chốt lại
-        $da_co = $this->db->where('user_id', $user_id)->where('match_date', $this->ngay_goi_y())
+        // Mỗi lượt chỉ chốt một hồ sơ; chạy lại không đổi người
+        $da_co = $this->db->where('user_id', $user_id)->where('match_date', $this->ngay_goi_y())->where('match_slot', $this->khung_goi_y())
             ->count_all_results('daily_matches') > 0;
         if ($da_co) {
             $this->vua_tao = false;
+            $this->notify_today($user_id);
             return $this->today($user_id);
         }
 
@@ -89,15 +90,32 @@ class M_daily extends CI_Model
             return null;
         }
 
-        $this->db->insert('daily_matches', array(
-            'user_id'       => $user_id,
-            'match_user_id' => (int) $chon['id'],
-            'match_date'    => $this->ngay_goi_y(),
-            'score'         => (int) $chon['diem'],
-            'expires_at'    => $this->han_dung(),
-        ));
-        $this->vua_tao = true;
+        $inserted = $this->db->query('INSERT IGNORE INTO daily_matches
+            (user_id,match_user_id,match_date,match_slot,score,expires_at) VALUES (?,?,?,?,?,?)', array(
+                $user_id, (int)$chon['id'], $this->ngay_goi_y(), $this->khung_goi_y(), (int)$chon['diem'], $this->han_dung(),
+            ));
+        if (!$inserted) return null;
+        $this->vua_tao = $this->db->affected_rows() === 1;
+        $this->notify_today($user_id);
         return $this->today($user_id);
+    }
+
+    /** Both channels use the current 08:00 or 20:00 recommendation round. */
+    public function notify_today($user_id)
+    {
+        $daily = $this->today((int)$user_id);
+        if (!$daily || $daily['status'] !== 'pending' || !$this->con_han($daily['expires_at'])) return null;
+        $debug = $this->db->db_debug;
+        $this->db->db_debug = false;
+        try {
+            $this->load->model('m_inbox_notice');
+            return $this->m_inbox_notice->deliver((int)$user_id, (int)$daily['match_user_id'], 'daily_match', (int)$daily['id']);
+        } catch (Throwable $error) {
+            log_message('error', 'Daily match notification for user ' . (int)$user_id . ': ' . $error->getMessage());
+            return null;
+        } finally {
+            $this->db->db_debug = $debug;
+        }
     }
 
     /**
@@ -111,7 +129,8 @@ class M_daily extends CI_Model
         if (!$pref || !in_array($pref['seeking_gender'] ?? '', array('male', 'female', 'all'), true)) {
             return null;
         }
-        $muon = $pref['seeking_gender'];
+        $muon = array('male'=>'female', 'female'=>'male')[$u['gender'] ?? ''] ?? null;
+        if (!$muon) return null;
         $age_min = max(18, (int) ($pref['age_min'] ?? 18));
         $age_max = (int) ($pref['age_max'] ?? 60);
         if ($age_max < $age_min) {
@@ -188,10 +207,10 @@ class M_daily extends CI_Model
         if ($row['status'] !== 'pending') {
             return array('ok' => false, 'matched' => false, 'message' => 'Gợi ý này đã được trả lời hoặc đã hết hạn.');
         }
-        if (strtotime($row['expires_at']) <= time()) {
+        if (!$this->con_han($row['expires_at'])) {
             $this->db->where('id', $row['id'])->update('daily_matches', array('status' => 'expired'));
             return array('ok' => false, 'matched' => false,
-                'message' => 'Gợi ý đã hết hạn. Quay lại lúc 8h sáng mai nhé!');
+                'message' => 'Gợi ý đã hết hạn. Quay lại ở lượt 8h hoặc 20h tiếp theo nhé!');
         }
 
         // A stale page must not like a profile that no longer meets the filters.
@@ -209,7 +228,7 @@ class M_daily extends CI_Model
                 'user_id' => (int) $user_id, 'passed_id' => (int) $row['match_user_id'],
             ));
             $this->db->where('id', $row['id'])->update('daily_matches', array('status' => 'skipped'));
-            return array('ok' => true, 'matched' => false, 'message' => 'Đã bỏ qua. Hẹn gặp ngày mai!');
+            return array('ok' => true, 'matched' => false, 'message' => 'Đã bỏ qua. Hẹn bạn ở lượt gợi ý tiếp theo!');
         }
 
         $kq = $this->m_interaction->toggle_like($user_id, 'user', $row['match_user_id']);
@@ -233,7 +252,7 @@ class M_daily extends CI_Model
     public function het_han()
     {
         $this->db->where('status', 'pending')
-            ->where('expires_at <=', date('Y-m-d H:i:s'))
+            ->where('expires_at <=', (new DateTimeImmutable('@' . $this->now()))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('Y-m-d H:i:s'))
             ->update('daily_matches', array('status' => 'expired'));
         return $this->db->affected_rows();
     }
@@ -241,10 +260,12 @@ class M_daily extends CI_Model
     /** Lịch sử gợi ý đã nhận. */
     public function history($user_id, $limit = 30, $with_card_details = false)
     {
+        $this->load->model('m_user');
+        $visible = $this->m_user->dieu_kien_ho_so_du('u');
         $user_id = (int) $user_id;
         $this->db->select('d.*, u.display_name, u.nickname, u.slug, u.avatar, u.gender, u.birthday')
             ->from('daily_matches d')->join('users u', 'u.id = d.match_user_id')
-            ->where('d.user_id', $user_id)->where('u.deleted_at', null);
+            ->where('d.user_id', $user_id)->where('u.deleted_at', null)->where($visible, null, false);
         if ($with_card_details) {
             $this->db->select('u.charge_enabled, u.height_cm, u.marital_status, p.name AS province_name')
                 ->join('provinces p', 'p.id = u.province_id', 'left')
@@ -252,6 +273,6 @@ class M_daily extends CI_Model
                 ->where("u.id NOT IN (SELECT blocked_id FROM blocks WHERE user_id = $user_id)", null, false)
                 ->where("u.id NOT IN (SELECT user_id FROM blocks WHERE blocked_id = $user_id)", null, false);
         }
-        return $this->db->order_by('d.match_date', 'DESC')->limit($limit)->get()->result_array();
+        return $this->db->order_by('d.match_date', 'DESC')->order_by('d.match_slot', 'DESC')->limit($limit)->get()->result_array();
     }
 }

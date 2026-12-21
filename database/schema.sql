@@ -267,6 +267,7 @@ CREATE TABLE `users` (
   `coin_balance`    INT NOT NULL DEFAULT 0,
   `transferable_coin_balance` INT NOT NULL DEFAULT 0,
   `charge_enabled` TINYINT NOT NULL DEFAULT 0,
+  `profile_visible` TINYINT NOT NULL DEFAULT 1,
   `contact_vip_required` TINYINT NOT NULL DEFAULT 1,
   `shared_phone` VARCHAR(40) DEFAULT NULL,
   `shared_zalo` VARCHAR(100) DEFAULT NULL,
@@ -637,13 +638,14 @@ CREATE TABLE `daily_matches` (
   `user_id`       BIGINT UNSIGNED NOT NULL,
   `match_user_id` BIGINT UNSIGNED NOT NULL,
   `match_date`    DATE NOT NULL,
+  `match_slot`    TINYINT UNSIGNED NOT NULL DEFAULT 8,
   `status`        ENUM('pending','liked','skipped','expired','matched') NOT NULL DEFAULT 'pending',
   `score`         SMALLINT NOT NULL DEFAULT 0,
   `expires_at`    DATETIME NOT NULL,
   `created_at`    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  -- Mỗi người mỗi ngày đúng một gợi ý
-  UNIQUE KEY `uq_daily_user_date` (`user_id`,`match_date`),
+  -- Mỗi người một hồ sơ cho mỗi lượt 8h / 20h
+  UNIQUE KEY `uq_daily_user_slot` (`user_id`,`match_date`,`match_slot`),
   KEY `idx_daily_user` (`user_id`,`match_date`),
   CONSTRAINT `fk_daily_user`  FOREIGN KEY (`user_id`)       REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_daily_match` FOREIGN KEY (`match_user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
@@ -912,3 +914,18 @@ CREATE TABLE IF NOT EXISTS vip_gift_grants (
 
 CREATE TABLE IF NOT EXISTS profile_purchases (buyer_id BIGINT UNSIGNED NOT NULL,owner_id BIGINT UNSIGNED NOT NULL,amount INT NOT NULL DEFAULT 20,created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(buyer_id,owner_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS profile_access_migrations (version VARCHAR(80) PRIMARY KEY) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Inbox bot delivery deduplication.
+CREATE TABLE IF NOT EXISTS inbox_notice_deliveries (
+    user_id BIGINT UNSIGNED NOT NULL,
+    actor_user_id BIGINT UNSIGNED NOT NULL,
+    kind VARCHAR(16) NOT NULL,
+    sent_on DATE NOT NULL,
+    message_id BIGINT UNSIGNED DEFAULT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, actor_user_id, kind, sent_on),
+    KEY idx_notice_message (message_id),
+    CONSTRAINT fk_notice_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_notice_actor FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_notice_message FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

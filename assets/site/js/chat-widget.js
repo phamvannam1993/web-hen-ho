@@ -1088,6 +1088,9 @@
         danhDauDangMo();
     });
     var backBtn = document.getElementById('cw-back');
+    root.addEventListener('click', function (event) {
+        if (event.target.closest('[data-cw-chat-back]')) veDanhSach();
+    });
     if (backBtn) {
         backBtn.addEventListener('click', function () {
             if (root.classList.contains('is-chat')) veDanhSach();

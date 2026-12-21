@@ -36,7 +36,20 @@ class M_notification extends CI_Model
             'url'     => $url,
         );
         if ($this->supports_actor()) $row['actor_user_id'] = $actor_user_id;
-        $this->db->insert('notifications', $row);
+        $saved = $this->db->insert('notifications', $row);
+        if ($saved && $actor_user_id && in_array($type, array('like', 'match'), true)) {
+            $debug = $this->db->db_debug;
+            $this->db->db_debug = false;
+            try {
+                $this->load->model('m_inbox_notice');
+                $this->m_inbox_notice->deliver((int)$user_id, (int)$actor_user_id, $type);
+            } catch (Throwable $error) {
+                log_message('error', 'Inbox notice for user ' . (int)$user_id . ': ' . $error->getMessage());
+            } finally {
+                $this->db->db_debug = $debug;
+            }
+        }
+        return $saved;
     }
 
     /** Gửi thông báo hàng loạt (dùng ở admin). */

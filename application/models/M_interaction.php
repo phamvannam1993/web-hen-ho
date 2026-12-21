@@ -4,6 +4,13 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 /** Thích / ghép đôi / chặn / hội thoại / tin nhắn. */
 class M_interaction extends CI_Model
 {
+    /** Same eligibility rule as discovery, including saved relationship cards. */
+    private function visible_profile_sql()
+    {
+        $this->load->model('m_user');
+        return $this->m_user->dieu_kien_ho_so_du('u');
+    }
+
     /** Return a profile-completion error before creating an outgoing like. */
     public function like_profile_error($user_id)
     {
@@ -101,13 +108,14 @@ class M_interaction extends CI_Model
      */
     public function liked_me($user_id, $limit = 30)
     {
+        $visible = $this->visible_profile_sql();
         $user_id = (int) $user_id;
         return $this->db->select('u.*, p.name AS province_name, l.created_at AS liked_at')
             ->from('likes l')->join('users u', 'u.id = l.user_id')
             ->join('provinces p', 'p.id = u.province_id', 'left')
             ->where('l.target_type', 'user')->where('l.target_id', $user_id)
             ->where('l.status', 'pending')
-            ->where('u.deleted_at', null)
+            ->where('u.deleted_at', null)->where($visible, null, false)
             // Lượt thích để lâu quá thì ẩn đi, danh sách mới không bị ứ đọng
             ->where('l.created_at >=', date('Y-m-d H:i:s', strtotime('-30 days')))
             // Đã chặn nhau thì không hiện trong danh sách nữa
@@ -119,10 +127,11 @@ class M_interaction extends CI_Model
     /** Số lượt thích đang chờ tôi trả lời. */
     public function liked_me_count($user_id)
     {
+        $visible = $this->visible_profile_sql();
         $user_id = (int) $user_id;
         return (int) $this->db->from('likes l')->join('users u', 'u.id = l.user_id')
             ->where('l.target_type', 'user')->where('l.target_id', $user_id)
-            ->where('l.status', 'pending')->where('u.deleted_at', null)
+            ->where('l.status', 'pending')->where('u.deleted_at', null)->where($visible, null, false)
             ->where('l.created_at >=', date('Y-m-d H:i:s', strtotime('-30 days')))
             ->where("u.id NOT IN (SELECT blocked_id FROM blocks WHERE user_id = $user_id)", null, false)
             ->where("u.id NOT IN (SELECT user_id FROM blocks WHERE blocked_id = $user_id)", null, false)
@@ -136,11 +145,12 @@ class M_interaction extends CI_Model
      */
     public function my_likes($user_id, $limit = 30)
     {
+        $visible = $this->visible_profile_sql();
         return $this->db->select('u.*, p.name AS province_name')->from('likes l')->join('users u', 'u.id = l.target_id')
             ->join('provinces p', 'p.id = u.province_id', 'left')
             ->where('l.target_type', 'user')->where('l.user_id', $user_id)
             ->where('l.status !=', 'matched')
-            ->where('u.deleted_at', null)
+            ->where('u.deleted_at', null)->where($visible, null, false)
             ->order_by('l.created_at', 'DESC')->limit($limit)->get()->result_array();
     }
 
@@ -272,21 +282,23 @@ class M_interaction extends CI_Model
 
     public function matches_count($user_id)
     {
+        $visible = $this->visible_profile_sql();
         return (int) $this->db->query(
-            'SELECT COUNT(*) AS total FROM matches m
+            "SELECT COUNT(*) AS total FROM matches m
              JOIN users u ON u.id = IF(m.user_low_id = ?, m.user_high_id, m.user_low_id)
-             WHERE ? IN (m.user_low_id, m.user_high_id) AND u.deleted_at IS NULL',
+             WHERE ? IN (m.user_low_id, m.user_high_id) AND u.deleted_at IS NULL AND $visible",
             array((int)$user_id, (int)$user_id)
         )->row('total');
     }
 
     public function matches($user_id, $limit = 50)
     {
+        $visible = $this->visible_profile_sql();
         return $this->db->query(
             "SELECT u.*, p.name AS province_name FROM matches m
                JOIN users u ON u.id = IF(m.user_low_id = ?, m.user_high_id, m.user_low_id)
                LEFT JOIN provinces p ON p.id = u.province_id
-              WHERE ? IN (m.user_low_id, m.user_high_id) AND u.deleted_at IS NULL
+              WHERE ? IN (m.user_low_id, m.user_high_id) AND u.deleted_at IS NULL AND $visible
               ORDER BY m.matched_at DESC LIMIT ?",
             array($user_id, $user_id, (int) $limit)
         )->result_array();
@@ -334,6 +346,7 @@ class M_interaction extends CI_Model
      */
     public function viewers($owner_id, $limit = 30, $ngay = 7)
     {
+        $visible = $this->visible_profile_sql();
         $owner_id = (int) $owner_id;
         return $this->db->select('u.*, p.name AS province_name, v.viewed_at, v.view_count')
             ->from('profile_views v')
@@ -341,7 +354,7 @@ class M_interaction extends CI_Model
             ->join('provinces p', 'p.id = u.province_id', 'left')
             ->where('v.owner_id', $owner_id)
             ->where('v.viewed_at >=', date('Y-m-d H:i:s', strtotime('-' . (int) $ngay . ' days')))
-            ->where('u.deleted_at', null)
+            ->where('u.deleted_at', null)->where($visible, null, false)
             ->where("u.id NOT IN (SELECT blocked_id FROM blocks WHERE user_id = $owner_id)", null, false)
             ->where("u.id NOT IN (SELECT user_id FROM blocks WHERE blocked_id = $owner_id)", null, false)
             ->order_by('v.viewed_at', 'DESC')->limit($limit)
@@ -350,12 +363,13 @@ class M_interaction extends CI_Model
 
     public function viewer_count($owner_id, $ngay = 7)
     {
+        $visible = $this->visible_profile_sql();
         $owner_id = (int) $owner_id;
         return (int) $this->db->from('profile_views v')
             ->join('users u', 'u.id = v.viewer_id')
             ->where('v.owner_id', $owner_id)
             ->where('v.viewed_at >=', date('Y-m-d H:i:s', strtotime('-' . (int) $ngay . ' days')))
-            ->where('u.deleted_at', null)
+            ->where('u.deleted_at', null)->where($visible, null, false)
             ->where("u.id NOT IN (SELECT blocked_id FROM blocks WHERE user_id = $owner_id)", null, false)
             ->where("u.id NOT IN (SELECT user_id FROM blocks WHERE blocked_id = $owner_id)", null, false)
             ->count_all_results();
@@ -642,6 +656,12 @@ class M_interaction extends CI_Model
         }
         if ($this->is_blocked($sender_id, $receiver_id)) return 'Không thể gửi tin nhắn tới người dùng này.';
         $receiver = $this->db->where('id', $receiver_id)->where('deleted_at', null)->get('users')->row_array();
+        if ($receiver && $receiver['status'] === 'locked') {
+            $bot = require APPPATH . 'config/notification_bot.php';
+            if (($receiver['uuid'] ?? '') === $bot['uuid']) {
+                return 'Đây là hộp thư thông báo. Chọn “Nhắn tin ngay” trong tin để trò chuyện với người đó.';
+            }
+        }
         if (!$receiver || $receiver['status'] !== 'active') return 'Thành viên này hiện không thể nhận tin nhắn.';
         $pref = $this->db->where('user_id', $receiver_id)->get('user_preferences')->row_array();
         if ($check_vip && ($pref['allow_message'] ?? 'all') === 'vip' && !$this->auth->is_vip()) {
@@ -653,9 +673,10 @@ class M_interaction extends CI_Model
     /** Tổng số người tôi đã thích, gồm cả người đã ghép đôi. */
     public function my_likes_count($user_id)
     {
+        $visible = $this->visible_profile_sql();
         return (int) $this->db->from('likes l')->join('users u', 'u.id = l.target_id')
             ->where('l.target_type', 'user')->where('l.user_id', (int) $user_id)
-            ->where('u.deleted_at', null)->count_all_results();
+            ->where('u.deleted_at', null)->where($visible, null, false)->count_all_results();
     }
 
     /** Gửi tin nhắn theo quyền nhận tin và trạng thái chặn. */

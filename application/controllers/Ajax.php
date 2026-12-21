@@ -387,10 +387,11 @@ class Ajax extends MY_Controller
     /** Public presence only; no email, phone, bio or private activity timestamps. */
     public function online_members()
     {
+        $this->load->model('m_user');
         $after = max(0, (int) $this->input->get('after'));
         $me = (int) $this->auth->id();
         $this->db->select('id, display_name, nickname, avatar, gender, slug')
-            ->from('users')->where('status', 'active')->where('deleted_at', null)
+            ->from('users')->where('status', 'active')->where('deleted_at', null)->where($this->m_user->dieu_kien_ho_so_du('users'), null, false)
             ->where('last_active_at >', date('Y-m-d H:i:s', time() - 300))
             ->where('birthday <=', date('Y-m-d', strtotime('-18 years')))
             ->where_in('role', array('member', 'super_admin', 'admin', 'moderator'))

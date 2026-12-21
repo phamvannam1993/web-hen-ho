@@ -28,22 +28,24 @@ class M_interest_badge extends CI_Model
     private function sources($user_id)
     {
         $id = (int) $user_id;
+        $this->load->model('m_user');
+        $visible = $this->m_user->dieu_kien_ho_so_du('u');
         $blocked = "NOT EXISTS (SELECT 1 FROM blocks b WHERE
             (b.user_id = $id AND b.blocked_id = u.id) OR (b.blocked_id = $id AND b.user_id = u.id))";
         return array(
             'thich-ban' => "SELECT l.id AS item_id, CAST(l.id AS CHAR) AS version FROM likes l
                 JOIN users u ON u.id = l.user_id WHERE l.target_id = $id AND l.target_type = 'user'
                 AND l.status = 'pending' AND l.created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
-                AND u.deleted_at IS NULL AND $blocked",
+                AND u.deleted_at IS NULL AND $visible AND $blocked",
             'ghep-doi' => "SELECT m.id AS item_id, CAST(m.id AS CHAR) AS version FROM matches m
                 JOIN users u ON u.id = IF(m.user_low_id = $id, m.user_high_id, m.user_low_id)
-                WHERE $id IN (m.user_low_id, m.user_high_id) AND u.deleted_at IS NULL",
+                WHERE $id IN (m.user_low_id, m.user_high_id) AND u.deleted_at IS NULL AND $visible",
             'da-xem' => "SELECT v.viewer_id AS item_id, CONCAT(v.viewed_at, ':', v.view_count) AS version
                 FROM profile_views v JOIN users u ON u.id = v.viewer_id WHERE v.owner_id = $id
-                AND v.viewed_at >= DATE_SUB(NOW(), INTERVAL 7 DAY) AND u.deleted_at IS NULL AND $blocked",
+                AND v.viewed_at >= DATE_SUB(NOW(), INTERVAL 7 DAY) AND u.deleted_at IS NULL AND $visible AND $blocked",
             'ban-thich' => "SELECT l.id AS item_id, CAST(l.id AS CHAR) AS version FROM likes l
                 JOIN users u ON u.id = l.target_id WHERE l.user_id = $id AND l.target_type = 'user'
-                AND l.status <> 'matched' AND u.deleted_at IS NULL",
+                AND l.status <> 'matched' AND u.deleted_at IS NULL AND $visible",
         );
     }
 

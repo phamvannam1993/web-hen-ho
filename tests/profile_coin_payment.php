@@ -22,7 +22,7 @@ class CI_Model { public $db; }
 require dirname(__DIR__) . '/application/models/M_profile_access.php';
 $db = new PaymentDb(array('database' => ':memory:', 'db_debug' => false)); $db->initialize();
 foreach (array(
-    'CREATE TABLE users(id INTEGER PRIMARY KEY,display_name TEXT,slug TEXT,gender TEXT,avatar TEXT,province_id INTEGER,birthday TEXT,status TEXT,deleted_at TEXT,charge_enabled INTEGER,contact_vip_required INTEGER,job TEXT,bio TEXT,coin_balance INTEGER,transferable_coin_balance INTEGER)',
+    'CREATE TABLE users(id INTEGER PRIMARY KEY,display_name TEXT,slug TEXT,gender TEXT,avatar TEXT,province_id INTEGER,birthday TEXT,status TEXT,deleted_at TEXT,charge_enabled INTEGER,contact_vip_required INTEGER,job TEXT,bio TEXT,coin_balance INTEGER,transferable_coin_balance INTEGER,profile_visible INTEGER NOT NULL DEFAULT 1)',
     'CREATE TABLE user_preferences(user_id INTEGER,seeking_gender TEXT,purpose TEXT)',
     'CREATE TABLE blocks(user_id INTEGER,blocked_id INTEGER)',
     'CREATE TABLE profile_purchases(buyer_id INTEGER,owner_id INTEGER,amount INTEGER,UNIQUE(buyer_id,owner_id))',
@@ -94,3 +94,31 @@ verify_payment($model->quote(wallet(2), 1)['cost'] === 20, 'Explicit opt-in rest
 try { $model->purchase(2, 1, $free['version']); throw new Exception('Expected stale quote rejection'); }
 catch (RuntimeException $e) { verify_payment($e->getCode() === 409, 'Preference change invalidates a stale purchase quote'); }
 echo "PASS: opt-out prevents charges and opt-in requires a fresh purchase quote.\n";
+
+// A visibility opt-out must override free and already-purchased access.
+foreach (array(0, 1) as $fee) {
+    $db->where('id', 2)->update('users', array('profile_visible'=>1, 'charge_enabled'=>$fee));
+    $quote = $model->quote(wallet(2), 1);
+    $db->where('id', 2)->update('users', array('profile_visible'=>0));
+    foreach (array(0, 1) as $viewer) {
+        verify_payment(!$model->can_detail(wallet(2), $viewer), 'Hidden details stay private regardless of payment');
+        try { $model->quote(wallet(2), $viewer); throw new Exception('Hidden preview was exposed'); }
+        catch (RuntimeException $e) { verify_payment($e->getCode() === 404, 'Hidden preview must return not found'); }
+    }
+    $before = array(wallet(1)['coin_balance'], wallet(2)['coin_balance'], $db->count_all_results('coin_transactions'));
+    try { $model->purchase(2, 1, $quote['version']); throw new Exception('Hidden purchase succeeded'); }
+    catch (RuntimeException $e) { verify_payment($e->getCode() === 404, 'A stale popup cannot buy a hidden profile'); }
+    verify_payment($before === array(wallet(1)['coin_balance'], wallet(2)['coin_balance'], $db->count_all_results('coin_transactions')), 'Hidden purchase changes no funds or ledger');
+    verify_payment($model->can_detail(wallet(2), 2), 'Owner retains access to their hidden profile');
+    $model->allowed_target(wallet(2), 2);
+    $db->where('id', 2)->update('users', array('profile_visible'=>1));
+    verify_payment($model->quote(wallet(2), 1)['id'] === 2, 'Re-enabling restores profile access');
+}
+$db->insert('profile_purchases', array('buyer_id'=>1,'owner_id'=>2,'amount'=>20));
+$db->where('id', 2)->update('users', array('profile_visible'=>0));
+verify_payment(!$model->can_detail(wallet(2), 1), 'Purchase never overrides hidden visibility');
+try { $model->contacts(wallet(2), 1); throw new Exception('Hidden contacts were exposed'); }
+catch (RuntimeException $e) { verify_payment($e->getCode() === 404, 'Hidden contacts must return not found'); }
+$db->where('id', 2)->update('users', array('profile_visible'=>1));
+verify_payment($model->can_detail(wallet(2), 1) && $model->purchased(1, 2), 'Visibility changes preserve prior paid access');
+echo "PASS: hidden profile privacy, owner access, stale purchase protection and paid-access restoration.\n";

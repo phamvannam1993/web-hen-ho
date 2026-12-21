@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>System inbox actions</title>
+<div data-message-type="system"><p id="initial">Ngọc Anh vừa thích bạn!
+Nhắn tin: /messenger?to=42
+Xem hồ sơ: /user/ngoc-anh</p></div>
+<div data-message-type="text"><p id="ordinary">Nhắn tin: /messenger?to=42</p></div>
+<div data-message-type="system"><p id="unsafe">Nhắn tin: javascript:alert(1)
+Xem hồ sơ: https://external.invalid/user/ngoc-anh
+Xem hồ sơ: /tai-khoan
+&lt;img src=x onerror=alert(1)&gt;</p></div>
+<pre id="result">Running…</pre>
+<script src="../assets/site/js/system-message-links.js"></script>
+<script>
+(async function () {
+    var result = document.getElementById('result');
+    function check(ok, message) { if (!ok) throw new Error(message); }
+    try {
+        var initial = document.getElementById('initial');
+        check(initial.querySelectorAll('a').length === 2, 'Initial server-rendered notice has both actions');
+        check(new URL(initial.querySelector('a').href).searchParams.get('to') === '42', 'Message action opens the actual person');
+        check(!document.querySelector('#ordinary a'), 'Regular chat messages are unchanged');
+        check(!document.querySelector('#unsafe a, #unsafe img'), 'Untrusted links and markup remain plain text');
+        var wrap = document.createElement('div'); wrap.dataset.messageType = 'system';
+        var paragraph = document.createElement('p');
+        paragraph.textContent = 'Bạn và Ngọc Anh đã ghép đôi!\nNhắn tin: /messenger?to=42';
+        wrap.appendChild(paragraph); document.body.appendChild(wrap);
+        await new Promise(function (resolve) { requestAnimationFrame(resolve); });
+        check(paragraph.querySelectorAll('a').length === 1, 'Realtime and paginated notices get an action');
+        wrap.appendChild(document.createElement('span'));
+        await new Promise(function (resolve) { requestAnimationFrame(resolve); });
+        check(paragraph.querySelectorAll('a').length === 1, 'Mutation processing never duplicates actions');
+        result.textContent = 'PASS: initial and dynamic notices, correct person, no duplicate links, safe protocols and markup.';
+    } catch (error) { result.textContent = 'FAIL: ' + error.message; throw error; }
+}());
+</script>

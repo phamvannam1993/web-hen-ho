@@ -135,7 +135,7 @@ của bạn**:
     # Gửi thư đang chờ trong hàng đợi — mỗi phút
     * * * * *  cd /var/www/web-hen-ho && /usr/bin/php index.php cron worker >> /var/log/cupid-mail.log 2>&1
 
-    # Chốt gợi ý mỗi ngày cho từng người + đánh dấu gợi ý cũ hết hạn — 8h sáng
+    # Chốt gợi ý + gửi thông báo và tin bot nếu có người phù hợp — 8h sáng
     0 8 * * *  cd /var/www/web-hen-ho && /usr/bin/php index.php cron goi_y_ngay >> /var/log/cupid-mail.log 2>&1
 
     # Email quay lại: xác nhận email / bổ sung hồ sơ / gợi ý / khám phá — 8h05 sáng

@@ -28,7 +28,7 @@ class DailyTestDB {
         }, 3);
         $this->pdo->exec("CREATE TABLE users (id INTEGER, display_name TEXT, gender TEXT,
             birthday TEXT, province_id INTEGER, avatar TEXT, bio TEXT, status TEXT,
-            role TEXT, deleted_at TEXT, last_active_at TEXT);
+            role TEXT, deleted_at TEXT, last_active_at TEXT, profile_visible INTEGER DEFAULT 1);
             CREATE TABLE user_preferences (user_id INTEGER, seeking_gender TEXT, age_min INTEGER, age_max INTEGER, purpose TEXT);
             CREATE TABLE user_interests (user_id INTEGER, interest_id INTEGER);
             CREATE TABLE likes (user_id INTEGER, target_type TEXT, target_id INTEGER);
@@ -70,12 +70,13 @@ $pick->setAccessible(true);
 function fixture($pdo) {
     foreach (array('users', 'user_preferences', 'likes', 'user_passes', 'matches', 'blocks', 'daily_matches') as $table) { $pdo->exec("DELETE FROM $table"); }
     $pdo->exec("INSERT INTO user_preferences VALUES (1, 'female', 25, 35, 'hen_ho'), (2, 'male', 18, 60, 'hen_ho')");
-    $stmt = $pdo->prepare("INSERT INTO users VALUES (2, 'Candidate', 'female', ?, 1, 'avatar.jpg', '', 'active', 'member', NULL, ?)");
+    $stmt = $pdo->prepare("INSERT INTO users VALUES (2, 'Candidate', 'female', ?, 1, 'avatar.jpg', '', 'active', 'member', NULL, ?, 1)");
     $stmt->execute(array(date('Y-m-d', strtotime('-30 years')), date('Y-m-d H:i:s', strtotime('-20 days'))));
 }
 fixture($pdo);
 check($pick->invoke($model, $owner)['id'] === 2, 'Valid woman active 20 days ago must qualify');
 $excluded = array(
+    "UPDATE users SET profile_visible = 0",
     "UPDATE users SET gender = 'male'",
     "UPDATE users SET birthday = '" . date('Y-m-d', strtotime('-24 years')) . "'",
     "UPDATE users SET birthday = '" . date('Y-m-d', strtotime('-36 years')) . "'",

@@ -771,8 +771,12 @@
         close();
         widget.dispatchEvent(new CustomEvent('cw:open-group', {detail: {id: id}}));
         groupPanel = node('div', 'cg-widget-panel');
+        var back = node('button', 'cw-chat-back');
+        back.type = 'button'; back.setAttribute('data-cw-chat-back', '');
+        back.setAttribute('aria-label', 'Về danh sách tin nhắn');
+        back.innerHTML = '<svg class="tk-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>';
         var content = node('div', 'cg-widget-content', 'Đang tải nhóm…');
-        groupPanel.append(content); main.append(groupPanel);
+        groupPanel.append(back, content); main.append(groupPanel);
         var current = groupPanel;
         fetch(saved.dataset.panelBase + '/' + id, {credentials:'same-origin'}).then(function (r) {
             if (!r.ok) throw new Error('Chưa mở được nhóm. Hãy tải lại hoặc thử nhóm khác.');
@@ -781,9 +785,18 @@
             if (groupPanel !== current) return;
             content.innerHTML = html;
             var pageBack = content.querySelector('.cg-groups-back');
-            if (pageBack) pageBack.remove();
+            if (pageBack) pageBack.replaceWith(back);
+            else {
+                var header = content.querySelector('.cg-header');
+                if (header) header.prepend(back);
+            }
             mount(content.querySelector('[data-group-chat]'));
-        }).catch(function (e) { if (groupPanel === current) content.textContent = e.message; });
+        }).catch(function (e) {
+            if (groupPanel === current) {
+                content.textContent = e.message;
+                groupPanel.prepend(back);
+            }
+        });
     }
     function refreshSaved() {
         if (!saved || document.hidden) return;

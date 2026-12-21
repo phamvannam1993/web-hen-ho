@@ -216,6 +216,10 @@ body.is-messages-page .tk-ms-inbox-panel .tk-ms-private-content { overflow:visib
 /* Điện thoại / máy tính bảng: danh sách HOẶC khung chat; khung chat vừa khít
    giữa đầu trang site (--tk-head) + thanh menu 49px + lề 16px và thanh dưới 52px */
 @media (max-width: 1023.98px) {
+  .tk-ms-head .tk-ms-back,
+  .tk-ms-head .tk-ms-back:hover {
+    border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  }
   body.is-messages-page .tk-mhead { display: none; }
   .tk-ms-inbox-panel .tk-ms-item,
   .tk-ms-inbox-panel .ig-group-row a { padding-top:12px; padding-bottom:12px; }

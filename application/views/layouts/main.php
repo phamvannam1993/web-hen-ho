@@ -123,7 +123,7 @@ $site_contact = editorial_contact($settings);
             <input type="search" name="q" value="<?= e($this->input->get('q')) ?>"
                    placeholder="Nhập tên hoặc số điện thoại..." aria-label="Tìm thành viên theo tên hoặc số điện thoại">
             </div>
-            <button class="header-search-submit" type="submit">Tìm</button>
+            <button class="header-search-submit" type="submit">Tìm kiếm</button>
         </form>
 
         <?php /* Nhóm nút cạnh nút mở menu: tìm kiếm (chỉ mobile) + chuông thông báo.
@@ -272,7 +272,7 @@ $site_contact = editorial_contact($settings);
 </main>
 <?php endif; ?>
 
-<?php if (empty($bare) && $content_view !== 'groups/detail'
+<?php if (empty($bare) && !in_array($content_view, array('groups/index', 'groups/detail'), true)
     && !($content_view === 'members/index' && ($base_url ?? '') === 'thanh-vien')): ?>
 <footer class="site-footer">
     <div class="site-footer__container">
@@ -445,6 +445,7 @@ $site_contact = editorial_contact($settings);
 
             <div class="cw-convo" id="cw-convo" hidden>
                 <header class="cw-head">
+                    <button type="button" class="cw-chat-back" data-cw-chat-back aria-label="Về danh sách tin nhắn"><?= tk_icon('arrow-left') ?></button>
                     <a id="cw-avatar-link" class="cw-profile-avatar" hidden aria-label="Xem trang cá nhân"><img class="cw-avatar" id="cw-avatar" alt="" hidden><span id="cw-peer-online" class="cw-peer-online" role="img" aria-label="Đang online" hidden></span></a>
                     <span class="cw-avatar cw-row-room-ic" id="cw-avatar-room" hidden aria-hidden="true">
                         <svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M16.2 5.8a3.2 3.2 0 0 1 0 5.4M17.5 19a6 6 0 0 0-1.6-4"/></svg>
@@ -526,6 +527,7 @@ $site_contact = editorial_contact($settings);
 <script defer src="<?= base_url('assets/site/js/message-recall.js') ?>?v=<?= filemtime(FCPATH.'assets/site/js/message-recall.js') ?>"></script>
 <link rel="stylesheet" href="<?= base_url('assets/site/css/message-reply.css') ?>?v=<?= filemtime(FCPATH.'assets/site/css/message-reply.css') ?>">
 <script defer src="<?= base_url('assets/site/js/message-reply.js') ?>?v=<?= filemtime(FCPATH.'assets/site/js/message-reply.js') ?>"></script>
+<script defer src="<?= base_url('assets/site/js/system-message-links.js') ?>?v=<?= filemtime(FCPATH.'assets/site/js/system-message-links.js') ?>"></script>
 <script defer src="<?= base_url('assets/site/js/app.js') ?>?v=<?= @filemtime(FCPATH.'assets/site/js/app.js') ?>" data-base="<?= e(rtrim(site_url(), '/') . '/') ?>"></script>
 <script defer src="<?= base_url('assets/site/js/member-feed.js') ?>?v=<?= @filemtime(FCPATH.'assets/site/js/member-feed.js') ?>"></script>
 <script defer src="<?= base_url('assets/site/js/date-select.js') ?>?v=<?= @filemtime(FCPATH.'assets/site/js/date-select.js') ?>"></script>

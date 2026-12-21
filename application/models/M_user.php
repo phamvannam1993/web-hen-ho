@@ -130,6 +130,12 @@ class M_user extends CI_Model
         }
     }
 
+    public function notification_bot_id()
+    {
+        $bot = require APPPATH . 'config/notification_bot.php';
+        return $this->signup_bot($bot['uuid'], $bot['slug'], $bot['name']);
+    }
+
     /** Tài khoản bot chỉ dùng để gửi tin hệ thống, ngoài danh sách khám phá. */
     private function signup_bot($uuid, $slug, $name)
     {
@@ -219,7 +225,7 @@ class M_user extends CI_Model
     {
         $pool = $this->db->select('id, avatar, gender, display_name, nickname, slug')
             ->from('users')->where('status', 'active')->where('deleted_at', null)
-            ->where('role', 'member')->where('avatar !=', '')
+            ->where($this->dieu_kien_ho_so_du('users'), null, false)->where('role', 'member')
             ->where('created_at <=', date('Y-m-d H:i:s', time() - 30 * 86400))
             ->order_by('created_at', 'ASC')->limit(60)->get()->result_array();
         shuffle($pool);
@@ -449,20 +455,14 @@ class M_user extends CI_Model
      */
     public function dieu_kien_ho_so_du($a = 'u')
     {
-        $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
-        $local = preg_match('/^(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?$/D', $host)
-            && in_array($_SERVER['REMOTE_ADDR'] ?? '', array('127.0.0.1', '::1'), true);
-        $dk = array("$a.birthday <= '" . date('Y-m-d', strtotime('-18 years')) . "'");
-        foreach (array('display_name', 'gender', 'birthday', 'province_id') as $c) {
-            $dk[] = "$a.$c IS NOT NULL";
-        }
-        $dk[] = "$a.display_name <> ''";
-        if (!$local) {
-            $dk[] = "$a.avatar IS NOT NULL";
-            $dk[] = "$a.avatar <> ''";
+        $dk = array("$a.status = 'active'", "$a.deleted_at IS NULL", "$a.profile_visible = 1",
+            "$a.birthday <= '" . date('Y-m-d', strtotime('-18 years')) . "'", "$a.province_id > 0");
+        foreach (array('display_name', 'gender', 'avatar') as $column) {
+            $dk[] = "TRIM(COALESCE($a.$column, '')) <> ''";
         }
         $dk[] = "EXISTS (SELECT 1 FROM user_preferences up WHERE up.user_id = $a.id
-                          AND up.seeking_gender IS NOT NULL AND up.purpose IS NOT NULL)";
+                          AND TRIM(COALESCE(up.seeking_gender, '')) <> ''
+                          AND TRIM(COALESCE(up.purpose, '')) <> '')";
         return implode(' AND ', $dk);
     }
 
@@ -926,6 +926,8 @@ class M_user extends CI_Model
         $count = 0; $lifetime = 0;
         try {
             $bots = require APPPATH . 'config/signup_bots.php';
+            $notice_bot = require APPPATH . 'config/notification_bot.php';
+            $bots[] = $notice_bot['uuid'];
             $users = $this->db->query(
                 'SELECT id,is_vip,vip_expired_at FROM users WHERE deleted_at IS NULL AND uuid NOT IN ? ORDER BY id FOR UPDATE',
                 array(array_values($bots))

@@ -2,6 +2,9 @@
 // Run: php -d extension=pdo_sqlite tests/chat_online_members.php
 define('BASEPATH', __DIR__);
 class MY_Controller {}
+class CI_Model {}
+require __DIR__ . '/../application/models/M_user.php';
+class OnlineLoader { function model($name) {} }
 require __DIR__ . '/../application/controllers/Ajax.php';
 function display_name($row) { return $row['nickname'] ?: $row['display_name']; }
 function avatar_url($avatar, $gender) { return $avatar ?: 'placeholder.svg'; }
@@ -32,26 +35,30 @@ class OnlineResult { private $rows; function __construct($rows) { $this->rows = 
 class OnlineInput { public $after = 0; function get($key) { return $this->after; } }
 class OnlineAuth { public $id = 1; function id() { return $this->id; } }
 class OnlineAjax extends Ajax {
-    public $db, $auth, $input;
-    function __construct() { $this->db = new OnlineDB(); $this->auth = new OnlineAuth(); $this->input = new OnlineInput(); }
+    public $db, $auth, $input, $load, $m_user;
+    function __construct() { $this->load = new OnlineLoader(); $this->m_user = new M_user(); $this->db = new OnlineDB(); $this->auth = new OnlineAuth(); $this->input = new OnlineInput(); }
     function json($data, $code = 200) { return $data; }
 }
 function verify_online($ok, $message) { if (!$ok) throw new Exception($message); }
 $controller = new OnlineAjax(); $pdo = $controller->db->pdo;
-$pdo->exec('CREATE TABLE users (id INTEGER, display_name TEXT, nickname TEXT, avatar TEXT, gender TEXT, slug TEXT, status TEXT, deleted_at TEXT, last_active_at TEXT, birthday TEXT, role TEXT, email TEXT); CREATE TABLE blocks (user_id INTEGER, blocked_id INTEGER)');
-$insert = $pdo->prepare('INSERT INTO users VALUES (?, ?, ?, NULL, ?, ?, ?, NULL, ?, ?, ?, ?)');
+$pdo->exec('CREATE TABLE users (id INTEGER, display_name TEXT, nickname TEXT, avatar TEXT, gender TEXT, slug TEXT, status TEXT, deleted_at TEXT, last_active_at TEXT, birthday TEXT, role TEXT, email TEXT, profile_visible INTEGER DEFAULT 1); CREATE TABLE blocks (user_id INTEGER, blocked_id INTEGER)');
+$insert = $pdo->prepare('INSERT INTO users VALUES (?, ?, ?, NULL, ?, ?, ?, NULL, ?, ?, ?, ?, 1)');
 for ($id = 1; $id <= 70; $id++) $insert->execute(array($id, 'Member ' . $id, '', 'female', 'member-' . $id, 'active', date('Y-m-d H:i:s'), '1990-01-01', 'member', 'PRIVATE_EMAIL'));
+$pdo->exec("ALTER TABLE users ADD COLUMN province_id INTEGER DEFAULT 1;
+    CREATE TABLE user_preferences(user_id INTEGER,seeking_gender TEXT,purpose TEXT);
+    INSERT INTO user_preferences SELECT id, 'all', 'hen_ho' FROM users;
+    UPDATE users SET avatar='avatar.jpg' WHERE id<>9");
 $pdo->exec("UPDATE users SET status = 'banned' WHERE id = 2; UPDATE users SET deleted_at = '2020-01-01' WHERE id = 3;
     UPDATE users SET birthday = '" . date('Y-m-d', strtotime('-17 years')) . "' WHERE id = 4;
     UPDATE users SET last_active_at = '2020-01-01' WHERE id = 5;
-    INSERT INTO blocks VALUES (1, 6), (7, 1)");
+    UPDATE users SET profile_visible = 0 WHERE id = 8; INSERT INTO blocks VALUES (1, 6), (7, 1)");
 $first = $controller->online_members(); $ids = array_column($first['members'], 'id');
 verify_online(count($ids) === 60 && $first['next'] !== null, 'Bounded first page with cursor');
-foreach (array(2, 3, 4, 5, 6, 7) as $id) verify_online(!in_array($id, $ids), 'Exclude unavailable/underage/blocked member ' . $id);
+foreach (array(2, 3, 4, 5, 6, 7, 8, 9) as $id) verify_online(!in_array($id, $ids), 'Exclude unavailable/underage/blocked member ' . $id);
 verify_online($first['members'][0]['mine'] === true, 'Mark current member');
 verify_online(strpos(json_encode($first), 'PRIVATE_EMAIL') === false, 'Do not expose private fields');
 $controller->input->after = $first['next']; $last = $controller->online_members();
-verify_online(count($last['members']) === 4 && $last['next'] === null, 'Remaining page returns all members without repeats');
+verify_online(count($last['members']) === 2 && $last['next'] === null, 'Remaining page returns all members without repeats');
 $controller->auth->id = null; $controller->input->after = 0;
 verify_online($controller->online_members()['ok'], 'Guests can view public presence');
 echo "PASS: chat presence privacy, five-minute activity, blocks and complete pagination.\n";

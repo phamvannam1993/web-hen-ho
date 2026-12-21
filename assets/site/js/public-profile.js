@@ -23,13 +23,45 @@
             event.preventDefault(); selectTab(tabs[next]); tabs[next].focus();
         });
     });
-    root.querySelector('[data-profile-share]').addEventListener('click', async function () {
+    // Keep one copy of personal details and actions when the layout changes.
+    var mobile = window.matchMedia('(max-width: 900px)');
+    var about = root.querySelector('#pp-about');
+    var mobileDetails = ['.pp-basic', '[data-report-user]'].map(function (selector) {
+        var node = root.querySelector(selector);
+        if (!node) return null;
+        var marker = document.createComment('profile desktop position');
+        node.before(marker);
+        return {node: node, marker: marker};
+    }).filter(Boolean);
+    function arrangeProfile() {
+        mobileDetails.forEach(function (item) {
+            if (mobile.matches) about.appendChild(item.node);
+            else item.marker.after(item.node);
+        });
+        if (mobile.matches) {
+            var basic = about.querySelector('.pp-basic');
+            if (basic) about.prepend(basic);
+        }
+    }
+    arrangeProfile();
+    mobile.addEventListener('change', arrangeProfile);
+    if (mobile.matches) selectTab(root.querySelector('[data-profile-tab="photos"]'));
+    var shareStatusTimer;
+    function showShareStatus(message) {
         var status = root.querySelector('[data-profile-share-status]');
+        window.clearTimeout(shareStatusTimer);
+        status.textContent = message;
+        status.classList.add('is-visible');
+        shareStatusTimer = window.setTimeout(function () {
+            status.classList.remove('is-visible');
+        }, 1800);
+    }
+    root.querySelector('[data-profile-share]').addEventListener('click', async function () {
         try {
             await navigator.clipboard.writeText(window.location.href);
-            status.textContent = 'Đã sao chép liên kết hồ sơ.';
+            showShareStatus('Đã sao chép liên kết hồ sơ');
         } catch (error) {
-            status.textContent = 'Bạn có thể sao chép liên kết trên thanh địa chỉ trình duyệt.';
+            showShareStatus('Không thể sao chép liên kết');
         }
     });
 }());

@@ -6,8 +6,9 @@ class M_profile_access extends CI_Model
     {
         if (!$owner || !empty($owner['deleted_at']) || ($owner['status'] !== 'active' && (int)$viewer !== (int)$owner['id'])) throw new RuntimeException('Hồ sơ không còn khả dụng.',404);
         if ((int)$viewer !== (int)$owner['id']) {
+            if (isset($owner['profile_visible']) && !(bool)$owner['profile_visible']) throw new RuntimeException('Hồ sơ đang ẩn.',404);
             $pref=$this->db->where('user_id',$owner['id'])->get('user_preferences')->row_array();
-            if (!$owner['avatar'] || !$owner['province_id'] || !$owner['birthday'] || $owner['birthday']>date('Y-m-d',strtotime('-18 years')) || !$pref || !$pref['seeking_gender'] || !$pref['purpose']) throw new RuntimeException('Hồ sơ đang ẩn hoặc chưa hoàn thiện.',404);
+            if (!trim((string)$owner['display_name']) || !trim((string)$owner['gender']) || !trim((string)$owner['avatar']) || !$owner['province_id'] || !$owner['birthday'] || $owner['birthday']>date('Y-m-d',strtotime('-18 years')) || !$pref || !trim((string)$pref['seeking_gender']) || !trim((string)$pref['purpose'])) throw new RuntimeException('Hồ sơ đang ẩn hoặc chưa hoàn thiện.',404);
         }
         if ($viewer && $this->db->query('SELECT 1 FROM blocks WHERE (user_id=? AND blocked_id=?) OR (user_id=? AND blocked_id=?) LIMIT 1',array($viewer,$owner['id'],$owner['id'],$viewer))->row_array()) throw new RuntimeException('Không thể xem hồ sơ này.',403);
     }
@@ -17,6 +18,7 @@ class M_profile_access extends CI_Model
     }
     public function can_detail($owner,$viewer)
     {
+        if ((int)$viewer !== (int)$owner['id'] && isset($owner['profile_visible']) && !(bool)$owner['profile_visible']) return false;
         if (!$viewer) return isset($owner['charge_enabled']) && !$owner['charge_enabled'];
         if ($viewer && super_admin_unlimited($this->db->where('id',$viewer)->get('users')->row_array(), 'coins')) return true;
         return $viewer && ((int)$owner['id']===(int)$viewer || !$owner['charge_enabled'] || $this->purchased($viewer,$owner['id']));

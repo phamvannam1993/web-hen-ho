@@ -25,30 +25,32 @@ function show_error($message, $code) { throw new RuntimeException($message, $cod
 function show_404() { throw new RuntimeException('Not found', 404); }
 function earnings_check($condition, $message) { if (!$condition) throw new RuntimeException($message); }
 require __DIR__ . '/../application/controllers/Account.php';
-$account = (new ReflectionClass('Account'))->newInstanceWithoutConstructor();
-$account->input = new EarningsInput(); $account->session = new EarningsSession();
-$account->auth = new EarningsAuth(); $account->db = new EarningsDb();
-foreach (array('1', '0', null) as $value) {
-    $account->input->values = array('earnings_token'=>'session-secret', 'charge_enabled'=>$value, 'user_id'=>99);
-    $account->earnings();
-    earnings_check(end($account->db->saved) === array('users', array('id', 7), array('charge_enabled'=>$value === '1' ? 1 : 0)), 'Only the authenticated member may change their own preference');
-    earnings_check($account->response === array('ok'=>true, 'enabled'=>$value === '1'), 'Response reports saved preference');
+foreach (array('earnings'=>'charge_enabled', 'visibility'=>'profile_visible') as $method=>$field) {
+    $account = (new ReflectionClass('Account'))->newInstanceWithoutConstructor();
+    $account->input = new EarningsInput(); $account->session = new EarningsSession();
+    $account->auth = new EarningsAuth(); $account->db = new EarningsDb();
+    foreach (array('1', '0', null) as $value) {
+        $account->input->values = array('earnings_token'=>'session-secret', $field=>$value, 'user_id'=>99);
+        $account->$method();
+        earnings_check(end($account->db->saved) === array('users', array('id', 7), array($field=>$value === '1' ? 1 : 0)), 'Only the authenticated member may change their own preference');
+        earnings_check($account->response === array('ok'=>true, 'enabled'=>$value === '1'), 'Response reports saved preference');
+    }
+    $before = count($account->db->saved);
+    foreach (array(
+        array('post', array($field=>'1'), 403),
+        array('post', array('earnings_token'=>'wrong', $field=>'1'), 403),
+        array('post', array('earnings_token'=>'session-secret', $field=>array('1')), 422),
+        array('get', array('earnings_token'=>'session-secret', $field=>'1'), 404),
+    ) as $case) {
+        $account->input->verb = $case[0]; $account->input->values = $case[1];
+        try { $account->$method(); throw new RuntimeException('Expected rejection'); }
+        catch (RuntimeException $e) { earnings_check($e->getCode() === $case[2], 'Reject invalid method, token or value'); }
+    }
+    earnings_check(count($account->db->saved) === $before, 'Rejected requests cannot change earnings');
+    $account->input->verb = 'post';
+    $account->input->values = array('earnings_token'=>'session-secret', $field=>'1');
+    $account->db->success = false;
+    try { $account->$method(); throw new RuntimeException('Expected save failure'); }
+    catch (RuntimeException $e) { earnings_check($e->getCode() === 503, 'Do not report success after a database failure'); }
 }
-$before = count($account->db->saved);
-foreach (array(
-    array('post', array('charge_enabled'=>'1'), 403),
-    array('post', array('earnings_token'=>'wrong', 'charge_enabled'=>'1'), 403),
-    array('post', array('earnings_token'=>'session-secret', 'charge_enabled'=>array('1')), 422),
-    array('get', array('earnings_token'=>'session-secret', 'charge_enabled'=>'1'), 404),
-) as $case) {
-    $account->input->verb = $case[0]; $account->input->values = $case[1];
-    try { $account->earnings(); throw new RuntimeException('Expected rejection'); }
-    catch (RuntimeException $e) { earnings_check($e->getCode() === $case[2], 'Reject invalid method, token or value'); }
-}
-earnings_check(count($account->db->saved) === $before, 'Rejected requests cannot change earnings');
-$account->input->verb = 'post';
-$account->input->values = array('earnings_token'=>'session-secret', 'charge_enabled'=>'1');
-$account->db->success = false;
-try { $account->earnings(); throw new RuntimeException('Expected save failure'); }
-catch (RuntimeException $e) { earnings_check($e->getCode() === 503, 'Do not report success after a database failure'); }
-echo "PASS: earnings on/off, owner isolation, CSRF, invalid inputs and failed saves.\n";
+echo "PASS: earnings and visibility on/off, owner isolation, CSRF, invalid inputs and failed saves.\n";

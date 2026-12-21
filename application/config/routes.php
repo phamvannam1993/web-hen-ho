@@ -184,6 +184,7 @@ $route['thanh-vien/(:any)']       = 'members/legacy_profile/$1';
 
 $route['tai-khoan']               = 'account/index';
 $route['tai-khoan/kiem-tien']     = 'account/earnings';
+$route['tai-khoan/hien-thi-ho-so'] = 'account/visibility';
 $route['tai-khoan/ho-so']         = 'account/profile';
 $route['tai-khoan/kiem-tra-email'] = 'account/check_profile_email';
 $route['tai-khoan/bat-dau']       = 'account/onboarding';

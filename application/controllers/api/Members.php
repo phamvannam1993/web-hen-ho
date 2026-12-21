@@ -181,11 +181,6 @@ class Members extends Api_Controller
             $anh[] = array('id' => (int) $p['id'], 'url' => base_url(ltrim($p['path'], '/')));
         }
 
-        $binh_luan = array();
-        foreach ($this->m_user_comment->for_profile($m['id']) as $c) {
-            $binh_luan[] = $this->binh_luan($c, $m['id']);
-        }
-
         return $this->ok(array(
             'profile'    => $this->ho_so_chi_tiet($m) + array(
                 'seeking'  => $pref['seeking_gender'] ?? null,
@@ -193,7 +188,7 @@ class Members extends Api_Controller
                 'cover'    => base_url(!empty($m['cover_image']) ? ltrim($m['cover_image'], '/') : 'assets/site/images/profile-cover.jpg'),
             ),
             'photos'     => $anh,
-            'comments'   => $binh_luan,
+            'comments'   => array(),
             'like_count' => $this->m_interaction->count_likes('user', $m['id']),
             'liked'      => $me_id ? $this->m_interaction->has_liked($me_id, 'user', $m['id']) : false,
             // Người này đã thích mình: nút đổi thành "Thích lại" như web
@@ -276,33 +271,11 @@ class Members extends Api_Controller
         catch (RuntimeException $e) { return $this->loi($e->getMessage(),$e->getCode() ?: 403); }
     }
 
-    /** POST /api/members/{id}/comment {content, parent_id} + ảnh "image" (multipart) */
+    /** Kept for old clients; profile comments are disabled. */
     public function comment($id = 0)
     {
-        if (!$this->can_auth() || !$this->can_xac_thuc('bình luận')) {
-            return;
-        }
-        $m = $this->tim($id);
-        if (!$m) {
-            return $this->loi('Không tìm thấy thành viên.', 404);
-        }
-        $content = trim(strip_tags((string) $this->body('content')));
-        $image   = $this->tai_anh('image', 'comments');
-        if ($content === '' && !$image) {
-            return $this->loi($this->loi_anh ?: 'Hãy nhập nội dung hoặc chọn ảnh để bình luận.', 422);
-        }
-        $cid = $this->m_user_comment->create($m['id'], $this->me['id'], $content,
-            $this->body('parent_id'), $image);
-
-        $row = $this->db->select('c.*, u.display_name, u.nickname, u.slug AS user_slug, u.avatar, u.gender')
-            ->from('user_comments c')->join('users u', 'u.id = c.user_id')
-            ->where('c.id', $cid)->get()->row_array();
-
-        return $this->ok(array(
-            'comment' => $row && $row['status'] === 'approved' ? $this->binh_luan($row, $m['id']) : null,
-            'message' => $row && $row['status'] === 'approved'
-                ? 'Đã gửi bình luận.' : 'Đã gửi bình luận, chờ ban quản trị duyệt.',
-        ), 201);
+        if (!$this->can_auth()) return;
+        return $this->loi('Bình luận hồ sơ đã được tắt.', 403);
     }
 
     /** POST /api/comments/{id}/delete — tác giả hoặc chủ trang được xoá. */
