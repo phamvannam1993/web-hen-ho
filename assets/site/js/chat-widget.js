@@ -723,6 +723,7 @@
     /** Mở một hội thoại riêng. */
     function conversationActions(button, info) {
         if (!button) return;
+        if (button.dataset.conversationId !== String(info.id)) button.disabled = false;
         var endpoint = base + 'ajax/tin-nhan/' + Number(info.id);
         button.dataset.conversationId = String(info.id);
         button.dataset.blockUrl = endpoint + '/chan'; button.dataset.deleteUrl = endpoint + '/xoa-hoi-thoai';

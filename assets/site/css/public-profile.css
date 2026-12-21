@@ -366,7 +366,7 @@
     .public-profile .pp-identity .profile-active { font-size: 11px; }
     .public-profile .pp-identity .pp-social-stats {
         grid-template-columns: repeat(3, max-content); justify-content: start;
-        width: 100%; gap: 4px clamp(12px, 4vw, 28px); margin: 4px 0 0; padding: 0;
+        width: max-content; gap: 4px clamp(36px, 11vw, 64px); margin: 4px 0 0; padding: 0;
         border: 0; color: var(--ink);
     }
     .public-profile .pp-identity .pp-social-stats > div { align-items: center; gap: 3px; text-align: center; }
