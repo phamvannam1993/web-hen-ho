@@ -151,10 +151,10 @@ body.has-guest-banner .site-footer { padding-bottom: 115px; margin-bottom: 0 !im
     position:relative; height:51px; padding:0;
     color:var(--tk-primary, #d1273f); font-weight:700;
 }
-/* One SVG paints the curved base and mask together, avoiding stacked layers. */
+/* Clubs artwork keeps its square aspect ratio and transparent background. */
 .site-mobile-nav-clubs-icon {
     position:absolute; top:-26px; left:50%; margin-left:-36px;
-    display:block; width:72px; height:76px;
+    display:block; width:72px; height:72px; object-fit:contain;
     border:0; background:transparent;
 }
 .site-mobile-nav a.site-mobile-nav-clubs:focus-visible {
