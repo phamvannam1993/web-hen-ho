@@ -133,7 +133,11 @@ class M_user extends CI_Model
     public function notification_bot_id()
     {
         $bot = require APPPATH . 'config/notification_bot.php';
-        return $this->signup_bot($bot['uuid'], $bot['slug'], $bot['name']);
+        $id = $this->signup_bot($bot['uuid'], $bot['slug'], $bot['name']);
+        $this->db->where('id', $id)->update('users', array(
+            'display_name' => $bot['name'], 'nickname' => null, 'status' => 'locked',
+        ));
+        return $id;
     }
 
     /** Tài khoản bot chỉ dùng để gửi tin hệ thống, ngoài danh sách khám phá. */

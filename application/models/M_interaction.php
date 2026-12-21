@@ -448,8 +448,8 @@ class M_interaction extends CI_Model
               AND NOT EXISTS (SELECT 1 FROM conversations existing
                 WHERE existing.user_low_id = LEAST(l.user_id, l.target_id)
                   AND existing.user_high_id = GREATEST(l.user_id, l.target_id))", array((int) $user_id));
-        return $this->db->query(
-            "SELECT c.*, u.id AS other_id, u.display_name, u.nickname, u.slug AS user_slug, u.avatar,
+        $rows = $this->db->query(
+            "SELECT c.*, u.id AS other_id, u.uuid, u.display_name, u.nickname, u.slug AS user_slug, u.avatar,
                     u.gender, u.last_active_at, " . $notification_select . " AS notifications_enabled, " . $calls_select . " AS calls_notifications_enabled,
                     CASE WHEN m.deleted_at IS NULL THEN m.content ELSE 'Tin nhắn đã được thu hồi' END AS last_content,
                     m.sender_id AS last_sender_id,
@@ -463,6 +463,16 @@ class M_interaction extends CI_Model
               ORDER BY c.last_message_at DESC, c.id DESC",
             array($user_id, $user_id, $user_id)
         )->result_array();
+        $bot = require APPPATH . 'config/notification_bot.php';
+        foreach ($rows as &$row) {
+            $row['is_notification_bot'] = ($row['uuid'] ?? '') === $bot['uuid'];
+            if ($row['is_notification_bot']) {
+                $row['display_name'] = $bot['name'];
+                $row['nickname'] = null;
+            }
+        }
+        unset($row);
+        return $rows;
     }
 
     public function conversation_cutoff($conversation_id, $user_id)
@@ -656,7 +666,7 @@ class M_interaction extends CI_Model
         }
         if ($this->is_blocked($sender_id, $receiver_id)) return 'Không thể gửi tin nhắn tới người dùng này.';
         $receiver = $this->db->where('id', $receiver_id)->where('deleted_at', null)->get('users')->row_array();
-        if ($receiver && $receiver['status'] === 'locked') {
+        if ($receiver) {
             $bot = require APPPATH . 'config/notification_bot.php';
             if (($receiver['uuid'] ?? '') === $bot['uuid']) {
                 return 'Đây là hộp thư thông báo. Chọn “Nhắn tin ngay” trong tin để trò chuyện với người đó.';

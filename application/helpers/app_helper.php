@@ -244,6 +244,9 @@ if (!function_exists('display_name')) {
      */
     function display_name($user)
     {
+        static $notice_bot;
+        if ($notice_bot === null) $notice_bot = require __DIR__ . '/../config/notification_bot.php';
+        if (($user['uuid'] ?? '') === $notice_bot['uuid']) return $notice_bot['name'];
         $nick = trim((string) ($user['nickname'] ?? ''));
         $ten  = $nick !== '' ? $nick : ($user['display_name'] ?? '');
 

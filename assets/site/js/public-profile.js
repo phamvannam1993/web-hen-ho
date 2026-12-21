@@ -2,6 +2,45 @@
     'use strict';
     var root = document.querySelector('[data-public-profile]');
     if (!root) return;
+    var profileName = root.querySelector('.profile-headline h1');
+    if (profileName) {
+        var nameFrame, nameWidth;
+        function fitProfileName() {
+            profileName.style.removeProperty('font-size');
+            var available = profileName.clientWidth;
+            if (!available) return;
+            var maximum = parseFloat(window.getComputedStyle(profileName).fontSize);
+            var range = document.createRange();
+            range.selectNodeContents(profileName);
+            if (range.getBoundingClientRect().width <= available) return;
+            var low = 1, high = maximum;
+            for (var step = 0; step < 12; step++) {
+                var size = (low + high) / 2;
+                profileName.style.fontSize = size + 'px';
+                if (range.getBoundingClientRect().width <= available) low = size;
+                else high = size;
+            }
+            profileName.style.fontSize = (Math.floor(low * 10) / 10) + 'px';
+        }
+        function scheduleNameFit() {
+            window.cancelAnimationFrame(nameFrame);
+            nameFrame = window.requestAnimationFrame(fitProfileName);
+        }
+        if (window.ResizeObserver) {
+            new ResizeObserver(function (entries) {
+                var width = entries[0].contentRect.width;
+                if (width === nameWidth) return;
+                nameWidth = width;
+                scheduleNameFit();
+            }).observe(profileName);
+        }
+        window.addEventListener('resize', scheduleNameFit);
+        if (document.fonts) {
+            document.fonts.ready.then(scheduleNameFit);
+            document.fonts.addEventListener('loadingdone', scheduleNameFit);
+        }
+        fitProfileName();
+    }
     var tabs = Array.from(root.querySelectorAll('[data-profile-tab]'));
     function selectTab(tab) {
         tabs.forEach(function (item) {

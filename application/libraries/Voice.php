@@ -75,6 +75,8 @@ class Voice
                 ->where('deleted_at', null)->where('status', 'active')
                 ->get('users')->row_array();
             if (!$user || !$this->verified($user)) return null;
+            $notice_bot = require APPPATH . 'config/notification_bot.php';
+            if (($user['uuid'] ?? '') === $notice_bot['uuid']) return null;
             $users[$id] = $user;
         }
         if ($ci->m_interaction->is_blocked($uid, $peer_id)) return null;

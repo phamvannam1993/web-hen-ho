@@ -100,3 +100,15 @@ $match=$interaction->toggle_like(1,'user',2);
 check_group($match['matched'] && notice_count()===$before+3 && $interaction->emailer->matches===1,'Like-back sends exactly two match summaries and preserves match email');
 check_group((int)$pdo->query('SELECT COUNT(*) FROM messages m JOIN conversations c ON c.id=m.conversation_id WHERE c.user_low_id=1 AND c.user_high_id=2')->fetchColumn()===0,'Bot never impersonates either person in their direct conversation');
 check_group(strpos($interaction->message_permission(1,(int)$bot['id']),'Nhắn tin ngay')!==false,'Bot inbox guides user to message the actual person');
+$pdo->prepare('UPDATE users SET display_name=?,nickname=?,status=? WHERE id=?')->execute(array('Old bot name','Old nickname','active',$bot['id']));
+check_group($interaction->message_permission(1,(int)$bot['id'])!==null, 'Bot rejects replies even if its status was accidentally changed');
+foreach (array('text','image') as $type) {
+    $before=notice_count();
+    $sent=$interaction->send_message(1,(int)$bot['id'],'Reply test',$type);
+    check_group(!$sent['ok'] && notice_count()===$before, 'Bot rejects '.$type.' writes without storing messages');
+}
+$users->notification_bot_id();
+$renamed=$pdo->query('SELECT * FROM users WHERE id='.(int)$bot['id'])->fetch(PDO::FETCH_ASSOC);
+check_group($renamed['display_name']==='Loa phường' && !$renamed['nickname'] && $renamed['status']==='locked', 'Existing bot is renamed in place and remains locked');
+$botRows=array_values(array_filter($interaction->conversations(1),function ($r) use ($bot) { return (int)$r['other_id']===(int)$bot['id']; }));
+check_group(count($botRows)===1 && $botRows[0]['is_notification_bot'] && $botRows[0]['display_name']==='Loa phường', 'Existing conversation history is preserved and marked read-only');

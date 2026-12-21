@@ -1392,11 +1392,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var body = document.getElementById('chat-body');
     var form = document.querySelector('.chat-form');
-    if (!body || !form) { return; }
+    if (!body || (!form && body.dataset.readOnly !== '1')) { return; }
 
     // suy ra đường dẫn gốc từ action của form (site_url) để chạy đúng cả khi
     // site nằm trong thư mục con, không giả định luôn là "/"
-    var base = form.action.replace(/ajax\/send-message.*$/, '');
+    var base = (form ? form.action : body.dataset.sendUrl).replace(/ajax\/send-message.*$/, '');
     var convId = body.getAttribute('data-conversation');
     if (!convId) { return; }
 
@@ -1406,7 +1406,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var hello = document.getElementById('chat-hello');
     var helloButton = document.getElementById('chat-hello-send');
     var sending = false;
-    var attachment = form.querySelector('input[type=file]');
+    var attachment = form && form.querySelector('input[type=file]');
     if (attachment) attachment.addEventListener('change',function () {
         if (attachment.files && attachment.files.length) form.requestSubmit();
     });
@@ -1543,6 +1543,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     setInterval(poll, 4000);
     scrollDown();
+    if (!form) return;
 
     /* Gửi tin chữ và ảnh bằng AJAX để giữ bản nháp nếu gửi lỗi. */
     form.addEventListener('submit', function (e) {

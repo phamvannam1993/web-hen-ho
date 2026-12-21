@@ -34,17 +34,19 @@
     var nativePopover = typeof menu.showPopover === 'function', selected = null;
     var generation = 0, states = new Map(), tokens = new Map(), expiryTimers=new Map();
     function label(button) {
+        var readOnly = button.dataset.readOnly === '1';
         if (profile) {
             historySearch.hidden = button.id !== 'cw-conversation-more' || !button.dataset.messageHistoryUrl;
             historySearch.dataset.messageHistory = historySearch.hidden ? '' : button.dataset.messageHistoryUrl;
-            profile.href = button.dataset.profileUrl || '#'; profile.hidden = !button.dataset.profileUrl;
+            profile.href = button.dataset.profileUrl || '#'; profile.hidden = readOnly || !button.dataset.profileUrl;
             addToGroup.dataset.igAddPeer = button.dataset.peerId || '';
             addToGroup.dataset.igPeerName = button.dataset.peerName || '';
             commonGroups.dataset.igCommon = button.dataset.peerId || '';
-            addToGroup.hidden = commonGroups.hidden = !button.dataset.peerId;
+            addToGroup.hidden = commonGroups.hidden = readOnly || !button.dataset.peerId;
         }
         blockLabel.textContent = button.dataset.blockedByMe === '1' ? 'Bỏ chặn người này' : 'Chặn người này';
         block.disabled = !button.dataset.blockUrl || button.disabled;
+        block.hidden = readOnly;
         var enabled = button.dataset.notificationsMuted !== '1' && button.dataset.notificationsEnabled !== '0';
         notificationLabel.textContent = enabled ? 'Tắt thông báo' : 'Bật thông báo';
         notifications.disabled = !button.dataset.notificationUrl || button.dataset.notificationBusy === '1';

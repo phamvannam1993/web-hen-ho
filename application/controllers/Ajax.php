@@ -171,6 +171,13 @@ class Ajax extends MY_Controller
         }
 
         $receiver = (int) $this->input->post('receiver_id');
+        $permission = $this->m_interaction->message_permission($this->auth->id(), $receiver);
+        if ($permission !== null) {
+            if ($this->input->is_ajax_request()) return $this->json(array('ok' => false, 'message' => $permission), 403);
+            set_flash('danger', $permission);
+            redirect('messenger');
+            return;
+        }
         $content  = trim((string) $this->input->post('content', true));
         $reply_to_id = $this->input->post('reply_to_id');
 
@@ -474,8 +481,9 @@ class Ajax extends MY_Controller
             $items[] = array(
                 'id'      => (int) $r['id'],
                 'user_id' => (int) $r['other_id'],
+                'read_only' => !empty($r['is_notification_bot']),
                 'blocked_by_me' => in_array((int) $r['other_id'], $blocked_ids, true),
-                'profile_url' => site_url('profile/' . $r['user_slug']),
+                'profile_url' => !empty($r['is_notification_bot']) ? null : site_url('profile/' . $r['user_slug']),
                 'name'    => display_name($r),
                 'avatar'  => avatar_url($r['avatar'], $r['gender']),
                 'online'  => (bool) is_online($r['last_active_at']),

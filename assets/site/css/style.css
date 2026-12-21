@@ -4065,6 +4065,7 @@ html.cw-page-locked .site-mobile-nav { bottom: var(--cw-keyboard-inset, 0px); }
     display: flex; align-items: center; gap: 8px; padding: 12px;
     border-top: 1px solid var(--tk-border); background: #fff; flex: 0 0 auto;
 }
+.cw-form[hidden] { display: none; }
 /* Nút đính kèm phải cao ngang ô nhập và nút gửi, không thì cụm dưới bị lệch */
 .cw-attach {
     flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; color: var(--tk-muted-fg);

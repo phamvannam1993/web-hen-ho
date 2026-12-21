@@ -608,7 +608,7 @@
         col.appendChild(meta);
 
         wrap.appendChild(col);
-        if (window.MessageReply && dang_mo && dang_mo.kind === 'chat' && !m.recalled) {
+        if (window.MessageReply && dang_mo && dang_mo.kind === 'chat' && !dang_mo.read_only && !m.recalled) {
             window.MessageReply.render(wrap,m.reply,bodyEl);
             var replyButton = document.createElement('button'); replyButton.type = 'button';
             replyButton.className = 'pm-widget-reply'; replyButton.textContent = 'Trả lời';
@@ -678,6 +678,8 @@
 
     /** Mở phòng chat chung. */
     function moPhong() {
+        formEl.hidden = false;
+        bodyEl.dataset.readOnly = '0';
         formEl.querySelectorAll('input:not([type="hidden"]), button').forEach(function (field) { field.disabled = isGuest; });
         delete bodyEl.dataset.pinUrl; delete bodyEl.dataset.recallUrl; delete bodyEl.dataset.conversation;
         var conversationMore = document.getElementById('cw-conversation-more');
@@ -729,6 +731,7 @@
         button.dataset.notificationsEnabled = info.notifications_enabled === false ? '0' : '1';
         button.dataset.notificationsMuted = info.notifications_enabled === false || info.calls_notifications_enabled === false ? '1' : '0';
         button.dataset.peerId = String(info.user_id || ''); button.dataset.peerName = info.name || '';
+        button.dataset.readOnly = info.read_only ? '1' : '0';
         button.dataset.profileUrl = info.profile_url || ''; button.hidden = false;
         button.dataset.messageHistoryUrl = endpoint + '/tim-kiem';
     }
@@ -739,7 +742,7 @@
             var callButton = document.getElementById(id);
             if (callButton) {
                 callButton.dataset.voiceCall = String(info.id);
-                callButton.hidden = !!info.blocked_by_me;
+                callButton.hidden = !!info.blocked_by_me || !!info.read_only;
             }
         });
         var profileUrl = info.profile_url || '';
@@ -767,12 +770,14 @@
         nameEl.textContent = info.name || '';
         setPeerActivity(info);
         if (receiver) { receiver.value = info.user_id || ''; }
-        formEl.querySelectorAll('input:not([type="hidden"]), button').forEach(function (field) { field.disabled = isGuest || !!info.blocked_by_me; });
+        formEl.hidden = !!info.read_only;
+        formEl.querySelectorAll('input:not([type="hidden"]), button').forEach(function (field) { field.disabled = isGuest || !!info.blocked_by_me || !!info.read_only; });
         if (inputEl) { inputEl.placeholder = info.blocked_by_me ? 'Bạn đã chặn người này. Hãy bỏ chặn để nhắn tin.' : 'Vui lòng nhập tin nhắn'; }
 
         moKhung();
         bodyEl.dataset.conversation = String(info.id);
-        bodyEl.dataset.pinUrl = base + 'ajax/tin-nhan/' + Number(info.id) + '/ghim';
+        bodyEl.dataset.readOnly = info.read_only ? '1' : '0';
+        bodyEl.dataset.pinUrl = info.read_only ? '' : base + 'ajax/tin-nhan/' + Number(info.id) + '/ghim';
         bodyEl.dataset.recallUrl = base + 'ajax/tin-nhan/' + Number(info.id) + '/thu-hoi';
         conversationActions(document.getElementById('cw-conversation-more'),info);
         root.dispatchEvent(new CustomEvent('cw:conversation-change'));
@@ -780,12 +785,18 @@
         bodyEl.textContent = '';
 
         batDauTai();
-        if (inputEl) { inputEl.focus(); }
+        if (inputEl && !info.read_only) { inputEl.focus(); }
     }
 
     function setPeerActivity(info) {
         statusEl.textContent = '';
         statusEl.classList.remove('is-online');
+        if (info.read_only) {
+            statusEl.textContent = 'Kênh thông báo';
+            var botOnlineDot = document.getElementById('cw-peer-online');
+            if (botOnlineDot) botOnlineDot.hidden = true;
+            return;
+        }
         var onlineDot = document.getElementById('cw-peer-online');
         if (onlineDot) onlineDot.hidden = !info.online;
     }
@@ -888,7 +899,7 @@
         }
         formEl.addEventListener('submit', function (e) {
             e.preventDefault();
-            if (!dang_mo || sending) { return; }
+            if (!dang_mo || dang_mo.read_only || sending) { return; }
 
             var text = (inputEl.value || '').trim();
             var coAnh = fileEl && fileEl.files && fileEl.files.length;

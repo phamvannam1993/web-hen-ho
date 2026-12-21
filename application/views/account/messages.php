@@ -12,6 +12,9 @@
  */
 $private_group_id = !$partner ? (int) ($private_group_id ?? 0) : 0;
 $dang_mo = (bool) $partner || $private_group_id > 0;
+$notice_bot = require APPPATH . 'config/notification_bot.php';
+$is_notice_bot = $partner && ($partner['uuid'] ?? '') === $notice_bot['uuid'];
+if ($is_notice_bot) $can_send = false;
 $chat_groups = array_values(array_filter($chat_groups ?? array(), function ($group) {
     return ($group['mode'] ?? '') === 'guest';
 }));
@@ -90,6 +93,7 @@ $chat_groups = array_values(array_filter($chat_groups ?? array(), function ($gro
                         </a>
                         <button class="tk-ms-conversation-more" type="button"
                                 data-conversation-id="<?= (int) $c['id'] ?>"
+                                data-read-only="<?= !empty($c['is_notification_bot']) ? '1' : '0' ?>"
                                 data-block-url="<?= e(site_url('ajax/tin-nhan/' . (int) $c['id'] . '/chan')) ?>"
                                 data-blocked-by-me="<?= in_array((int) $c['other_id'], $blocked_user_ids, true) ? '1' : '0' ?>"
                                 data-delete-url="<?= e(site_url('ajax/tin-nhan/' . (int) $c['id'] . '/xoa-hoi-thoai')) ?>"
@@ -128,7 +132,7 @@ $chat_groups = array_values(array_filter($chat_groups ?? array(), function ($gro
         <?php else: ?>
             <div class="tk-ms-head">
                 <a class="tk-btn tk-btn--ghost tk-btn--icon-sm tk-ms-back" href="<?= site_url('messenger') ?>" aria-label="Quay lại"><?= tk_icon('chevron-left') ?></a>
-                <a class="tk-ms-head__who" href="<?= site_url('profile/' . ($partner['slug'] ?: $partner['id'])) ?>">
+                <a class="tk-ms-head__who"<?= !$is_notice_bot ? ' href="' . e(site_url('profile/' . ($partner['slug'] ?: $partner['id']))) . '"' : '' ?>>
                     <span class="tk-ms-item__b">
                         <span class="tk-ms-head__n"><?= e(display_name($partner)) ?></span>
                     </span>
@@ -146,14 +150,14 @@ $chat_groups = array_values(array_filter($chat_groups ?? array(), function ($gro
                 <details class="tk-ms-more">
                     <summary aria-label="Tùy chọn hội thoại" title="Tùy chọn hội thoại"><span aria-hidden="true">⋯</span></summary>
                     <div class="tk-ms-more-menu">
-                        <a href="<?= e(site_url('profile/' . ($partner['slug'] ?: $partner['id']))) ?>">
+                        <?php if (!$is_notice_bot): ?><a href="<?= e(site_url('profile/' . ($partner['slug'] ?: $partner['id']))) ?>">
                             <?= tk_icon('user') ?><span>Xem hồ sơ</span>
-                        </a>
+                        </a><?php endif; ?>
                         <button type="button"
                                 data-message-history="<?= e(site_url('ajax/tin-nhan/' . (int) $conversation_id . '/tim-kiem')) ?>">
                             <?= tk_icon('search') ?><span>Tìm tin nhắn cũ</span>
                         </button>
-                        <button type="button" data-ig-add-peer="<?= (int) $partner['id'] ?>" data-ig-peer-name="<?= e(display_name($partner)) ?>">Thêm vào nhóm</button>
+                        <?php if (!$is_notice_bot): ?><button type="button" data-ig-add-peer="<?= (int) $partner['id'] ?>" data-ig-peer-name="<?= e(display_name($partner)) ?>">Thêm vào nhóm</button>
                         <button type="button" data-ig-common="<?= (int) $partner['id'] ?>">Xem nhóm chung</button>
                         <form method="post" action="<?= e(site_url('ajax/tin-nhan/' . (int) $conversation_id . '/chan')) ?>">
                             <input type="hidden" name="action_token" value="<?= e($message_action_token) ?>">
@@ -161,20 +165,22 @@ $chat_groups = array_values(array_filter($chat_groups ?? array(), function ($gro
                             <button type="submit" data-confirm="<?= $blocked_by_me ? 'Bỏ chặn người này ở phía bạn?' : 'Chặn người này? Hai bạn sẽ không thể nhắn tin và xem hồ sơ của nhau.' ?>">
                                 <?= tk_icon('shield-alert') ?><span><?= $blocked_by_me ? 'Bỏ chặn người này' : 'Chặn người này' ?></span>
                             </button>
-                        </form>
+                        </form><?php endif; ?>
                     </div>
                 </details>
             </div>
 
             <div class="tk-ms-body" id="chat-body"
-                 data-pin-url="<?= e(site_url('ajax/tin-nhan/' . (int) $conversation_id . '/ghim')) ?>"
+                 data-send-url="<?= e(site_url('ajax/send-message')) ?>"
+                 data-read-only="<?= $is_notice_bot ? '1' : '0' ?>"
+                 data-pin-url="<?= $is_notice_bot ? '' : e(site_url('ajax/tin-nhan/' . (int) $conversation_id . '/ghim')) ?>"
                  data-recall-url="<?= e(site_url('ajax/tin-nhan/' . (int) $conversation_id . '/thu-hoi')) ?>"
                  data-peer-avatar="<?= e(avatar_url($partner['avatar'] ?? null, $partner['gender'] ?? 'other')) ?>"
                  data-conversation="<?= (int) $conversation_id ?>"
                  data-last-id="<?= $messages ? (int) end($messages)['id'] : 0 ?>">
-                <div class="tk-ms-safe">
+                <?php if (!$is_notice_bot): ?><div class="tk-ms-safe">
                     <span class="tk-pill tk-pill--warning"><?= tk_icon('shield-alert') ?>Không chuyển tiền cho người lạ và hạn chế chia sẻ thông tin cá nhân.</span>
-                </div>
+                </div><?php endif; ?>
                 <?php if (empty($messages) && $can_send): ?>
                     <div class="tk-ms-hello" id="chat-hello">
                         <span class="tk-ms-hello__icon" aria-hidden="true">👋</span>
@@ -216,13 +222,13 @@ $chat_groups = array_values(array_filter($chat_groups ?? array(), function ($gro
                 <?php endforeach; ?>
             </div>
 
-            <?php if (!$can_send): ?>
+            <?php if (!$can_send && !$is_notice_bot): ?>
                 <div class="tk-ms-locked">
                     <div class="tk-alert tk-alert--warning">
                         <?= e($send_error ?: 'Hiện không thể gửi tin nhắn tới thành viên này.') ?>
                     </div>
                 </div>
-            <?php else: ?>
+            <?php elseif ($can_send): ?>
                 <p class="tk-ms-seen" id="chat-seen"></p>
                 <form class="chat-form tk-ms-form" method="post" enctype="multipart/form-data"
                       action="<?= site_url('ajax/send-message') ?>">

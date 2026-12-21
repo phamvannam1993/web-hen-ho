@@ -86,6 +86,7 @@ $pp_icon = function ($name) {
     <?php endif; ?>
 </div>
                 <div class="profile-headline">
+                    <div class="profile-summary">
                     <h1><?= e(display_name($m)) ?></h1>
                     <p class="profile-tags">
                         <?php // Temporary display placeholder until profile IDs are implemented. ?>
@@ -97,6 +98,7 @@ $pp_icon = function ($name) {
                         <div><dt>Đã thích</dt><dd><?= number_format($my_liked_count) ?></dd></div>
                         <div><dt>Thân mật</dt><dd><?= number_format($viewer_count) ?></dd></div>
                     </dl>
+                    </div>
 
                     <?php if (!$is_me): ?>
                         <div class="profile-actions <?= $user ? 'profile-actions--connect' : '' ?>">

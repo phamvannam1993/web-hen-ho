@@ -55,7 +55,7 @@
 .public-profile .profile-photo img { width: 96px; height: 96px; border: 4px solid #fff; box-shadow: none; }
 .public-profile .profile-photo .dot-online { width: 20px; height: 20px; right: 8%; bottom: 8%; border: 3px solid var(--card); background: #31a24c; border-radius: 50%; box-sizing: border-box; }
 .public-profile .profile-headline { flex: auto; width: 100%; min-width: 0; }
-.public-profile .profile-headline h1 { font-size: 18px; margin: 12px 0 6px; overflow-wrap: anywhere; }
+.public-profile .profile-headline h1 { font-size: 18px; margin: 12px 0 6px; white-space: nowrap; overflow: hidden; }
 .public-profile .pp-rank { display:inline-block; padding:3px 9px; border-radius:999px; background:#fff0f4; color:#ab234c; font-size:12px; font-weight:600; }
 .public-profile .profile-tags { justify-content: center; align-items: center; gap: 0; margin: 4px 0 0; }
 .public-profile .profile-tags span { font-size: 12px; padding: 0; border: 0; background: transparent; color: var(--muted); border-radius: 0; }
@@ -323,7 +323,7 @@
         margin: 0; padding: 12px 16px 16px; text-align: left;
     }
     .public-profile .pp-identity .profile-photo {
-        grid-column: 1; grid-row: 1 / 4; justify-self: center;
+        grid-column: 1; grid-row: 1; justify-self: center;
         box-sizing: border-box; width: 96px; height: 96px; aspect-ratio: 1;
         margin: 0; flex: none; padding: 2px; border: 0; border-radius: 5px;
         background: var(--pink); box-shadow: none;
@@ -349,11 +349,15 @@
         width: 16px; height: 16px; right: 4px; bottom: 4px; border: 2px solid #fff;
     }
     .public-profile .pp-identity .profile-headline { display: contents; }
-    .public-profile .pp-identity .profile-headline > :is(h1, .pp-rank, .profile-tags, .profile-active) {
-        grid-column: 2; min-width: 0; margin: 0;
+    .public-profile .pp-identity .profile-summary {
+        grid-column: 2; grid-row: 1; align-self: center; min-width: 0;
+        display: flex; flex-direction: column; gap: 4px; text-align: left;
+    }
+    .public-profile .pp-identity .profile-summary > :is(h1, .profile-tags) {
+        min-width: 0; margin: 0;
     }
     .public-profile .pp-identity .profile-headline h1 {
-        align-self: end; font-size: 21px; line-height: 1.3; color: var(--ink);
+        align-self: stretch; font-size: 21px; line-height: 1.3; color: var(--ink);
     }
     .public-profile .pp-identity .pp-rank { justify-self: start; font-size: 10px; background: var(--pp-secondary); color: var(--pink-dark); }
     .public-profile .pp-identity .profile-tags { justify-content: flex-start; flex-wrap: wrap; }
@@ -361,8 +365,8 @@
     .public-profile .pp-identity .profile-active { color: var(--muted); }
     .public-profile .pp-identity .profile-active { font-size: 11px; }
     .public-profile .pp-identity .pp-social-stats {
-        grid-column: 2; grid-row: 3; align-self: start;
-        width: 100%; gap: 4px; margin: 2px 0 0; padding: 0;
+        grid-template-columns: repeat(3, max-content); justify-content: start;
+        width: 100%; gap: 4px clamp(12px, 4vw, 28px); margin: 4px 0 0; padding: 0;
         border: 0; color: var(--ink);
     }
     .public-profile .pp-identity .pp-social-stats > div { align-items: center; gap: 3px; text-align: center; }

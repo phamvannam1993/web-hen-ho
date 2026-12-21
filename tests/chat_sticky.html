@@ -28,7 +28,7 @@
 </div>
 <pre id="result" data-status="running">RUNNING</pre>
 <script>
-var errors=[],requests=[],modal,pinned=null,muted=false,blocked=false,deleted=false,groupText='',holdPin=false,pendingPin,peerLastAt='2026-12-10 12:00:00';
+var errors=[],requests=[],modal,pinned=null,muted=false,blocked=false,deleted=false,noticeMode=false,groupText='',holdPin=false,pendingPin,peerLastAt='2026-12-10 12:00:00';
 if (location.search.includes('fallback')) Object.defineProperty(HTMLElement.prototype,'showPopover',{configurable:true,value:undefined});
 if (location.search.includes('no-native-dialog')) {
  Object.defineProperty(HTMLDialogElement.prototype,'showModal',{configurable:true,value:undefined});
@@ -42,7 +42,7 @@ var messages=[{id:1,mine:true,type:'text',content:'Hello',time:'12:00'},{id:2,mi
 function response(data){return Promise.resolve({ok:true,json:()=>Promise.resolve(Object.assign({ok:true},data))})}
 window.fetch=function(url,options){options=options||{};var u=new URL(url),p=u.pathname,post=options.method==='POST';requests.push({p,post,body:options.body});
  if(post&&options.body.get('action_token')!=='fixture-token')throw Error('Missing action token');
- if(p.endsWith('/hoi-thoai'))return response({items:deleted?[]:[{id:9,user_id:2,name:'Peer',avatar:'',profile_url:'#profile',last:'Reply',last_at:peerLastAt,online:true,unread:0,blocked_by_me:blocked}],unread:0});
+ if(p.endsWith('/hoi-thoai'))return response({items:(deleted?[]:[{id:9,user_id:2,name:'Peer',avatar:'',profile_url:'#profile',last:'Reply',last_at:peerLastAt,online:true,unread:0,blocked_by_me:blocked}]).concat(noticeMode?[{id:10,user_id:3,name:'Loa phường',read_only:true,avatar:'',profile_url:null,last:'Thông báo mới',unread:1}]:[]),unread:0});
  if(p.includes('/nhom-panel/'))return Promise.resolve({ok:true,text:async()=>'<header class="cg-header"><div class="cg-header-who"><a class="cg-groups-back">Back</a><b>Clubs</b></div><button>⋯</button></header>'});
  if(p.endsWith('/sticky'))return response({groups:[{id:3,name:'Clubs',url:'#clubs',avatar:'',last_at:'2026-12-10 12:03:00'}]});
  if(p.endsWith('/phong-chat')&&u.searchParams.get('only')==='online')return response({online:0,last_at:'2026-12-10 12:01:00'});
@@ -165,6 +165,21 @@ window.fetch=function(url,options){options=options||{};var u=new URL(url),p=u.pa
   check(!document.querySelector('.cg-widget-panel')&&!document.getElementById('chat-widget').classList.contains('is-chat'),'Clubs header back closes the group and returns to the list');
   document.getElementById('cw-back').click();
   check(document.getElementById('cw-panel').hidden&&document.activeElement===document.getElementById('cw-bubble'),'Back from the list closes sticky');
+  noticeMode=true;deleted=false;blocked=false;
+  ['cw-voice','cw-video'].forEach(function(id){var button=document.createElement('button');button.id=id;document.querySelector('.cw-head').append(button)});
+  document.getElementById('cw-bubble').click();await until(()=>document.querySelector('#cw-list [data-conv="10"]'));
+  document.querySelector('#cw-list [data-conv="10"]').click();await tick();
+  check(document.getElementById('cw-name').textContent==='Loa phường','Notification bot has its new name');
+  check(document.getElementById('cw-form').hidden&&document.getElementById('cw-input').disabled,'Notification bot has no composer or attachment controls');
+  check(document.getElementById('cw-voice').hidden&&document.getElementById('cw-video').hidden,'Notification bot hides audio and video calling');
+  check(!document.getElementById('cw-avatar-link').hasAttribute('href')&&!document.getElementById('cw-profile-link').hasAttribute('href'),'Bot identity does not link to a dating profile');
+  check(!document.querySelector('#cw-body .pm-widget-reply')&&!document.getElementById('cw-body').dataset.pinUrl,'Bot notices have no reply or pin actions');
+  header().click();await tick();
+  check(document.querySelector('.conversation-delete-menu [data-ig-add-peer]').hidden&&document.querySelector('.conversation-delete-menu [data-ig-common]').hidden&&document.querySelector('.conversation-delete-menu [data-action="block"]').hidden,'Bot menu hides social interactions');
+  check(!document.querySelector('.conversation-delete-menu [data-action="notifications"]').hidden,'Bot notification settings remain available');
+  header().click();document.querySelector('#cw-convo [data-cw-chat-back]').click();
+  await until(()=>document.querySelector('#cw-list [data-conv="9"]'));document.querySelector('#cw-list [data-conv="9"]').click();await tick();
+  check(!document.getElementById('cw-form').hidden&&!document.getElementById('cw-input').disabled&&!document.getElementById('cw-video').hidden,'Normal messaging and calls restore after leaving the bot');
   check(errors.length===0,'No browser errors: '+errors.join(';'));
   result.dataset.status='pass';result.textContent='PASS: '+count+' sticky assertions; message menus, pin/recall/reply, mute/unmute, deletion/block confirmation, private groups and room isolation.';
  }catch(error){result.dataset.status='fail';result.textContent='FAIL after '+count+' assertions: '+error.stack+'; errors='+errors.join(';')}
