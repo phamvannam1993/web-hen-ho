@@ -687,8 +687,9 @@
             var request = ++inboxRequest;
             privatePane.hidden = true; inboxGroupPane.hidden = false;
             inbox.classList.add('is-open'); link.classList.add('is-active');
-            var back = node('button', 'cg-widget-back', '←');
+            var back = node('button', 'cg-widget-back');
             back.type = 'button'; back.setAttribute('aria-label', 'Về danh sách tin nhắn');
+            back.innerHTML = '<svg class="tk-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
             back.onclick = closeInboxGroup;
             var content = node('div', 'cg-widget-content', 'Đang tải nhóm…');
             inboxGroupPane.append(back, content);

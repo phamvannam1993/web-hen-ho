@@ -2,6 +2,8 @@
 .cw-private-group-pane[hidden] { display:none; }
 .cw-private-group-pane .ig-chat { height:100%; }
 .ig-head { display:flex; align-items:center; gap:8px; }
+.ig-head .ig-back { display:grid; place-items:center; flex:0 0 36px; box-sizing:border-box; width:36px; height:36px; padding:0; border:0; border-radius:0; background:transparent; }
+.ig-head .ig-back .tk-ic { width:20px; height:20px; stroke-width:2; }
 .ig-more-groups,.ig-head button,.ig-button,.ig-older,.ig-form button,.ig-dialog button { padding:8px 10px; border:1px solid #eadce1; border-radius:8px; background:#fff0f5; color:var(--pink,#d1273f); font:inherit; font-size:12px; cursor:pointer; text-decoration:none; }
 .ig-chat [hidden],.ig-dialog [hidden] { display:none; }
 .ig-groups { padding:0; margin:8px 0; list-style:none; }

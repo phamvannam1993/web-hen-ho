@@ -88,7 +88,8 @@ $pp_icon = function ($name) {
                 <div class="profile-headline">
                     <h1><?= e(display_name($m)) ?></h1>
                     <p class="profile-tags">
-                        <?php if (member_has_vip($m)): ?><span class="tag-vip">VIP</span><?php endif; ?>
+                        <?php // Temporary display placeholder until profile IDs are implemented. ?>
+                        <span class="pp-id">ID: 123456</span>
                         <?php if ($m['kyc_status'] === 'verified'): ?><span class="tag-verified">Đã xác minh</span><?php endif; ?>
                     </p>
                     <dl class="pp-social-stats" aria-label="Thống kê kết nối">

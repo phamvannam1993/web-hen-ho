@@ -378,6 +378,8 @@ body.is-group-chat-page { height:100dvh; overflow:hidden; overscroll-behavior:no
 .is-group-chat-page :is(.cg-info,.cg-pin) { overscroll-behavior:contain; }
 
 .cg-groups-back { display:none; }
+.cg-groups-back .cg-icon,
+.cg-widget-back .tk-ic { width:20px; height:20px; stroke-width:2; }
 .is-group-chat-page .cg-page .cg-groups-back { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; width:36px; height:36px; border:1px solid var(--cg-border); border-radius:50%; background:var(--cg-soft); color:var(--cg-brand); text-decoration:none; }
 .is-group-chat-page .cg-page .cg-groups-back:hover { background:#f7dce6; color:var(--cg-hover); }
 @media (max-width:900px) {

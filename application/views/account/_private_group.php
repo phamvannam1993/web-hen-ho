@@ -4,7 +4,7 @@
         <?php if (!empty($sticky_group)): ?>
             <button type="button" class="cw-chat-back" data-cw-chat-back aria-label="Về danh sách tin nhắn"><?= tk_icon('chevron-left') ?></button>
         <?php else: ?>
-            <a href="<?= e(site_url('messenger')) ?>" class="ig-button" aria-label="Về danh sách tin nhắn">‹</a>
+            <a href="<?= e(site_url('messenger')) ?>" class="ig-button ig-back" aria-label="Về danh sách tin nhắn"><?= tk_icon('chevron-left') ?></a>
         <?php endif; ?>
         <img class="ig-group-avatar" src="<?= e(base_url('assets/images/group-default.jpg')) ?>" alt="" width="40" height="40">
         <div class="ig-title"><h2 data-ig-name>Đang tải nhóm…</h2><span data-ig-count></span></div>
