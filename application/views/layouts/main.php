@@ -375,7 +375,7 @@ $site_contact = editorial_contact($settings);
 
     <div class="cw-panel" id="cw-panel" hidden>
         <header class="cw-side-head">
-            <button type="button" class="cw-back" id="cw-back" aria-label="Quay lại"><?= tk_icon('arrow-left') ?></button>
+            <button type="button" class="cw-back" id="cw-back" aria-label="Quay lại"><?= tk_icon('chevron-left') ?></button>
             <div class="cw-search">
                 <?= tk_icon('search') ?>
                 <input type="text" id="cw-search" placeholder="Tìm kiếm" autocomplete="off" aria-label="Tìm cuộc trò chuyện">
@@ -445,7 +445,7 @@ $site_contact = editorial_contact($settings);
 
             <div class="cw-convo" id="cw-convo" hidden>
                 <header class="cw-head">
-                    <button type="button" class="cw-chat-back" data-cw-chat-back aria-label="Về danh sách tin nhắn"><?= tk_icon('arrow-left') ?></button>
+                    <button type="button" class="cw-chat-back" data-cw-chat-back aria-label="Về danh sách tin nhắn"><?= tk_icon('chevron-left') ?></button>
                     <a id="cw-avatar-link" class="cw-profile-avatar" hidden aria-label="Xem trang cá nhân"><img class="cw-avatar" id="cw-avatar" alt="" hidden><span id="cw-peer-online" class="cw-peer-online" role="img" aria-label="Đang online" hidden></span></a>
                     <span class="cw-avatar cw-row-room-ic" id="cw-avatar-room" hidden aria-hidden="true">
                         <svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M16.2 5.8a3.2 3.2 0 0 1 0 5.4M17.5 19a6 6 0 0 0-1.6-4"/></svg>

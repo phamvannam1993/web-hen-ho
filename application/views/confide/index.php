@@ -42,7 +42,7 @@ $link = function ($key, $value) use ($base_url) {
     <?php if (empty($members)): ?>
         <p class="empty">Chưa có ai trong mục này.
             <a href="<?= site_url('tam-su') ?>">Xem tất cả</a> hoặc
-            <a href="<?= site_url('thanh-vien') ?>">duyệt toàn bộ thành viên</a>.</p>
+            <a href="<?= site_url('hen-ho') ?>">duyệt toàn bộ thành viên</a>.</p>
     <?php else: ?>
         <div class="confide-grid">
             <?php foreach ($members as $m): ?>

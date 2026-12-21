@@ -311,6 +311,10 @@ class M_user extends CI_Model
         if ($this->auth->check()) {
             $viewer = (int) $this->auth->id();
             $this->db->where('u.id !=', $viewer);
+            if (!empty($f['exclude_passed'])) {
+                $this->db->where("NOT EXISTS (SELECT 1 FROM user_passes browse_pass
+                    WHERE browse_pass.user_id = $viewer AND browse_pass.passed_id = u.id)", null, false);
+            }
             $this->db->where("NOT EXISTS (SELECT 1 FROM likes browse_like
                 WHERE browse_like.user_id = $viewer AND browse_like.target_type = 'user'
                   AND browse_like.target_id = u.id)", null, false);

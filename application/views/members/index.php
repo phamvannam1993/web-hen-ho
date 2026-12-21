@@ -272,7 +272,7 @@ $with = function ($key, $value) use ($base_url) {
             <?php if (empty($members)): ?>
                 <p class="empty">Không tìm thấy thành viên phù hợp<?= !empty($keyword) ? ' với từ khoá "' . e($keyword) . '"' : '' ?>.
                     Thử bỏ bớt điều kiện lọc<?= $province ? ' hoặc <a href="' . site_url('khu-vuc') . '">chọn khu vực khác</a>' : '' ?>
-                    hoặc <a href="<?= site_url('thanh-vien') ?>">xem toàn bộ thành viên</a>.</p>
+                    hoặc <a href="<?= site_url('hen-ho') ?>">xem toàn bộ thành viên</a>.</p>
             <?php else: ?>
                 <div class="member-grid <?= $view_mode === 'list' ? 'is-list' : '' ?>">
                     <script>

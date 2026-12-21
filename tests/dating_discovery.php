@@ -1,6 +1,7 @@
 <?php
 // Run: php tests/dating_discovery.php
 define('BASEPATH', __DIR__);
+define('APPPATH', dirname(__DIR__) . '/application/');
 class MY_Controller {
     public $data, $input, $session, $m_user, $rendered, $db;
     public function render($view, $data) { $this->rendered = $data; }
@@ -81,22 +82,21 @@ check_discovery(substr_count($html, '<h1>') === 1, 'Discovery has exactly one H1
 check_discovery(strpos($html, 'id="dating-location"') !== false, 'Location button is rendered for guests');
 echo "PASS: discovery filters, count consistency, age normalization, province radius, heading and guest location expiry.\n";
 
-$controller->data['user'] = array('id'=>7,'province_id'=>1);
+function redirect($uri, $method = 'auto', $code = null) {
+    $GLOBALS['directory_redirect'] = array($uri, $method, $code);
+}
 $controller->input->query = array();
 $controller->members();
-check_discovery($controller->rendered['directory_mode'] && $controller->rendered['base_url'] === 'thanh-vien', 'Directory keeps its own base URL and does not redirect by gender preference');
-$controller->input->query = array('gender'=>'female','q'=>' Trang ','sort'=>'listened','has_children'=>'0','height_min'=>'150','interests'=>array('2','3','0'));
+check_discovery($GLOBALS['directory_redirect'] === array('hen-ho', 'location', 301), 'Old member directory permanently redirects to dating');
+$controller->input->query = array('gender'=>'female', 'q'=>'Trang', 'interests'=>array(2,3));
 $controller->members(2);
-$directory = $controller->rendered;
-check_discovery($directory['filters']['keyword'] === 'Trang' && $directory['filters']['gender'] === 'female', 'Directory preserves name and gender filters');
-check_discovery($directory['sort'] === 'listened' && $directory['filters']['has_children'] === '0'
-    && $directory['filters']['height_min'] === '150' && $directory['filters']['interests'] === array(2,3), 'Existing directory filters and sorting remain supported');
-check_discovery($directory['filters'] === $controller->m_user->count_filters, 'Directory count and results share filters');
-$html = $view->render($directory);
-check_discovery(strpos($html,'community-page-banner')!==false && strpos($html,'member-banner.jpg')!==false, 'Directory retains the top banner');
-check_discovery(strpos($html,'Khám phá các thành viên')===false, 'Directory omits the extra heading');
-check_discovery(strpos($html,'<form')===false && strpos($html,'dating-location.js')===false, 'Directory omits search/filter controls and their script');
+check_discovery($GLOBALS['directory_redirect'] === array('hen-ho/trang/2?' . http_build_query($controller->input->query), 'location', 301), 'Old pagination preserves page and query filters');
+$controller->input->query = array();
+$controller->members(-5);
+check_discovery($GLOBALS['directory_redirect'][0] === 'hen-ho', 'Invalid old page falls back to dating root');
+$controller->index();
+check_discovery(!empty($controller->rendered['filters']['exclude_passed']), 'Dating hides passed profiles on every visit');
 $route = array(); require __DIR__.'/../application/config/routes.php';
 check_discovery($route['thanh-vien']==='dating/members' && $route['thanh-vien/trang/(:num)']==='dating/members/$1'
-    && $route['thanh-vien/(:any)']==='members/legacy_profile/$1','Directory pagination switches together while legacy profile URLs remain intact');
-echo "PASS: member directory uses the shared discovery UI, keeps routes, filters, pagination and location handling.\n";
+    && $route['thanh-vien/(:any)']==='members/legacy_profile/$1','Old directory routes reach redirects while shared profile URLs remain intact');
+echo "PASS: old member directory redirects permanently, pagination and filters survive, profile links remain intact.\n";

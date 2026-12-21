@@ -96,6 +96,13 @@
 .dating-page .pcard-gender .ic { width: 14px; height: 14px; }
 .dating-page .pcard-bio, .dating-page .pcard-chips { display: none; }
 .dating-page .pcard-actions { display: none; }
+.dating-page .pcard:has(> .pcard-dismiss) { position:relative; }
+.dating-page .pcard:has(> .pcard-dismiss) .pcard-body { padding-right:36px; }
+.dating-page .pcard-dismiss { position:absolute; top:5px; right:5px; z-index:3; display:grid; place-items:center; width:36px; height:36px; padding:8px; border:0; border-radius:5px; background:transparent; color:#827681; cursor:pointer; }
+.dating-page .pcard-dismiss .ic { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+.dating-page .pcard-dismiss:hover { color:#b21f4b; background:#fff0f4; }
+.dating-page .pcard-dismiss:focus-visible { outline:2px solid #b21f4b; outline-offset:1px; }
+.dating-page .pcard-dismiss:disabled { opacity:.45; cursor:wait; }
 .container.dating-page .member-grid .pcard-facts { display:none; }
 .dating-page .pcard-facts > span { display: inline-flex; align-items: center; max-width: 100%; padding: 6px 10px; border-radius: 12px; background: #f1f3f5; color: #626973; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
 /* Keep the introduction short so discovery results start above the fold. */

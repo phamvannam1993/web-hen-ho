@@ -17,6 +17,7 @@ $pp_icon = function ($name) {
         'sparkles' => '<path d="m12 3 2.7 6.3L21 12l-6.3 2.7L12 21l-2.7-6.3L3 12l6.3-2.7L12 3ZM5 3v4M3 5h4m12 12v4m-2-2h4"/>',
         'pin' => '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
         'share' => '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>',
+        'flag' => '<path d="M5 21V4m0 0c5-4 9 4 14 0v10c-5 4-9-4-14 0"/>',
     );
     return '<svg class="pp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($paths[$name] ?? $paths['user']) . '</svg>';
 };
@@ -88,19 +89,15 @@ $pp_icon = function ($name) {
                     <h1><?= e(display_name($m)) ?></h1>
                     <span class="pp-rank">Cấp <?= (int) $profile_rank['level'] ?> · <?= e($profile_rank['name']) ?></span>
                     <p class="profile-tags">
-                        <!--<?php if ($p_online): ?><span class="tag tag-online">Online</span><?php endif; ?>-->
-                        <!--<?php if ($p_new): ?><span class="tag tag-new">Mới tham gia</span><?php endif; ?>-->
-                        <span><?= gender_label($m['gender']) ?></span>
-                        <?php if ($age): ?><span><?= $age ?> tuổi</span><?php endif; ?>
-                        <?php if (!empty($m['province_name'])): ?><span><?= e($m['province_name']) ?></span><?php endif; ?>
-                        <!--<?php if ($m['province_name']): ?><span><?= e($m['province_name']) ?></span><?php endif; ?>-->
                         <?php if (member_has_vip($m)): ?><span class="tag-vip">VIP</span><?php endif; ?>
                         <?php if ($m['kyc_status'] === 'verified'): ?><span class="tag-verified">Đã xác minh</span><?php endif; ?>
                     </p>
-                    <p class="profile-active">
-                        <?= is_online($m['last_active_at']) ? 'Đang online' : 'Hoạt động ' . time_ago($m['last_active_at']) ?>
-                        · <?= number_format($like_count) ?> lượt thích
-                    </p>
+                    <dl class="pp-social-stats" aria-label="Thống kê kết nối">
+                        <div><dt>Thích</dt><dd><?= number_format($like_count) ?></dd></div>
+                        <div><dt>Đã thích</dt><dd><?= number_format($my_liked_count) ?></dd></div>
+                        <div><dt>Ghép đôi</dt><dd><?= number_format($match_count) ?></dd></div>
+                        <div><dt>Thân mật</dt><dd><?= number_format($viewer_count) ?></dd></div>
+                    </dl>
 
                     <?php if (!$is_me): ?>
                         <div class="profile-actions <?= $user ? 'profile-actions--connect' : '' ?>">
@@ -115,7 +112,7 @@ $pp_icon = function ($name) {
     <span class="js-like-text"><?= $liked ? 'Đã thích' : ($liked_me ? 'Thích lại' : 'Thích') ?></span>
 </button>
                                     <button class="btn btn-blue-outline" type="button" data-chat-with="<?= (int) $m['id'] ?>"><?= $pp_icon('message') ?>Nhắn tin</button>
-                                <button class="btn btn-ghost" type="button" data-report-user="<?= (int) $m['id'] ?>">Báo cáo</button>
+                                <button class="btn pp-report" type="button" data-report-user="<?= (int) $m['id'] ?>" aria-label="Báo cáo hồ sơ" title="Báo cáo hồ sơ"><?= $pp_icon('flag') ?></button>
                             <?php else: ?>
                                 <?php $profile_login_url = site_url('dang-nhap?next=' . rawurlencode('user/' . $m['slug'])); ?>
                                 <a class="btn btn-primary" href="<?= e($profile_login_url) ?>"><?= $pp_icon('heart') ?>Thích</a>

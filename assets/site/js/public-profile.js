@@ -23,10 +23,10 @@
             event.preventDefault(); selectTab(tabs[next]); tabs[next].focus();
         });
     });
-    // Keep one copy of personal details and actions when the layout changes.
+    // Keep one copy of personal details when the layout changes.
     var mobile = window.matchMedia('(max-width: 900px)');
     var about = root.querySelector('#pp-about');
-    var mobileDetails = ['.pp-basic', '[data-report-user]'].map(function (selector) {
+    var mobileDetails = ['.pp-basic'].map(function (selector) {
         var node = root.querySelector(selector);
         if (!node) return null;
         var marker = document.createComment('profile desktop position');

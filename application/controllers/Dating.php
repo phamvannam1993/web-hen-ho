@@ -77,7 +77,10 @@ class Dating extends MY_Controller
 
     public function members($page = 1)
     {
-        return $this->show_discovery('', $page, true);
+        $page = max(1, (int) $page);
+        $query = http_build_query((array) $this->input->get());
+        return redirect('hen-ho' . ($page > 1 ? '/trang/' . $page : '')
+            . ($query !== '' ? '?' . $query : ''), 'location', 301);
     }
 
     private function show_discovery($tab, $page, $directory_mode = false)
@@ -127,6 +130,7 @@ class Dating extends MY_Controller
         }
         if (!in_array($distance_max, array(10, 25, 50, 100, 200, 500), true)) $distance_max = 0;
         $filters = array_merge($current['filters'], array('sort' => $sort, 'distance_origin' => $origin, 'distance_max' => $distance_max));
+        if (!$directory_mode) $filters['exclude_passed'] = true;
         $gender = $this->input->get('gender');
         if ($gender === '' || in_array($gender, array('male', 'female'), true)) {
             // A submitted selection replaces the tab's default, including "all".

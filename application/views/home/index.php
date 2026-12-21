@@ -206,7 +206,7 @@ $ic_close  = '<path d="M6 6l12 12M18 6L6 18"/>';
         </div>
 
         <div class="hm-center">
-            <a class="hm-link" href="<?= site_url('thanh-vien') ?>">Xem thêm đề xuất khác →</a>
+            <a class="hm-link" href="<?= site_url('hen-ho') ?>">Xem thêm đề xuất khác →</a>
         </div>
     </div>
 </section>

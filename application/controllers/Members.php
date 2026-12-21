@@ -14,7 +14,10 @@ class Members extends MY_Controller
 
     public function index($page = 1)
     {
-        $this->show_list('Thành viên', 'thanh-vien', $page);
+        $page = max(1, (int) $page);
+        $query = http_build_query((array) $this->input->get());
+        return redirect('hen-ho' . ($page > 1 ? '/trang/' . $page : '')
+            . ($query !== '' ? '?' . $query : ''), 'location', 301);
     }
 
     /**
@@ -82,7 +85,7 @@ class Members extends MY_Controller
         $me = $this->auth->user();
         if ($me && $this->m_interaction->is_blocked($me['id'], $member['id'])) {
             set_flash('warning', 'Bạn không thể xem trang cá nhân này.');
-            redirect('thanh-vien');
+            redirect('hen-ho');
         }
         $this->load->model('m_profile_access');
         try { $this->m_profile_access->allowed_target($member, $me['id'] ?? 0); }
@@ -117,6 +120,9 @@ class Members extends MY_Controller
             'liked'      => $me ? $this->m_interaction->has_liked($me['id'], 'user', $member['id']) : false,
             'liked_me'   => $me ? $this->m_interaction->has_liked($member['id'], 'user', $me['id']) : false,
             'like_count' => $this->m_interaction->count_likes('user', $member['id']),
+            'my_liked_count' => $this->m_interaction->my_likes_count($member['id']),
+            'match_count' => $this->m_interaction->matches_count($member['id']),
+            'viewer_count' => $this->m_interaction->viewer_count($member['id']),
             'matched'    => $me ? $this->m_interaction->is_matched($me['id'], $member['id']) : false,
         ));
     }

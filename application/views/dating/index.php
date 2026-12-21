@@ -7,16 +7,16 @@ if (!empty($directory_mode)) $sorts += array('vip'=>'Thành viên VIP', 'listene
 
     <?php if (empty($members)): ?>
         <?php if (!empty($directory_mode)): ?>
-        <p class="empty">Chưa có thành viên phù hợp. <a href="<?= site_url('thanh-vien') ?>">Xóa bộ lọc và xem tất cả thành viên</a>.</p>
+        <p class="empty">Chưa có thành viên phù hợp. <a href="<?= site_url('hen-ho') ?>">Xóa bộ lọc và xem tất cả thành viên</a>.</p>
         <?php else: ?>
         <p class="empty">Chưa có hồ sơ nào trong mục này.
             <a href="<?= site_url('hen-ho') ?>">Xem tất cả</a> hoặc
-            <a href="<?= site_url('thanh-vien') ?>">duyệt toàn bộ thành viên</a>.</p>
+            <a href="<?= site_url('hen-ho') ?>">duyệt toàn bộ thành viên</a>.</p>
         <?php endif; ?>
     <?php else: ?>
         <div class="member-grid">
             <?php foreach ($members as $m): ?>
-                <?php $this->load->view('members/_card', array('m' => $m, 'dating_card' => true)); ?>
+                <?php $this->load->view('members/_card', array('m' => $m, 'dating_card' => true, 'dismiss_card' => empty($directory_mode))); ?>
             <?php endforeach; ?>
         </div>
         <?= $pagination ?>

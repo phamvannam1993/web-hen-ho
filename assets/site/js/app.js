@@ -1050,6 +1050,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!card) { return; }
         var id = card.getAttribute('data-user');
         var action = btn.getAttribute('data-card-action');
+        e.preventDefault();
         btn.disabled = true;
 
         var url = action === 'like'
@@ -1089,6 +1090,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     message: 'Hai bạn đã thích nhau. Vào mục Tin nhắn để bắt đầu trò chuyện.'
                 });
             }
+        }).catch(function () {
+            btn.disabled = false;
+            showModal({type: 'error', title: 'Chưa thực hiện được', message: 'Không thể kết nối. Bạn thử lại nhé.'});
         });
     });
 

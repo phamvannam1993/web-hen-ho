@@ -23,7 +23,6 @@
 ?>
 <a class="cg-group-card" href="<?= e(site_url('clubs/' . $g['slug'])) ?>"><div class="cg-card-head"><img class="<?= $avatar_styles[ltrim($avatar, '/')] ?? '' ?>" src="<?= e(base_url($avatar)) ?>" alt=""></div>
 <div class="cg-card-info"><div class="cg-card-title"><h2><?= e($g['name']) ?></h2>
-<span class="cg-tag"><?= $g['identity_mode'] === 'guest' ? 'Ẩn danh' : 'Công khai' ?></span>
 </div>
 <div class="cg-card-meta"><span><?= number_format((int) $g['member_count'], 0, ',', '.') ?> Thành viên<?= $g['status'] === 'readonly' ? ' · Chỉ đọc' : '' ?></span></div>
 </div>

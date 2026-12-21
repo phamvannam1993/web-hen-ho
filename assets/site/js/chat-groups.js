@@ -774,7 +774,7 @@
         var back = node('button', 'cw-chat-back');
         back.type = 'button'; back.setAttribute('data-cw-chat-back', '');
         back.setAttribute('aria-label', 'Về danh sách tin nhắn');
-        back.innerHTML = '<svg class="tk-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>';
+        back.innerHTML = '<svg class="tk-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
         var content = node('div', 'cg-widget-content', 'Đang tải nhóm…');
         groupPanel.append(back, content); main.append(groupPanel);
         var current = groupPanel;

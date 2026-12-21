@@ -22,6 +22,9 @@ $ic_gender = $m['gender'] === 'female' ? $ic_female : $ic_male;
 $gclass    = $m['gender'] === 'female' ? 'is-female' : 'is-male';
 ?>
 <article class="pcard<?= $access['charge'] ? ' is-profile-paid' : '' ?><?= !empty($access['purchased']) ? ' is-profile-unlocked' : '' ?>" data-user="<?= (int) $m['id'] ?>"<?= ($interest_card_type ?? '') === 'request' ? ' data-like-request="' . (int) $m['id'] . '"' : '' ?> tabindex="0" aria-label="Xem hồ sơ" data-profile-preview-card="<?= e($m['slug']) ?>">
+    <?php if (!empty($dismiss_card) && $me && (int) $me['id'] !== (int) $m['id']): ?>
+        <button type="button" class="pcard-dismiss" data-card-action="pass" aria-label="Bỏ qua hồ sơ <?= e(display_name($m)) ?>" title="Bỏ qua"><?= $ic_close ?></button>
+    <?php endif; ?>
     <?php if ($access['label'] && empty($hide_profile_price)): ?><a class="profile-price-label<?= !empty($access['purchased']) ? ' is-open' : '' ?>" href="<?= site_url('user/'.$m['slug']) ?>"><?= e($access['label']) ?></a><?php endif; ?>
     <a class="pcard-photo" href="<?= site_url('profile/' . $m['slug']) ?>">
         <img src="<?= avatar_url($m['avatar'], $m['gender']) ?>" alt="<?= e(display_name($m)) ?>" loading="lazy">

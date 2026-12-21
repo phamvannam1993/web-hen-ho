@@ -127,7 +127,7 @@ $chat_groups = array_values(array_filter($chat_groups ?? array(), function ($gro
             </div>
         <?php else: ?>
             <div class="tk-ms-head">
-                <a class="tk-btn tk-btn--ghost tk-btn--icon-sm tk-ms-back" href="<?= site_url('messenger') ?>" aria-label="Quay lại"><?= tk_icon('arrow-left') ?></a>
+                <a class="tk-btn tk-btn--ghost tk-btn--icon-sm tk-ms-back" href="<?= site_url('messenger') ?>" aria-label="Quay lại"><?= tk_icon('chevron-left') ?></a>
                 <a class="tk-ms-head__who" href="<?= site_url('profile/' . ($partner['slug'] ?: $partner['id'])) ?>">
                     <span class="tk-ms-item__b">
                         <span class="tk-ms-head__n"><?= e(display_name($partner)) ?></span>

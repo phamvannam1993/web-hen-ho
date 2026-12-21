@@ -7,13 +7,13 @@
         title="Tìm tin nhắn cũ"><span class="cg-menu-icon" aria-hidden="true"><?= tk_icon('search') ?></span><span>Tìm tin nhắn cũ</span></button></div></div></header>
 <?php if ($group['identity_mode'] === 'guest'): ?>
 <dialog class="cg-info-dialog cg-members-dialog" data-cg-members-dialog aria-label="Thành viên">
-    <h3 tabindex="-1" autofocus>Thành viên</h3>
+    <h3>Thành viên</h3>
     <label class="cg-sr" for="cg-members-search-<?= (int) $group['id'] ?>">Tìm theo tên giả</label>
     <input type="search" id="cg-members-search-<?= (int) $group['id'] ?>" data-cg-members-search maxlength="40" placeholder="Tìm theo tên giả…" autocomplete="off">
     <div class="cg-member-list" data-cg-members-list></div>
     <p data-cg-members-status role="status" aria-live="polite"></p>
     <button type="button" data-cg-members-more hidden>Tải thêm</button>
-    <button type="button" data-cg-close-info>Đóng</button>
+    <button type="button" data-cg-close-info autofocus>Đóng</button>
 </dialog>
 <?php endif; ?>
 <dialog class="cg-info-dialog" data-cg-rules-dialog aria-label="Hướng dẫn nhóm"><h3>Hướng dẫn nhóm</h3><p class="cg-rules-text"><?= nl2br(e($group['rules'])) ?></p><button type="button" data-cg-close-info>Đóng</button></dialog>

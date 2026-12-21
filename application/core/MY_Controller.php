@@ -133,6 +133,7 @@ class MY_Controller extends CI_Controller
             foreach ($data['members'] as $member) {
                 $html .= $this->load->view($card, array_merge($this->data, array(
                     'm' => $member, 'dating_card' => in_array($view, array('dating/index', 'areas/members'), true),
+                    'dismiss_card' => $view === 'dating/index' && empty($data['directory_mode']),
                 )), true);
             }
             $this->output->set_header('Cache-Control: private, no-store');
