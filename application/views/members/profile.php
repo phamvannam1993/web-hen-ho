@@ -127,10 +127,6 @@ $pp_icon = function ($name) {
                     <?php endif; ?>
                 </div>
             </header></section>
-            <section class="pp-panel pp-basic"><h2><span class="pp-heading-icon"><?= $pp_icon('user') ?></span>Thông tin cơ bản</h2>
-                <?php $ve_nhom(array_merge($nhom_chinh, $nhom_noi_o, $nhom_khac)); ?>
-            </section>
-            <section class="pp-panel pp-trust"><h2>♡ Kết nối bằng sự chân thành</h2><p>Tôn trọng thông tin riêng tư của nhau. Không chia sẻ thông tin cá nhân khi chưa thực sự tin tưởng.</p></section>
         </aside>
         <main class="pp-main">
             <section class="pp-overview pp-panel">
@@ -143,6 +139,9 @@ $pp_icon = function ($name) {
             </section>
             <p class="pp-share-status" role="status" data-profile-share-status></p>
             <div id="pp-about" role="tabpanel" aria-labelledby="pp-tab-about">
+                <section class="pp-panel pp-basic"><h2><span class="pp-heading-icon"><?= $pp_icon('user') ?></span>Thông tin cơ bản</h2>
+                    <?php $ve_nhom(array_merge($nhom_chinh, $nhom_noi_o, $nhom_khac)); ?>
+                </section>
                 <section class="pp-panel pp-about"><h2><span class="pp-heading-icon"><?= $pp_icon('sparkles') ?></span>Giới thiệu</h2><p><?= !empty($m['bio']) ? nl2br(e($m['bio'])) : 'Chưa có lời giới thiệu.' ?></p>
                     <div class="pp-about-facts"><div><h3>Bạn đang tìm kiếm ai?</h3><p><?= e($muc_tieu ?: 'Chưa cập nhật') ?></p></div><div><h3>Con cái</h3><p><?= (int) $m['has_children'] === 1 ? 'Đã có con' : 'Chưa có con' ?></p></div></div>
                 </section>

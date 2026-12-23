@@ -1686,6 +1686,7 @@ a.btn.btn-primary {
     .hd-mini { flex:0 0 44px; margin-left:auto; gap:0; }
     .site-header .hd-noti,
     .site-header .nav-toggle { display:none; }
+    .site-header .nav-list > .nav-messenger { display:none; }
 
     /* Nút nền nhẹ, icon nét mảnh và vùng bấm đủ rộng trên điện thoại. */
     .hd-mini > .hd-mini-btn { display: grid; }
@@ -4414,10 +4415,12 @@ html.cw-page-locked .site-mobile-nav { bottom: var(--cw-keyboard-inset, 0px); }
     .site-header .nav-list > li:not(.nav-priority) { display: none; }
     .site-header .nav-list > .nav-priority { flex: 0 0 88px; }
     .site-header .nav-list > li > :is(a, .install-menu-trigger) {
-        display: flex; align-items: center; justify-content: center;
-        min-height: 40px; padding: 8px 10px; font-size: 13px;
-        font-weight: 600; line-height: 20px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        box-sizing: border-box; min-height: 50px; padding: 5px 10px; font-size: 12px;
+        font-weight: 600; line-height: 16px;
     }
+    .site-header .nav-list .drawer-nav-icon { display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; }
+    .site-header .nav-list .drawer-nav-icon svg { display: block; width: 20px; height: 20px; }
     .nav-list > li > a:hover { background: #fdf3f8; }
     .nav-list > li > a.active { background: #fff1f4; }
     .nav-list > li > a.active::after { display: none; }
@@ -5171,11 +5174,7 @@ button.cw-back {
 .hd-streak--drawer { display: none; }
 
 @media (min-width: 901px) {
-    .site-header .hd-streak--head,
-    .site-header .hd-noti .hd-bell {
-        border: 0;
-        background: transparent;
-    }
+    .site-header .hd-mini { display: none; }
 }
 
 @media (max-width: 900px) {

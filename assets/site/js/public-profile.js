@@ -62,28 +62,6 @@
             event.preventDefault(); selectTab(tabs[next]); tabs[next].focus();
         });
     });
-    // Keep one copy of personal details when the layout changes.
-    var mobile = window.matchMedia('(max-width: 900px)');
-    var about = root.querySelector('#pp-about');
-    var mobileDetails = ['.pp-basic'].map(function (selector) {
-        var node = root.querySelector(selector);
-        if (!node) return null;
-        var marker = document.createComment('profile desktop position');
-        node.before(marker);
-        return {node: node, marker: marker};
-    }).filter(Boolean);
-    function arrangeProfile() {
-        mobileDetails.forEach(function (item) {
-            if (mobile.matches) about.appendChild(item.node);
-            else item.marker.after(item.node);
-        });
-        if (mobile.matches) {
-            var basic = about.querySelector('.pp-basic');
-            if (basic) about.prepend(basic);
-        }
-    }
-    arrangeProfile();
-    mobile.addEventListener('change', arrangeProfile);
     selectTab(root.querySelector('[data-profile-tab="about"]'));
     var shareStatusTimer;
     function showShareStatus(message) {

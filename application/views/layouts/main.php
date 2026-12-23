@@ -201,6 +201,7 @@ $site_contact = editorial_contact($settings);
             array('url' => 'hen-ho',        'label' => 'Hẹn hò',     'match' => array('hen-ho')),
             array('url' => 'tam-su',        'label' => 'Tâm sự',     'match' => array('tam-su')),
             array('url' => 'clubs',         'label' => 'Clubs',      'match' => array('clubs')),
+            array('url' => 'messenger',     'label' => 'Messenger',  'match' => array('messenger')),
             array('url' => 'swipe-match',      'label' => 'Ghép đôi ẩn',   'match' => array('swipe-match')),
             array('url' => 'khu-vuc',       'label' => 'Khu vực',    'match' => array('khu-vuc')),
             array('url' => 'tin-tuc',       'label' => 'Sforum',   'match' => array('tin-tuc')),
@@ -208,7 +209,7 @@ $site_contact = editorial_contact($settings);
         );
         $seg1 = (string) $this->uri->segment(1);
         $nav_icons = array('' => 'home', 'hen-ho' => 'match', 'tam-su' => 'heart',
-            'clubs' => 'message', 'swipe-match' => 'sparkles', 'khu-vuc' => 'pin',
+            'clubs' => 'users', 'messenger' => 'message', 'swipe-match' => 'sparkles', 'khu-vuc' => 'pin',
             'tin-tuc' => 'dashboard', 'policies-center' => 'bell');
         // Trang tỉnh nay nằm ở gốc (/ha-noi) nên phải đối chiếu với danh mục tỉnh
         // để mục "Khu vực" vẫn sáng khi đang xem một tỉnh.
@@ -219,7 +220,7 @@ $site_contact = editorial_contact($settings);
         <ul class="nav-list">
             <?php foreach ($nav_items as $item): ?>
                 <?php $is_active = in_array($seg1, $item['match'], true); ?>
-                <li<?= in_array($item['url'], array('hen-ho', 'clubs', 'khu-vuc'), true) ? ' class="nav-priority"' : '' ?>>
+                <li<?= in_array($item['url'], array('hen-ho', 'clubs', 'khu-vuc', 'messenger'), true) ? ' class="nav-priority' . ($item['url'] === 'messenger' ? ' nav-messenger' : '') . '"' : '' ?>>
                     <?php if ($item['url'] === 'tin-tuc'): ?><span class="drawer-group-title">Thông tin &amp; tiện ích</span><?php endif; ?>
                     <a<?= $is_active ? ' class="active" aria-current="page"' : '' ?>
                        href="<?= site_url($item['url']) ?>"><span class="drawer-nav-icon" aria-hidden="true"><?= tk_icon($nav_icons[$item['url']]) ?></span><span><?= $item['label'] ?></span><span class="drawer-nav-arrow" aria-hidden="true">›</span></a></li>
