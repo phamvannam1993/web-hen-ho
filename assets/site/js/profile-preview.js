@@ -37,7 +37,7 @@
         for (var attempt = 0; attempt < 2; attempt++) {
             try {
                 var response;
-                try { response = await fetch(base + 'user/' + encodeURIComponent(slug) + '/preview', {credentials:'same-origin',cache:'no-store',headers:headers}); }
+                try { response = await fetch(base + 'profile/' + encodeURIComponent(slug) + '/preview', {credentials:'same-origin',cache:'no-store',headers:headers}); }
                 catch (error) { throw responseError(0); }
                 var data = await json(response);
                 if (!data.preview || typeof data.preview.url !== 'string' || typeof data.preview.slug !== 'string') throw responseError(502);
@@ -49,7 +49,7 @@
     }
     async function load(slug, message) {
         if (dialog.dataset.selfId !== '0' && (String(slug) === dialog.dataset.selfId || (dialog.dataset.selfSlug && String(slug) === dialog.dataset.selfSlug))) {
-            location.assign(base + 'user/' + encodeURIComponent(dialog.dataset.selfSlug || dialog.dataset.selfId));
+            location.assign(base + 'profile/' + encodeURIComponent(dialog.dataset.selfSlug || dialog.dataset.selfId));
             return;
         }
         var turn = ++sequence; current = null; retrySlug = null; buy.disabled = true; buy.textContent = 'Xem hồ sơ chi tiết'; body.replaceChildren(); status.textContent = 'Đang tải…';
@@ -109,11 +109,11 @@
         if (retrySlug !== null) { await load(retrySlug); return; }
         if (!current) return;
         var p = current.preview;
-        if (!p.logged_in) { location.assign(base + 'dang-nhap?next=' + encodeURIComponent('user/' + p.slug)); return; }
+        if (!p.logged_in) { location.assign(base + 'dang-nhap?next=' + encodeURIComponent('profile/' + p.slug)); return; }
         busy = true; buy.disabled = true; status.textContent = 'Đang xác nhận…';
         try {
             var response;
-            try { response = await fetch(base+'user/'+encodeURIComponent(p.slug)+'/purchase',{method:'POST',credentials:'same-origin',cache:'no-store',headers:headers,body:new URLSearchParams({csrf:current.csrf,version:p.version})}); }
+            try { response = await fetch(base+'profile/'+encodeURIComponent(p.slug)+'/purchase',{method:'POST',credentials:'same-origin',cache:'no-store',headers:headers,body:new URLSearchParams({csrf:current.csrf,version:p.version})}); }
             catch (error) { throw responseError(0); }
             response = await json(response);
             if (typeof response.url !== 'string' || !response.url) throw responseError(502);
@@ -131,8 +131,8 @@
     };
     function cardSlug(card) {
         if (card.dataset.profilePreviewCard) return card.dataset.profilePreviewCard;
-        var link = card.querySelector('a[href*="/profile/"],a[href*="/user/"]');
-        var match = link && link.pathname.match(/\/(?:profile|user)\/([^/]+)\/?$/);
+        var link = card.querySelector('a[href*="/profile/"]');
+        var match = link && link.pathname.match(/\/profile\/([^/]+)\/?$/);
         return match ? decodeURIComponent(match[1]) : null;
     }
     document.addEventListener('click', function (event) {
@@ -147,7 +147,7 @@
         var anchor = event.target.closest('a[href]');
         if (!anchor || anchor.target === '_blank' || anchor.origin !== location.origin) return;
         var root = new URL(base, location.href).pathname.replace(/\/$/, '');
-        var path = anchor.pathname.slice(root.length), match = path.match(/^\/(?:profile|user|thanh-vien)\/([^/]+)\/?$/);
+        var path = anchor.pathname.slice(root.length), match = path.match(/^\/(?:profile|thanh-vien)\/([^/]+)\/?$/);
         if (match) { event.preventDefault(); event.stopPropagation(); load(decodeURIComponent(match[1])); }
     }, true);
     document.addEventListener('keydown', function (event) {

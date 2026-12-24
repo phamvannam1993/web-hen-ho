@@ -65,7 +65,7 @@ function environment(ua, standalone = false) {
     assert.equal(environment('iPhone Safari', true).banner.hidden, true, 'Standalone app hides install banner');
     const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
     assert.equal(manifest.display, 'standalone');
-    for (const icon of manifest.icons) assert.ok(fs.existsSync(path.join(root, icon.src)));
+    for (const icon of manifest.icons) assert.ok(fs.existsSync(path.join(root, icon.src.split('?')[0])));
     assert.deepEqual(manifest.icons.map(icon => icon.sizes), ['192x192','512x512']);
     console.log('PASS install prompt acceptance/dismissal, Safari guidance, installed state, worker registration and manifest icons.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

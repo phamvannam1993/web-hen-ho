@@ -14,6 +14,7 @@ $flash = $this->session->flashdata('flash');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta charset="utf-8">
+<style>@media (display-mode: standalone) { html { background-color: #ffeaed; } }</style>
 <?php
 /*
  * Tiêu đề trang: nếu controller đặt sẵn $meta_title thì dùng nguyên văn,
@@ -46,6 +47,7 @@ $this->load->view('layouts/seo', array('seo_path' => $seo_path, 'can_index' => $
 <meta name="apple-mobile-web-app-title" content="Saigon Cupid">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="<?= base_url('assets/site/img/apple-touch-icon-opaque.png') . '?v=' . md5_file(FCPATH . 'assets/site/img/apple-touch-icon-opaque.png') ?>">
+<?php $this->load->view('layouts/_app_startup'); ?>
 
 <?php
 /* Khu Tài khoản bọc nội dung trong khung riêng (cột trái + thanh dưới trên điện

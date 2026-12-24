@@ -291,7 +291,7 @@ Xu đủ điều kiện chuyển được khôi phục thận trọng từ lịc
 
 Người dùng chỉnh hai công tắc độc lập tại **Tài khoản → Hồ sơ**. Liên hệ Zalo dùng trực tiếp ô **Số điện thoại Zalo** hiện có, không cần nhập thêm điện thoại/Zalo chia sẻ. Email chia sẻ vẫn nhập riêng, không tự dùng email đăng nhập. Mỗi cặp người xem → chủ hồ sơ thanh toán tối đa một lần; chủ hồ sơ nhận đủ Xu trong cùng transaction. VIP chỉ kiểm soát liên hệ, không miễn phí mở chi tiết nếu chủ hồ sơ bật thu xu.
 
-URL chuẩn mới `/user/{slug}`; `/profile/{slug}` vẫn hoạt động với cùng quyền truy cập. API thêm `GET /api/members/{slug}/preview` và `POST /api/members/{slug}/purchase` (token xác thực, gửi `version` từ báo giá). Khi điều kiện thay đổi, trả 409 để người dùng xem lại và xác nhận; không tự thanh toán sau đăng nhập/nạp xu.
+URL chuẩn là `/profile/{slug}`. Liên kết hồ sơ cũ `/user/{slug}` chuyển hướng 301 về URL chuẩn. API thêm `GET /api/members/{slug}/preview` và `POST /api/members/{slug}/purchase` (token xác thực, gửi `version` từ báo giá). Khi điều kiện thay đổi, trả 409 để người dùng xem lại và xác nhận; không tự thanh toán sau đăng nhập/nạp xu.
 
 Kiểm thử độc lập: `php tests/profile_access_http.php`. Lệnh tạo database test riêng và kiểm tra chuyển xu, hai giao dịch đồng thời, bốn tổ hợp công tắc, VIP hết hạn, CSRF, link trực tiếp và dữ liệu liên hệ.
 

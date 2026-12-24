@@ -19,6 +19,7 @@ Xem hồ sơ: /tai-khoan
         var initial = document.getElementById('initial');
         check(initial.querySelectorAll('a').length === 2, 'Initial server-rendered notice has both actions');
         check(new URL(initial.querySelector('a').href).searchParams.get('to') === '42', 'Message action opens the actual person');
+        check(new URL(initial.querySelectorAll('a')[1].href).pathname === '/profile/ngoc-anh', 'Old profile notices use the canonical link');
         check(!document.querySelector('#ordinary a'), 'Regular chat messages are unchanged');
         check(!document.querySelector('#unsafe a, #unsafe img'), 'Untrusted links and markup remain plain text');
         var wrap = document.createElement('div'); wrap.dataset.messageType = 'system';

@@ -14,7 +14,12 @@
                     if (url.origin !== window.location.origin || url.username || url.password) url = null;
                     else if (match[1] === 'Nhắn tin') {
                         if (!/\/messenger\/?$/.test(url.pathname) || !/^[1-9][0-9]*$/.test(url.searchParams.get('to') || '')) url = null;
-                    } else if (!/\/(?:user|profile)\/[a-z0-9-]+\/?$/.test(url.pathname)) url = null;
+                    } else {
+                        // Existing notices may still contain the old profile path.
+                        var profile = /\/(?:profile|user)\/([a-z0-9-]+)\/?$/.exec(url.pathname);
+                        if (profile) url.pathname = url.pathname.slice(0, profile.index) + '/profile/' + profile[1];
+                        else url = null;
+                    }
                 } catch (error) { url = null; }
             }
             if (url) {

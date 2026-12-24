@@ -9,7 +9,7 @@ $ic_pin  = '<svg viewBox="0 0 24 24" class="ic"><path d="M12 21s7-6.1 7-11a7 7 0
 $ic_verified = '<svg viewBox="0 0 24 24" class="ic"><path d="M12 3l7 3v6c0 4.4-3 8-7 9-4-1-7-4.6-7-9V6z"/><path d="M9.2 12.2l2 2 3.6-3.9"/></svg>';
 ?>
 <article class="ccard<?= $access['charge'] ? ' is-profile-paid' : '' ?>" data-user="<?= (int) $m['id'] ?>" tabindex="0" aria-label="Xem hồ sơ" data-profile-preview-card="<?= e($m['slug']) ?>">
-    <?php if ($access['label']): ?><a class="profile-price-label<?= $access['purchased'] ? ' is-open' : '' ?>" href="<?= site_url('user/'.$m['slug']) ?>"><?= e($access['label']) ?></a><?php endif; ?>
+    <?php if ($access['label']): ?><a class="profile-price-label<?= $access['purchased'] ? ' is-open' : '' ?>" href="<?= site_url('profile/'.$m['slug']) ?>"><?= e($access['label']) ?></a><?php endif; ?>
     <a class="ccard-photo" href="<?= site_url('profile/' . $m['slug']) ?>">
         <img src="<?= avatar_url($m['avatar'], $m['gender']) ?>" alt="<?= e(display_name($m)) ?>" loading="lazy">
         <span class="ccard-tags">

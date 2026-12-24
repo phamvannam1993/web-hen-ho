@@ -69,10 +69,11 @@ class Members extends MY_Controller
         ));
     }
 
-    /** Đường dẫn hồ sơ cũ /thanh-vien/{slug}: chuyển hướng vĩnh viễn sang /profile/{slug}. */
+    /** Chuyển các đường dẫn hồ sơ đã chia sẻ sang URL chuẩn. */
     public function legacy_profile($slug)
     {
-        redirect('profile/' . $slug, 'location', 301);
+        $query = http_build_query((array) $this->input->get());
+        redirect('profile/' . $slug . ($query !== '' ? '?' . $query : ''), 'location', 301);
     }
 
     public function profile($slug)

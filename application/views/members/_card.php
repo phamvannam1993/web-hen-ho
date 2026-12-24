@@ -25,7 +25,7 @@ $gclass    = $m['gender'] === 'female' ? 'is-female' : 'is-male';
     <?php if (!empty($dismiss_card) && $me && (int) $me['id'] !== (int) $m['id']): ?>
         <button type="button" class="pcard-dismiss" data-card-action="pass" aria-label="Bỏ qua hồ sơ <?= e(display_name($m)) ?>" title="Bỏ qua"><?= $ic_close ?></button>
     <?php endif; ?>
-    <?php if ($access['label'] && empty($hide_profile_price)): ?><a class="profile-price-label<?= !empty($access['purchased']) ? ' is-open' : '' ?>" href="<?= site_url('user/'.$m['slug']) ?>"><?= e($access['label']) ?></a><?php endif; ?>
+    <?php if ($access['label'] && empty($hide_profile_price)): ?><a class="profile-price-label<?= !empty($access['purchased']) ? ' is-open' : '' ?>" href="<?= site_url('profile/'.$m['slug']) ?>"><?= e($access['label']) ?></a><?php endif; ?>
     <a class="pcard-photo" href="<?= site_url('profile/' . $m['slug']) ?>">
         <img src="<?= avatar_url($m['avatar'], $m['gender']) ?>" alt="<?= e(display_name($m)) ?>" loading="lazy">
         <span class="pcard-tags">

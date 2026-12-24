@@ -32,7 +32,7 @@ class M_inbox_notice extends CI_Model
             : ($kind === 'match' ? 'Hai bạn cùng quan tâm nhau. Gửi lời chào để bắt đầu câu chuyện nhé!'
             : 'Bạn có thể nhắn tin ngay để làm quen hoặc mở hồ sơ để tìm hiểu thêm.');
         $lines[] = 'Nhắn tin: ' . site_url('messenger') . '?to=' . (int)$actor['id'];
-        $lines[] = 'Xem hồ sơ: ' . site_url('user/' . $actor['slug']);
+        $lines[] = 'Xem hồ sơ: ' . site_url('profile/' . $actor['slug']);
         return implode("\n", $lines);
     }
 

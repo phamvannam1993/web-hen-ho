@@ -36,7 +36,7 @@ $ic_child = $ic('<circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.2"/><p
 $ic_flag  = $ic('<path d="M5 21V4"/><path d="M5 5h11l-1.6 3.2L16 12H5z"/>');
 ?>
 <article class="sw-card<?= $access['charge'] ? ' is-profile-paid' : '' ?>" data-user="<?= (int) $c['id'] ?>" tabindex="0" aria-label="Xem hồ sơ" data-profile-preview-card="<?= e($c['slug']) ?>">
-<?php if ($access['label']): ?><a class="profile-price-label<?= !empty($access['purchased']) ? ' is-open' : '' ?>" href="<?= site_url('user/'.$c['slug']) ?>"><?= e($access['label']) ?></a><?php endif; ?>
+<?php if ($access['label']): ?><a class="profile-price-label<?= !empty($access['purchased']) ? ' is-open' : '' ?>" href="<?= site_url('profile/'.$c['slug']) ?>"><?= e($access['label']) ?></a><?php endif; ?>
     <div class="sw-scroll">
         <div class="sw-photo">
             <img src="<?= avatar_url($c['avatar'], $c['gender']) ?>" alt="<?= e(display_name($c)) ?>" draggable="false">

@@ -12,7 +12,7 @@ const dialog = Object.assign(element(), {open: false, dataset: {base: '/', selfI
         '[data-preview-buy]':buy,'[data-preview-close]':close,'[data-preview-cancel]':cancel}[selector]; },
     showModal() { this.open = true; opens++; }, close() { this.open = false; }});
 const basePreview = {logged_in: true, purchased: false, charge_enabled: true, cost: 20, balance: 100, slug: 'member',
-    url: '/user/member', name: 'Member', age: 30, province: 'Hà Nội'};
+    url: '/profile/member', name: 'Member', age: 30, province: 'Hà Nội'};
 let response = {ok: true, preview: {...basePreview, purchased: true, cost: 0}};
 let fetchImpl = async () => ({ok: true, json: async () => response});
 vm.runInNewContext(fs.readFileSync('assets/site/js/profile-preview.js', 'utf8'), {
@@ -29,18 +29,18 @@ function click(slug) {
 async function flush() { for (let i = 0; i < 16; i++) await Promise.resolve(); }
 (async () => {
     click('member'); await flush();
-    assert.deepEqual(navigation, ['/user/member']);
+    assert.deepEqual(navigation, ['/profile/member']);
     assert.equal(opens, 0, 'Purchased profile never flashes a popup');
     assert(requests.every(r => r.url.endsWith('/preview')), 'Revisiting never calls the purchase endpoint');
     navigation.length = 0;
     response = {ok:true, preview:{...basePreview, charge_enabled:false, cost:0}};
     click('member'); await flush();
-    assert.deepEqual(navigation, ['/user/member'], 'Profiles with monetization disabled open directly');
+    assert.deepEqual(navigation, ['/profile/member'], 'Profiles with monetization disabled open directly');
     assert.equal(opens, 0, 'Free profiles never flash a popup');
     navigation.length = 0;
     response = {ok:true, preview:{...basePreview, charge_enabled:false, cost:0, logged_in:false}};
     click('member'); await flush();
-    assert.deepEqual(navigation, ['/user/member'], 'Guests open free profile details directly');
+    assert.deepEqual(navigation, ['/profile/member'], 'Guests open free profile details directly');
     assert.equal(opens, 0, 'Guests do not see a payment popup for free profiles');
     assert(requests.every(r => r.url.endsWith('/preview')), 'Free profiles never submit a purchase');
     navigation.length = 0;
@@ -61,7 +61,7 @@ async function flush() { for (let i = 0; i < 16; i++) await Promise.resolve(); }
     click('old-paid-profile');
     fetchImpl = async () => ({ok: true, json: async () => ({ok:true, preview:{...basePreview}})});
     click('new-profile'); await flush();
-    resolveOld({ok:true, json:async()=>({ok:true, preview:{...basePreview,purchased:true,url:'/user/old'}})});
+    resolveOld({ok:true, json:async()=>({ok:true, preview:{...basePreview,purchased:true,url:'/profile/old'}})});
     await flush();
     assert.equal(navigation.length, 0, 'Stale purchased response cannot override the latest profile');
 
@@ -130,7 +130,7 @@ async function flush() { for (let i = 0; i < 16; i++) await Promise.resolve(); }
         await buy.onclick();
         assert(requests.at(-1).url.endsWith('/preview'), 'Retry verifies access before another payment');
         assert.equal(requests.length - start, 2);
-        assert.equal(navigation.pop(), '/user/member', 'A completed purchase is recovered by checking access');
+        assert.equal(navigation.pop(), '/profile/member', 'A completed purchase is recovered by checking access');
     }
     console.log('PASS: profile navigation, stale responses, HTML/network errors, bounded retries and uncertain purchase recovery.');
 })().catch(error => { console.error(error); process.exit(1); });

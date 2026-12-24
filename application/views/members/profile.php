@@ -115,7 +115,7 @@ $pp_icon = function ($name) {
                                     <button class="btn btn-blue-outline" type="button" data-chat-with="<?= (int) $m['id'] ?>"><?= $pp_icon('message') ?>Nhắn tin</button>
                                 <button class="btn pp-report" type="button" data-report-user="<?= (int) $m['id'] ?>" aria-label="Báo cáo hồ sơ" title="Báo cáo hồ sơ"><?= $pp_icon('flag') ?></button>
                             <?php else: ?>
-                                <?php $profile_login_url = site_url('dang-nhap?next=' . rawurlencode('user/' . $m['slug'])); ?>
+                                <?php $profile_login_url = site_url('dang-nhap?next=' . rawurlencode('profile/' . $m['slug'])); ?>
                                 <a class="btn btn-primary" href="<?= e($profile_login_url) ?>"><?= $pp_icon('heart') ?>Thích</a>
                                 <a class="btn btn-blue-outline" href="<?= e($profile_login_url) ?>"><?= $pp_icon('message') ?>Nhắn tin</a>
                             <?php endif; ?>

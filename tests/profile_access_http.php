@@ -15,23 +15,26 @@ function profile_http($path,$data=null) {
     curl_setopt_array($ch,array(CURLOPT_RETURNTRANSFER=>true,CURLOPT_COOKIEFILE=>$cookies,CURLOPT_COOKIEJAR=>$cookies,CURLOPT_TIMEOUT=>10));
     if ($data!==null) { curl_setopt($ch,CURLOPT_POST,true);curl_setopt($ch,CURLOPT_POSTFIELDS,http_build_query($data)); }
     $body=curl_exec($ch);$code=curl_getinfo($ch,CURLINFO_HTTP_CODE);
-    return array($code,$body,json_decode($body,true));
+    return array($code,$body,json_decode($body,true),curl_getinfo($ch,CURLINFO_REDIRECT_URL));
 }
 try {
     for($i=0;$i<30;$i++) { usleep(100000);$socket=@fsockopen('127.0.0.1',18943);if ($socket) { fclose($socket);break; } }
-    $preview=profile_http('user/vip-member/preview');
+    $legacy=profile_http('user/vip-member?from=notice');
+    check_group($legacy[0]===301 && $legacy[3]==='http://127.0.0.1:18943/profile/vip-member?from=notice','Old profile link redirects to the canonical URL with its query');
+    $preview=profile_http('profile/vip-member/preview');
     check_group($preview[0]===200 && !empty($preview[2]['preview']),'HTTP preview returns JSON');
+    check_group($preview[2]['preview']['url']==='http://127.0.0.1:18943/profile/vip-member','Preview uses the canonical profile URL');
     check_group(strpos($preview[1],'HIDDEN_DETAIL_SENTINEL')===false && strpos($preview[1],'SECRET')===false,'Preview API never leaks detailed bio or authentication contacts');
     $apiPreview=profile_http('api/members/vip-member/preview');
     check_group($apiPreview[0]===200 && strpos($apiPreview[1],'SECRET')===false && strpos($apiPreview[1],'HIDDEN_DETAIL_SENTINEL')===false,'Public API preview exposes only basic data');
     $apiLocked=profile_http('api/members/vip-member');
     check_group($apiLocked[0]===403 && strpos($apiLocked[1],'HIDDEN_DETAIL_SENTINEL')===false,'Public detail API blocks unpaid access');
-    $locked=profile_http('user/vip-member');
+    $locked=profile_http('profile/vip-member');
     check_group($locked[0]===200 && strpos($locked[1],'profile-access-locked')!==false && strpos($locked[1],'HIDDEN_DETAIL_SENTINEL')===false,'Direct URL presents only preview to a guest');
-    $guestPurchase=profile_http('user/vip-member/purchase',array('csrf'=>$preview[2]['csrf'],'version'=>$preview[2]['preview']['version']));
+    $guestPurchase=profile_http('profile/vip-member/purchase',array('csrf'=>$preview[2]['csrf'],'version'=>$preview[2]['preview']['version']));
     check_group($guestPurchase[0]===401,'Guest cannot purchase even with valid preview token');
     $db->where('id',2)->update('users',array('charge_enabled'=>0,'contact_vip_required'=>0));
-    $free=profile_http('user/vip-member');
+    $free=profile_http('profile/vip-member');
     check_group($free[0]===200 && strpos($free[1],'HIDDEN_DETAIL_SENTINEL')!==false,'Guest can open free profile details directly');
     check_group(strpos($free[1],'090SECRET')===false && strpos($free[1],'public@test.invalid')===false,'Guest cannot read contact details');
     $db->where('id',2)->update('users',array('charge_enabled'=>1,'contact_vip_required'=>1));
@@ -40,18 +43,18 @@ try {
     $sessionFile=FCPATH.'writable/sessions/henho_session'.$match[1];
     check_group(is_file($sessionFile),'Only test-issued session file is changed');
     file_put_contents($sessionFile,file_get_contents($sessionFile).'user_id|i:1;');
-    $preview=profile_http('user/vip-member/preview');
+    $preview=profile_http('profile/vip-member/preview');
     check_group($preview[2]['preview']['logged_in']===true,'Signed-in preview recognizes viewer');
     check_group(profile_http('profile/vip-member/purchase',array('csrf'=>'invalid','version'=>$preview[2]['preview']['version']))[0]===403,'Profile purchase requires matching CSRF');
     $locked=profile_http('profile/vip-member');
-    check_group(strpos($locked[1],'profile-access-locked')!==false && strpos($locked[1],'HIDDEN_DETAIL_SENTINEL')===false,'Legacy profile URL cannot bypass payment');
-    $purchase=profile_http('user/vip-member/purchase',array('csrf'=>$preview[2]['csrf'],'version'=>$preview[2]['preview']['version']));
+    check_group(strpos($locked[1],'profile-access-locked')!==false && strpos($locked[1],'HIDDEN_DETAIL_SENTINEL')===false,'Signed-in viewers must purchase before seeing locked details');
+    $purchase=profile_http('profile/vip-member/purchase',array('csrf'=>$preview[2]['csrf'],'version'=>$preview[2]['preview']['version']));
     check_group($purchase[0]===200 && $purchase[2]['charged']===20,'Explicit HTTP confirmation transfers twenty coins');
-    $details=profile_http('user/vip-member');
+    $details=profile_http('profile/vip-member');
     check_group($details[0]===200 && strpos($details[1],'HIDDEN_DETAIL_SENTINEL')!==false && strpos($details[1],'0912345678')===false,'Purchased details are visible but VIP contact stays absent from HTML');
     check_group(profile_http('profile/vip-member/mo-lien-he',array())[0]===403,'Old contact endpoint cannot bypass VIP');
     $db->where('id',1)->update('users',array('is_vip'=>1,'vip_expired_at'=>date('Y-m-d H:i:s',strtotime('+1 day'))));
-    $details=profile_http('user/vip-member');
+    $details=profile_http('profile/vip-member');
     check_group(strpos($details[1],'090SECRET2')!==false && strpos($details[1],'private2@test.invalid')===false,'VIP receives the existing Zalo number without private login email');
     echo "PASS real HTTP profile privacy and explicit payment.\n";
 } finally {

@@ -35,7 +35,7 @@ foreach (array(null, array('id' => 2, 'avatar' => '', 'gender' => 'male'), array
     }
     if (strpos($html, 'id="pp-tab-photos"') > strpos($html, 'id="pp-tab-about"')) throw new Exception('Photos must be the first tab');
     if (!$user && strpos($html, '090***123') !== false) throw new Exception('Guest must not see contact');
-    if (!$user && substr_count($html, '/dang-nhap?next=user%2Ftest-profile') < 2) throw new Exception('Guest connection actions must return to this profile after login');
+    if (!$user && substr_count($html, '/dang-nhap?next=profile%2Ftest-profile') < 2) throw new Exception('Guest connection actions must return to this profile after login');
     if ($user && $user['id'] === 2 && strpos($html, 'data-chat-with="1"') === false) throw new Exception('Private chat action must remain available');
     if ($user && $user['id'] === 1 && strpos($html, 'tai-khoan/ho-so') === false) throw new Exception('Owner must be able to edit profile');
     if (strpos($html, 'id="binh-luan"') !== false || strpos($html, 'name="image"') !== false) throw new Exception('Profile comments are disabled for everyone');

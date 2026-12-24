@@ -28,7 +28,7 @@ $notifications->push(1,'like','Like',null,null,2);
 check_group(notice_count()===1, 'Like notification creates a real bot inbox message');
 $row=$pdo->query('SELECT * FROM messages ORDER BY id DESC LIMIT 1')->fetch(PDO::FETCH_ASSOC);
 $content=$row['content'];
-foreach (array('VIP Member vừa thích bạn','Nữ · 30 tuổi · Test Province','Nghề nghiệp: Giáo viên','Thích đọc sách','Nhắn tin: /messenger?to=2','Xem hồ sơ: /user/vip-member') as $text) {
+foreach (array('VIP Member vừa thích bạn','Nữ · 30 tuổi · Test Province','Nghề nghiệp: Giáo viên','Thích đọc sách','Nhắn tin: /messenger?to=2','Xem hồ sơ: /profile/vip-member') as $text) {
     check_group(strpos($content,$text)!==false, 'Bot summary includes '.$text);
 }
 check_group(strpos($content,'PRIVATE_')===false && strpos($content,'<script>')===false,'Summary excludes private contact fields and HTML');

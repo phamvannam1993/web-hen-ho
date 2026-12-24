@@ -168,9 +168,6 @@ $route['swipe-match/xem-lai']        = 'discover/undo';
 
 $route['thanh-vien']              = 'dating/members';
 $route['thanh-vien/trang/(:num)'] = 'dating/members/$1';
-$route['user/(:any)/preview'] = 'members/preview/$1';
-$route['user/(:any)/purchase'] = 'members/purchase/$1';
-$route['user/(:any)'] = 'members/profile/$1';
 $route['profile/(:any)/preview'] = 'members/preview/$1';
 $route['profile/(:any)/purchase'] = 'members/purchase/$1';
 $route['profile/(:any)/lay-pass']             = 'members/get_pass/$1';
@@ -180,6 +177,7 @@ $route['profile/(:any)/xoa-binh-luan/(:num)'] = 'members/delete_comment/$1/$2';
 $route['profile/(:any)']           = 'members/profile/$1';
 
 // Đường dẫn hồ sơ cũ: chuyển hướng 301 sang /profile/... để không mất link đã chia sẻ
+$route['user/(:any)']            = 'members/legacy_profile/$1';
 $route['thanh-vien/(:any)']       = 'members/legacy_profile/$1';
 
 $route['tai-khoan']               = 'account/index';
