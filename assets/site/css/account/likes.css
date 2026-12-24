@@ -1,7 +1,19 @@
 /* Quan tâm & ghép đôi (account/likes.php) */
 
 .tk-lk-panel[hidden] { display: none; }
-.dating-page.tk-lk-dating .member-grid { padding-top: 0; row-gap: 10px; }
+/* Match the shared discovery card selectors without adding container gutters. */
+.container.dating-page.tk-lk-dating {
+  width: 100%; max-width: none; margin: 0; padding: 0;
+}
+.dating-page.tk-lk-dating .member-grid,
+.container.dating-page.tk-lk-dating .member-grid:has(> .pcard.is-profile-paid) {
+  padding-top: 0; row-gap: 10px;
+}
+.tk-lk-dating .pcard-name { overflow-wrap: anywhere; }
+/* Purchased profiles keep the paid border even when discovery resets unlocked cards. */
+.container.dating-page.tk-lk-dating .member-grid .pcard.is-profile-paid {
+  border-color: #edc15b; background: #fffaf0;
+}
 .tk-lk-dating .pcard.card-gone { opacity: 0; transform: scale(.96); transition: opacity .28s, transform .28s; }
 
 .tk-lk-tab-short { display: none; }

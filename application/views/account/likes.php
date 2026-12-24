@@ -19,7 +19,7 @@ if (!isset($tabs[$tab])) { $tab = 'ban-thich'; }
 
 // Render all interest lists with the shared dating card.
 $luoi = function ($list, $type) {
-    echo '<div class="dating-page tk-lk-dating"><div class="member-grid">';
+    echo '<div class="container dating-page tk-lk-dating"><div class="member-grid">';
     foreach ($list as $member) {
         $this->load->view('members/_card', array(
             'm' => $member,
