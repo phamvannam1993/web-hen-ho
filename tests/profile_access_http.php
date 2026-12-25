@@ -37,6 +37,18 @@ try {
     $free=profile_http('profile/vip-member');
     check_group($free[0]===200 && strpos($free[1],'HIDDEN_DETAIL_SENTINEL')!==false,'Guest can open free profile details directly');
     check_group(strpos($free[1],'090SECRET')===false && strpos($free[1],'public@test.invalid')===false,'Guest cannot read contact details');
+    $db->where('id',2)->update('users',array('avatar'=>null,'province_id'=>null));
+    $db->where('user_id',2)->delete('user_preferences');
+    $incomplete=profile_http('profile/vip-member');
+    check_group($incomplete[0]===200 && strpos($incomplete[1],'HIDDEN_DETAIL_SENTINEL')!==false,'Guest can open an incomplete profile by direct link');
+    check_group(profile_http('profile/vip-member/preview')[0]===200,'Incomplete profile preview also works');
+    check_group(profile_http('api/members/vip-member')[0]===200,'Incomplete profile details also work through the API');
+    $db->where('id',2)->update('users',array('profile_visible'=>0));
+    check_group(profile_http('profile/vip-member')[0]===404,'A profile explicitly hidden by its owner stays private');
+    $db->where('id',2)->update('users',array('profile_visible'=>1,'birthday'=>date('Y-m-d',strtotime('-17 years'))));
+    check_group(profile_http('profile/vip-member')[0]===404,'The age restriction still applies to direct links');
+    $db->where('id',2)->update('users',array('birthday'=>'1990-01-01','avatar'=>'avatar.png','province_id'=>1));
+    $db->insert('user_preferences',array('user_id'=>2,'seeking_gender'=>'all','purpose'=>'hen_ho'));
     $db->where('id',2)->update('users',array('charge_enabled'=>1,'contact_vip_required'=>1));
     preg_match('/henho_session\t([^\r\n]+)/',file_get_contents($cookies),$match);
     check_group(!empty($match[1]) && preg_match('/^[a-zA-Z0-9,-]+$/D',$match[1]),'Test issued its own session');

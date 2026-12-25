@@ -7,8 +7,10 @@ class M_profile_access extends CI_Model
         if (!$owner || !empty($owner['deleted_at']) || ($owner['status'] !== 'active' && (int)$viewer !== (int)$owner['id'])) throw new RuntimeException('Hồ sơ không còn khả dụng.',404);
         if ((int)$viewer !== (int)$owner['id']) {
             if (isset($owner['profile_visible']) && !(bool)$owner['profile_visible']) throw new RuntimeException('Hồ sơ đang ẩn.',404);
-            $pref=$this->db->where('user_id',$owner['id'])->get('user_preferences')->row_array();
-            if (!trim((string)$owner['display_name']) || !trim((string)$owner['gender']) || !trim((string)$owner['avatar']) || !$owner['province_id'] || !$owner['birthday'] || $owner['birthday']>date('Y-m-d',strtotime('-18 years')) || !$pref || !trim((string)$pref['seeking_gender']) || !trim((string)$pref['purpose'])) throw new RuntimeException('Hồ sơ đang ẩn hoặc chưa hoàn thiện.',404);
+            // Profile completeness controls discovery, while direct links still enforce the age restriction.
+            if (!empty($owner['birthday']) && $owner['birthday'] > date('Y-m-d', strtotime('-18 years'))) {
+                throw new RuntimeException('Hồ sơ không còn khả dụng.', 404);
+            }
         }
         if ($viewer && $this->db->query('SELECT 1 FROM blocks WHERE (user_id=? AND blocked_id=?) OR (user_id=? AND blocked_id=?) LIMIT 1',array($viewer,$owner['id'],$owner['id'],$viewer))->row_array()) throw new RuntimeException('Không thể xem hồ sơ này.',403);
     }
