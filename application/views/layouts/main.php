@@ -296,7 +296,7 @@ $site_contact = editorial_contact($settings);
                         'huong-dan/ghep-doi' => 'Hướng dẫn ghép đôi', 'cai-dat-ung-dung' => 'Cài đặt ứng dụng'),
                     'Chính sách và an toàn' => array('policies-center' => 'Nội quy cộng đồng', 'dieu-khoan' => 'Điều khoản sử dụng',
                         'bao-mat' => 'Chính sách bảo mật', 'an-toan' => 'Hẹn hò an toàn'),
-                    'Kết nối chính thức' => array('contact-us' => 'Liên hệ và hỗ trợ'),
+                    'Kết nối chính thức' => array('form-hen-ho' => 'Đăng ký hẹn hò', 'contact-us' => 'Liên hệ và hỗ trợ'),
                 );
                 foreach ($footer_sections as $heading => $links): ?>
                     <div class="footer-col">

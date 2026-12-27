@@ -5530,3 +5530,39 @@ body :is(.pcard,.ccard,.hm-sug,.sw-card).is-profile-paid { position:relative; ov
     font-weight: 600; text-decoration: none;
 }
 :is(.chat-msg, .cw-msg) .system-message-link:hover { background: #fbd5e2; }
+
+/* Thẻ tin nhắn chính thức trong Messenger và cửa sổ chat nổi. */
+#chat-body .chat-msg:has(> .bot-card) {
+    width: 360px; max-width: calc(100% - 44px); padding: 0; box-sizing: border-box;
+    background: transparent; box-shadow: none;
+}
+#cw-body .cw-msg:has(.bot-card) { max-width: 100%; }
+:is(#chat-body, #cw-body) p.bot-card {
+    box-sizing: border-box; width: 100%; max-width: 360px; padding: 0 14px 14px;
+    background: #fff; color: #344059; white-space: pre-line; font-size: 14px; line-height: 1.55;
+    border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px #28244114, 0 0 0 1px #2824410b;
+}
+.bot-card strong { font-size: 16px; color: #1b263b; }
+.bot-banner {
+    display: flex; flex-direction: column; justify-content: center; position: relative;
+    margin: 0 -14px 13px; padding: 16px 32% 16px 14px; min-height: 104px; box-sizing: border-box;
+    color: white; font-size: 21px; font-weight: 800; line-height: 1.2; letter-spacing: -.5px;
+    background: radial-gradient(circle at 84% 54%, #ffffff28 0 22%, #ffffff10 22% 33%, transparent 33%),
+        linear-gradient(118deg, var(--deep), var(--light));
+}
+.bot-banner--welcome { --deep: #ae1747; --light: #ff7982; }
+.bot-banner--intro { --deep: #5137aa; --light: #ae89ff; }
+.bot-banner--guide { --deep: #124d99; --light: #4fb9ff; }
+.bot-banner--profile { --deep: #036556; --light: #42cbbb; }
+.bot-banner--notice { --deep: #183780; --light: #4c92ff; }
+.bot-banner > span { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 12px; letter-spacing: 0; }
+.bot-banner img { width: 23px; height: 23px; object-fit: contain; border-radius: 50%; background: white; }
+.bot-banner svg { position: absolute; right: 4%; top: 10%; width: 28%; height: 80%; transform: rotate(9deg); filter: drop-shadow(0 5px 5px #15205230); }
+.bot-card .system-message-link { display: block; text-align: center; border-radius: 10px; padding: 9px; }
+
+.bot-card .bot-guide-heading { color: #124d99; font-size: 15px; }
+.bot-card:has(.bot-banner--guide) .system-message-link {
+    text-align: left; background: #eef6ff; color: #124d99; font-size: 13px; line-height: 1.4;
+}
+.bot-card:has(.bot-banner--guide) .system-message-link:hover { background: #d9ebff; }
+.bot-card:has(.bot-banner--guide) .system-message-link:last-child { background: #124d99; color: white; text-align: center; }

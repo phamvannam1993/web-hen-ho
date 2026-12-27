@@ -14,10 +14,14 @@ class NoticeRealtime {
     public $rows=array();
     function tin_rieng($conversation,$row,$sender,$receiver) { $this->rows[]=array($conversation,$row,$sender,$receiver); }
 }
-class NoticeInbox extends M_inbox_notice { public $load,$m_user,$realtime; }
+class NoticeInbox extends M_inbox_notice { public $load,$m_user,$realtime,$emailer; }
 class NoticeNotifications extends M_notification { public $load,$m_inbox_notice; }
 $users = new M_user(); $users->db=$db;
 $inbox = new NoticeInbox(); $inbox->db=$db; $inbox->load=new NoticeLoader();
+$inbox->emailer = new class {
+    public $rows = array();
+    function new_message($recipient, $sender, $conversation) { $this->rows[] = array($recipient, $sender['id'], $conversation); }
+};
 $inbox->m_user=$users; $inbox->realtime=new NoticeRealtime();
 $notifications = new NoticeNotifications(); $notifications->db=$db;
 $notifications->load=new NoticeLoader(); $notifications->m_inbox_notice=$inbox;
@@ -39,6 +43,7 @@ check_group($pdo->query('SELECT last_message_id FROM conversations WHERE id='.(i
 check_group(count($inbox->realtime->rows)===1,'Committed notice is published in realtime');
 $notifications->push(1,'like','Like',null,null,2);
 check_group(notice_count()===1 && count($inbox->realtime->rows)===1,'Repeated like notification does not duplicate inbox message or realtime');
+check_group($inbox->emailer->rows == array(array(1, $bot['id'], $row['conversation_id'])), 'One message email for a deduplicated bot notice');
 $notifications->push(1,'system','Unrelated event');
 check_group(notice_count()===1,'Unrelated notices remain outside bot inbox');
 $pdo->exec('UPDATE inbox_notice_deliveries SET sent_on=DATE_SUB(CURDATE(),INTERVAL 2 DAY)');

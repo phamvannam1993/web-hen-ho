@@ -1,9 +1,12 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
+require_once __DIR__ . '/../libraries/Private_message_delivery.php';
 
 /** Store bot notices separately from the two people's conversation. */
 class M_inbox_notice extends CI_Model
 {
+    use Private_message_delivery;
+
     private function blocked($a, $b)
     {
         return (bool)$this->db->query('SELECT 1 FROM blocks WHERE (user_id=? AND blocked_id=?)
@@ -95,15 +98,7 @@ class M_inbox_notice extends CI_Model
         } catch (Throwable $error) {
             $this->db->trans_rollback(); throw $error;
         }
-        // Delivery errors must not undo a successfully stored notice.
-        try {
-            if ($row) {
-                $this->load->library('realtime');
-                $this->realtime->tin_rieng($row['conversation_id'],$row,$bot_id,$user_id);
-            }
-        } catch (Throwable $error) {
-            log_message('error','Inbox notice realtime: '.$error->getMessage());
-        }
+        if ($row) $this->notify_private_message($row['conversation_id'], $row, $bot_id, $user_id);
         return $row ?? array('notification_only'=>true);
     }
 

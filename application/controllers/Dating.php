@@ -193,6 +193,62 @@ class Dating extends MY_Controller
         ));
     }
 
+    public function register()
+    {
+        $token = $this->session->userdata('dating_request_token');
+        if (!$token) {
+            $token = bin2hex(random_bytes(32));
+            $this->session->set_userdata('dating_request_token', $token);
+        }
+        $user = $this->data['user'];
+        $fields = array('name' => $user['display_name'] ?? '', 'phone' => $user['phone'] ?? '',
+            'age' => '', 'gender' => '', 'location' => '', 'wishes' => '');
+        $genders = array('Nam', 'Nữ', 'Khác');
+        $error = '';
+        if ($this->input->method() === 'post') {
+            $given = $this->input->post('token');
+            if (!is_string($given) || !hash_equals($token, $given)) {
+                show_error('Phiên đã hết hạn. Vui lòng tải lại trang đăng ký.', 403);
+                return;
+            }
+            foreach ($fields as $key => $value) {
+                $input = $this->input->post($key);
+                $fields[$key] = is_string($input) ? trim($input) : '';
+            }
+            $phone = preg_replace('/[\s().-]+/', '', $fields['phone']);
+            $phone = preg_replace('/^\+84/', '0', $phone);
+            if (in_array('', $fields, true) || !in_array($fields['gender'], $genders, true)) {
+                $error = 'Vui lòng điền đầy đủ thông tin.';
+            } elseif (!preg_match('/^\+?[0-9]{9,15}$/D', $phone)) {
+                $error = 'Vui lòng kiểm tra lại số điện thoại.';
+            } elseif (!ctype_digit($fields['age']) || $fields['age'] < 18 || $fields['age'] > 120) {
+                $error = 'Tuổi phải từ 18 đến 120.';
+            } elseif (mb_strlen($fields['name']) > 100 || mb_strlen($fields['location']) > 100
+                || mb_strlen($fields['wishes']) > 2000) {
+                $error = 'Tên và nơi ở tối đa 100 ký tự, mong muốn tối đa 2.000 ký tự.';
+            } elseif ($this->input->post('consent') !== '1') {
+                $error = 'Bạn cần đồng ý để ban quản trị liên hệ hỗ trợ.';
+            } elseif ($this->session->userdata('dating_sent_at') > time() - 60) {
+                $error = 'Bạn vừa gửi đăng ký. Vui lòng chờ một phút trước khi gửi lại.';
+            } else {
+                $fields['phone'] = $phone;
+                $fields['user_id'] = $this->auth->id();
+                if ($this->db->insert('dating_requests', $fields)) {
+                    $this->session->unset_userdata('dating_request_token');
+                    $this->session->set_userdata('dating_sent_at', time());
+                    $this->session->set_flashdata('dating_sent', true);
+                    redirect('form-hen-ho');
+                    return;
+                }
+                $error = 'Chưa lưu được đăng ký. Vui lòng thử lại sau.';
+            }
+        }
+        $this->render('dating/register', compact('fields', 'genders', 'error', 'token') + array(
+            'title' => 'Đăng ký hẹn hò',
+            'sent' => $this->session->flashdata('dating_sent'),
+        ));
+    }
+
     public function location()
     {
         $this->output->set_header('Cache-Control: private, no-store');

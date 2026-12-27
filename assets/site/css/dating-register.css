@@ -1,0 +1,83 @@
+.container.dating-request {
+    max-width: 740px;
+    padding-block: 16px 36px;
+    color: #202b36;
+}
+.request-card {
+    border: 1px solid #eadce1;
+    border-radius: 16px;
+    background: var(--card);
+    box-shadow: 0 8px 28px -16px #59283b30;
+}
+.request-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 26px;
+    background: linear-gradient(110deg, var(--bg), #f9dce3);
+    border-radius: 16px 16px 0 0;
+}
+.request-intro h1 { margin: 0 0 6px; font-size: 26px; font-weight: 800; line-height: 1.25; }
+.request-intro p { margin: 0; color: #586578; font-size: 15px; line-height: 1.55; }
+.request-intro svg { flex: none; width: 80px; transform: rotate(9deg); filter: drop-shadow(0 5px 6px #842b421c); }
+.request-content, .request-fields, .request-pair { display: grid; gap: 18px; }
+.request-content { padding: 24px 26px 26px; }
+.request-fields, .request-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.request-pair { grid-template-columns: 2fr 3fr; gap: 12px; }
+.request-content label { margin: 0 0 7px; font-size: 14px; font-weight: 600; }
+.request-card .request-content :is(input:not([type=checkbox]), select, textarea, .ss-toggle) {
+    min-width: 0;
+    width: 100%;
+    min-height: 46px;
+    border: 1px solid #eadce1;
+    border-radius: 10px;
+    background-color: #fffafb;
+    padding: 10px 12px;
+    color: #344052;
+    font-size: 16px;
+}
+.request-card .request-content textarea { display: block; height: auto; line-height: 1.5; resize: vertical; }
+.request-card .request-content select {
+    appearance: none;
+    padding-right: 30px;
+    background: #fffafb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23d1273f' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center / 16px;
+}
+.request-content textarea::placeholder { font-size: 14px; color: #747d8b; }
+.request-card .request-content :is(input:not([type=checkbox]), select, textarea, .ss-toggle):focus {
+    border-color: var(--pink);
+    outline: 3px solid #d1273f1a;
+    background-color: white;
+}
+.request-privacy, .request-content .checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+.request-privacy { color: #647386; font-size: 13px; margin-top: -10px; }
+.request-privacy svg { flex: none; width: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.request-content .checkbox { cursor: pointer; border-top: 1px solid #f2e6eb; padding-top: 16px; }
+.request-content .checkbox input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--pink); }
+.request-content .btn-primary {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 48px;
+    border-radius: 10px;
+    background: var(--pink);
+    font-size: 16px;
+    font-weight: 700;
+}
+.request-content .btn-primary:hover { background: var(--pink-dark); }
+@media (max-width: 620px) {
+    .request-fields { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+    .request-content { padding: 18px 16px; gap: 15px; }
+    .request-intro { padding: 18px 16px; gap: 8px; }
+    .request-intro svg { width: 54px; }
+    .request-intro h1 { font-size: 22px; }
+    .request-intro p { font-size: 14px; }
+}

@@ -42,8 +42,19 @@ check_group($db->where('id',2)->get('users')->row_array()['vip_expired_at'] === 
 function setting($key, $default = null) { return $default; }
 function unique_slug($table, $slug) { return $slug; }
 require APPPATH . 'models/M_user.php';
-class GiftTestUser extends M_user { public function recalc_profile_score($id) {} }
+class GiftTestUser extends M_user {
+    public $load, $realtime, $emailer, $events = array(), $emails = array();
+    public function recalc_profile_score($id) {}
+    public function library($name) {}
+    public function tin_rieng($conversation, $row, $sender, $recipient) {
+        $this->events[] = array($row['id'], $recipient);
+    }
+    public function new_message($recipient, $sender, $conversation) {
+        $this->emails[] = array($conversation, $recipient);
+    }
+}
 $giftModel = new GiftTestUser(); $giftModel->db = $db;
+$giftModel->load = $giftModel->realtime = $giftModel->emailer = $giftModel;
 $newId = $giftModel->register(array('email'=>'gift-test@example.invalid','phone'=>null,'password'=>'test-password','display_name'=>'VIP Welcome','gender'=>'female','birthday'=>'1995-01-01','province_id'=>null));
 function signup_messages($id) {
     global $db;
@@ -53,15 +64,24 @@ function signup_messages($id) {
 }
 $botUuids = require APPPATH . 'config/signup_bots.php';
 $inbox = signup_messages($newId);
-check_group(count($inbox) === 2 && array_column($inbox, 'uuid') === array_values($botUuids), 'Signup without a super admin has two distinct bot conversations');
+check_group(count($inbox) === 4 && array_column($inbox, 'uuid') === array_values($botUuids), 'Signup without a super admin has four distinct bot conversations');
 foreach ($inbox as $message) {
     check_group($message['type'] === 'system' && $message['id'] == $message['last_message_id'] && $message['read_at'] === null
         && $message['status'] === 'locked' && $message['email'] === null && $message['phone'] === null, 'Bot message is unread and its sender cannot sign in');
 }
-check_group(strpos($inbox[1]['content'], '/tro-giup') !== false && strpos($inbox[1]['content'], 'đổi quà') === false, 'Guide links to help and describes available features');
+check_group(strpos($inbox[3]['content'], '/tro-giup') !== false && strpos($inbox[3]['content'], 'đổi quà') === false, 'Guide links to help and describes available features');
+$guideBody = require APPPATH . 'config/signup_guide.php';
+check_group(strpos($inbox[3]['content'], $guideBody) !== false && strpos($guideBody, '/hen-ho') !== false
+    && strpos($guideBody, '/messenger') !== false && strpos($guideBody, '/cai-dat-ung-dung') !== false,
+    'Guide includes both web features and app installation');
 $sendSignup = new ReflectionMethod(M_user::class, 'send_signup_messages');
 $sendSignup->invoke($giftModel, $newId);
-check_group(count(signup_messages($newId)) === 2, 'Repeating signup delivery keeps only two messages');
+check_group(count(signup_messages($newId)) === 4, 'Repeating signup delivery keeps only four messages');
+check_group(count($giftModel->events) === 4 && count($giftModel->emails) === 4, 'Retry never duplicates bot realtime or email notifications');
+foreach ($inbox as $i => $message) {
+    check_group($giftModel->events[$i] == array($message['id'], $newId)
+        && $giftModel->emails[$i] == array($message['conversation_id'], $newId), 'Bot alerts point to the correct member and conversation');
+}
 $newUser = $db->where('id',$newId)->get('users')->row_array();
 check_group($newUser['is_vip'] == 1 && abs(strtotime($newUser['vip_expired_at']) - strtotime('+30 days')) < 5, 'New registration receives thirty days of VIP immediately');
 require FCPATH . 'database/migrate_vip_gift.php';
@@ -105,4 +125,5 @@ foreach (array(0, -1, 3651) as $invalidDays) {
 $db->where('id',1)->update('users', array('role'=>'super_admin'));
 $withAdmin = $giftModel->register(array('email'=>'guide-test@example.invalid','phone'=>null,'password'=>'test-password','display_name'=>'Guide Member','gender'=>'male','birthday'=>'1995-01-01','province_id'=>null));
 $inbox = signup_messages($withAdmin);
-check_group(count($inbox) === 2 && (int) $inbox[0]['sender_id'] === 1 && $inbox[1]['uuid'] === $botUuids['guide'], 'Active super admin sends the welcome and the second sender is the guide bot');
+check_group(count($inbox) === 4 && array_column($inbox, 'uuid') === array_values($botUuids), 'All four bots send independently of the active super admin');
+check_group(strpos($inbox[1]['content'], '/cai-dat-ung-dung') !== false && strpos($inbox[2]['content'], '/tai-khoan/ho-so') !== false, 'App and profile bots link to the relevant screens');

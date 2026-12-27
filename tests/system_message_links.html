@@ -1,6 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>System inbox actions</title>
+<link rel="stylesheet" href="../assets/site/css/style.css">
 <div data-message-type="system"><p id="initial">Ngọc Anh vừa thích bạn!
 Nhắn tin: /messenger?to=42
 Xem hồ sơ: /user/ngoc-anh</p></div>
@@ -9,6 +10,13 @@ Xem hồ sơ: /user/ngoc-anh</p></div>
 Xem hồ sơ: https://external.invalid/user/ngoc-anh
 Xem hồ sơ: /tai-khoan
 &lt;img src=x onerror=alert(1)&gt;</p></div>
+<div id="cw-body" data-bot-kind="profile" style="width:280px">
+    <div class="cw-msg" data-message-type="system"><div class="cw-msg-col"><p>Để người phù hợp dễ nhận ra bạn
+
+Hãy thêm ảnh và vài dòng về sở thích của bạn.
+
+Cập nhật hồ sơ: /tai-khoan/ho-so</p></div></div>
+</div>
 <pre id="result">Running…</pre>
 <script src="../assets/site/js/system-message-links.js"></script>
 <script>
@@ -16,6 +24,9 @@ Xem hồ sơ: /tai-khoan
     var result = document.getElementById('result');
     function check(ok, message) { if (!ok) throw new Error(message); }
     try {
+        var profile = document.querySelector('#cw-body');
+        check(profile.querySelector('.bot-banner--profile img') && profile.querySelector('a').pathname === '/tai-khoan/ho-so', 'Profile card has its logo and action');
+        check(!document.querySelector('#initial .bot-banner'), 'System messages outside bot conversations have no branding');
         var initial = document.getElementById('initial');
         check(initial.querySelectorAll('a').length === 2, 'Initial server-rendered notice has both actions');
         check(new URL(initial.querySelector('a').href).searchParams.get('to') === '42', 'Message action opens the actual person');
@@ -25,9 +36,11 @@ Xem hồ sơ: /tai-khoan
         var wrap = document.createElement('div'); wrap.dataset.messageType = 'system';
         var paragraph = document.createElement('p');
         paragraph.textContent = 'Bạn và Ngọc Anh đã ghép đôi!\nNhắn tin: /messenger?to=42';
-        wrap.appendChild(paragraph); document.body.appendChild(wrap);
+        profile.dataset.botKind = 'notice';
+        wrap.appendChild(paragraph); profile.appendChild(wrap);
         await new Promise(function (resolve) { requestAnimationFrame(resolve); });
         check(paragraph.querySelectorAll('a').length === 1, 'Realtime and paginated notices get an action');
+        check(wrap.querySelector('.bot-banner--notice'), 'Realtime notice has a notification banner');
         wrap.appendChild(document.createElement('span'));
         await new Promise(function (resolve) { requestAnimationFrame(resolve); });
         check(paragraph.querySelectorAll('a').length === 1, 'Mutation processing never duplicates actions');

@@ -5,6 +5,9 @@ if (!empty($directory_mode)) $sorts += array('vip'=>'Thành viên VIP', 'listene
 <div class="container dating-page">
     <?php $this->load->view('dating/_discovery', array('sorts' => $sorts)); ?>
 
+    <p class="auth-foot">Bạn muốn được hỗ trợ tìm người phù hợp?
+        <a class="code-link" href="<?= site_url('form-hen-ho') ?>">Đăng ký hẹn hò</a>
+    </p>
     <?php if (empty($members)): ?>
         <?php if (!empty($directory_mode)): ?>
         <p class="empty">Chưa có thành viên phù hợp. <a href="<?= site_url('hen-ho') ?>">Xóa bộ lọc và xem tất cả thành viên</a>.</p>

@@ -679,6 +679,7 @@
     /** Mở phòng chat chung. */
     function moPhong() {
         formEl.hidden = false;
+        bodyEl.dataset.botKind = '';
         bodyEl.dataset.readOnly = '0';
         formEl.querySelectorAll('input:not([type="hidden"]), button').forEach(function (field) { field.disabled = isGuest; });
         delete bodyEl.dataset.pinUrl; delete bodyEl.dataset.recallUrl; delete bodyEl.dataset.conversation;
@@ -777,6 +778,7 @@
 
         moKhung();
         bodyEl.dataset.conversation = String(info.id);
+        bodyEl.dataset.botKind = info.bot_kind || '';
         bodyEl.dataset.readOnly = info.read_only ? '1' : '0';
         bodyEl.dataset.pinUrl = info.read_only ? '' : base + 'ajax/tin-nhan/' + Number(info.id) + '/ghim';
         bodyEl.dataset.recallUrl = base + 'ajax/tin-nhan/' + Number(info.id) + '/thu-hoi';

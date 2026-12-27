@@ -13,12 +13,13 @@ require APPPATH.'models/M_notification.php';
 class DailyNoticeLoader { function model($name) {} function library($name) {} }
 class DailyNoticeRealtime { public $rows=array(); function tin_rieng(...$args) { $this->rows[]=$args; } }
 class DailyNoticeModel extends M_daily { public $load,$m_user,$m_inbox_notice; }
-class DailyNoticeInbox extends M_inbox_notice { public $load,$m_user,$m_daily,$m_notification,$realtime; }
+class DailyNoticeInbox extends M_inbox_notice { public $load,$m_user,$m_daily,$m_notification,$realtime,$emailer; }
 class DailyNoticeNotifications extends M_notification { public $load,$m_inbox_notice; }
 $users=new M_user(); $users->db=$db;
 $daily=new DailyNoticeModel(); $daily->db=$db; $daily->load=new DailyNoticeLoader(); $daily->m_user=$users;
 $inbox=new DailyNoticeInbox(); $inbox->db=$db; $inbox->load=new DailyNoticeLoader();
 $inbox->m_user=$users; $inbox->m_daily=$daily; $inbox->realtime=new DailyNoticeRealtime();
+$inbox->emailer = new class { function new_message(...$args) {} };
 $notifications=new DailyNoticeNotifications(); $notifications->db=$db; $notifications->load=new DailyNoticeLoader();
 $notifications->m_inbox_notice=$inbox; $inbox->m_notification=$notifications; $daily->m_inbox_notice=$inbox;
 $pdo->exec("UPDATE users SET role='member',last_active_at=NOW(),bio='Một người bạn thích đọc sách',job='Giáo viên'");

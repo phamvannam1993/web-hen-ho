@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <linearGradient id="bg" x2="0.8" y2="1">
+    <stop stop-color="#42cbbb"/>
+    <stop offset="1" stop-color="#036556"/>
+  </linearGradient>
+  <circle cx="64" cy="64" r="64" fill="url(#bg)"/>
+  <symbol id="icon" viewBox="0 0 96 96">
+    <rect x="7" y="11" width="74" height="74" rx="16" fill="#fff"/>
+    <circle cx="44" cy="36" r="14" fill="#55c8bb"/>
+    <path d="M19 73a25 20 0 0 1 50 0Z" fill="#55c8bb"/>
+    <circle cx="73" cy="70" r="19" fill="#126861" stroke="white" stroke-width="4"/>
+    <path d="m64 70 6 6 12-13" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+  <use href="#icon" x="16" y="16" width="96" height="96"/>
+</svg>

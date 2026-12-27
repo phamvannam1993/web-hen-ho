@@ -1,9 +1,12 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
+require_once __DIR__ . '/../libraries/Private_message_delivery.php';
 
 /** Thích / ghép đôi / chặn / hội thoại / tin nhắn. */
 class M_interaction extends CI_Model
 {
+    use Private_message_delivery;
+
     /** Same eligibility rule as discovery, including saved relationship cards. */
     private function visible_profile_sql()
     {
@@ -464,9 +467,11 @@ class M_interaction extends CI_Model
             array($user_id, $user_id, $user_id)
         )->result_array();
         $bot = require APPPATH . 'config/notification_bot.php';
+        $kinds = require APPPATH . 'config/inbox_bots.php';
         foreach ($rows as &$row) {
-            $row['is_notification_bot'] = ($row['uuid'] ?? '') === $bot['uuid'];
-            if ($row['is_notification_bot']) {
+            $row['bot_kind'] = $kinds[$row['uuid'] ?? ''] ?? '';
+            $row['is_notification_bot'] = $row['bot_kind'] !== '';
+            if ($row['bot_kind'] === 'notice') {
                 $row['display_name'] = $bot['name'];
                 $row['nickname'] = null;
             }
@@ -667,8 +672,10 @@ class M_interaction extends CI_Model
         if ($this->is_blocked($sender_id, $receiver_id)) return 'Không thể gửi tin nhắn tới người dùng này.';
         $receiver = $this->db->where('id', $receiver_id)->where('deleted_at', null)->get('users')->row_array();
         if ($receiver) {
-            $bot = require APPPATH . 'config/notification_bot.php';
-            if (($receiver['uuid'] ?? '') === $bot['uuid']) {
+            $kinds = require APPPATH . 'config/inbox_bots.php';
+            $kind = $kinds[$receiver['uuid'] ?? ''] ?? '';
+            if ($kind && $kind !== 'notice') return 'Đây là hộp thư hướng dẫn tự động của Saigon Cupid.';
+            if ($kind === 'notice') {
                 return 'Đây là hộp thư thông báo. Chọn “Nhắn tin ngay” trong tin để trò chuyện với người đó.';
             }
         }
@@ -749,18 +756,8 @@ class M_interaction extends CI_Model
         require_once APPPATH . 'libraries/Achievements.php';
         Achievements::sync($this->db, $sender_id);
 
-        // Đẩy tức thời tới người nhận (web + ứng dụng) qua máy chủ WebSocket
-        $this->load->library('realtime');
-        $this->realtime->tin_rieng($conv['id'],
-            $this->db->where('id', $message_id)->get('messages')->row_array(), $sender_id, $receiver_id);
-
-        // Mỗi tin nhắn xếp một email chỉ có tên, avatar và liên kết mở hội thoại.
-        $this->load->library('emailer');
-        $nguoi_gui = $this->db->select('id, display_name, nickname, avatar, gender')
-            ->where('id', $sender_id)->get('users')->row_array();
-        if ($nguoi_gui) {
-            $this->emailer->new_message($receiver_id, $nguoi_gui, $conv['id']);
-        }
+        $row = $this->db->where('id', $message_id)->get('messages')->row_array();
+        if ($row) $this->notify_private_message($conv['id'], $row, $sender_id, $receiver_id);
 
         return array('ok' => true, 'conversation_id' => (int) $conv['id'], 'message_id' => $message_id);
     }

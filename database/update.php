@@ -52,6 +52,12 @@ try {
 
 echo "== 1. Khoá cấu hình mới ==\n";
 $pdo->exec(file_get_contents(__DIR__ . '/interest_seen.sql'));
+$pdo->exec(file_get_contents(__DIR__ . '/dating_requests.sql'));
+$botAvatars = require $root . '/application/config/inbox_bots.php';
+$setAvatar = $pdo->prepare('UPDATE users SET avatar = ? WHERE uuid = ? AND deleted_at IS NULL');
+foreach ($botAvatars as $uuid => $kind) {
+    $setAvatar->execute(array('assets/images/bot-' . $kind . '.svg', $uuid));
+}
 $settings = array(
     // key                 giá trị mặc định            nhóm
     array('enable_posts',  '0',                        'moderation'),

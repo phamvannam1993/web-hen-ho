@@ -12,8 +12,9 @@
  */
 $private_group_id = !$partner ? (int) ($private_group_id ?? 0) : 0;
 $dang_mo = (bool) $partner || $private_group_id > 0;
-$notice_bot = require APPPATH . 'config/notification_bot.php';
-$is_notice_bot = $partner && ($partner['uuid'] ?? '') === $notice_bot['uuid'];
+$bot_kinds = require APPPATH . 'config/inbox_bots.php';
+$bot_kind = $bot_kinds[$partner['uuid'] ?? ''] ?? '';
+$is_notice_bot = $bot_kind !== '';
 if ($is_notice_bot) $can_send = false;
 $chat_groups = array_values(array_filter($chat_groups ?? array(), function ($group) {
     return ($group['mode'] ?? '') === 'guest';
@@ -170,7 +171,7 @@ $chat_groups = array_values(array_filter($chat_groups ?? array(), function ($gro
                 </details>
             </div>
 
-            <div class="tk-ms-body" id="chat-body"
+            <div class="tk-ms-body" id="chat-body" data-bot-kind="<?= e($bot_kind) ?>"
                  data-send-url="<?= e(site_url('ajax/send-message')) ?>"
                  data-read-only="<?= $is_notice_bot ? '1' : '0' ?>"
                  data-pin-url="<?= $is_notice_bot ? '' : e(site_url('ajax/tin-nhan/' . (int) $conversation_id . '/ghim')) ?>"

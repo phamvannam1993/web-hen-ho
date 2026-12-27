@@ -154,6 +154,9 @@ $route['tam-su/trang/(:num)']                       = 'confide/index//$1';
 $route['tam-su/(nam|nu|gay|les)']                   = 'confide/index/$1';
 $route['tam-su/(nam|nu|gay|les)/trang/(:num)']      = 'confide/index/$1/$2';
 
+$route['form-hen-ho'] = 'dating/register';
+$route['admin/form-hen-ho'] = 'admin/registrations/index';
+$route['admin/form-hen-ho/trang/(:num)'] = 'admin/registrations/index/$1';
 $route['hen-ho']                          = 'dating/index';
 $route['hen-ho/vi-tri']                   = 'dating/location';
 $route['hen-ho/trang/(:num)']             = 'dating/index//$1';

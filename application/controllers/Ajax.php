@@ -481,6 +481,7 @@ class Ajax extends MY_Controller
             $items[] = array(
                 'id'      => (int) $r['id'],
                 'user_id' => (int) $r['other_id'],
+                'bot_kind' => $r['bot_kind'],
                 'read_only' => !empty($r['is_notification_bot']),
                 'blocked_by_me' => in_array((int) $r['other_id'], $blocked_ids, true),
                 'profile_url' => !empty($r['is_notification_bot']) ? null : site_url('profile/' . $r['user_slug']),
