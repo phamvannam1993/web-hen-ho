@@ -3,27 +3,25 @@ $home_groups = array(
     array('Cùng phong cách của bạn', $user ? 'Những người có cùng sở thích, phong cách với bạn' : 'Khám phá những kết nối mới trong cộng đồng', 'Cùng gu', array_slice($mobile_members, 0, 5)),
     array($user ? 'Phù hợp với bạn' : 'Có thể bạn muốn gặp', $user ? 'Những người phù hợp nhất với hồ sơ của bạn' : 'Làm quen và bắt đầu câu chuyện của riêng bạn', $user ? 'Hợp nhau' : 'Khám phá', array_slice($mobile_members, 5)),
 );
+// Slogan nằm sẵn trong ảnh; hai dòng chữ ở đây dành cho trình đọc màn hình và công cụ tìm kiếm.
 $home_banner_slides = array(
-    array('top', 'Gặp đúng người', 'Ghép đôi miễn phí mỗi ngày', true),
-    array('match', 'Tháng yêu thương', 'Nhận quà khi kết nối mới', false),
-    array('anonymous', 'Chat ẩn danh', 'Trò chuyện không lộ danh tính', false),
+    array('income', 'Vừa tìm người thương', 'Vừa tăng thu nhập', 'hen-ho'),
+    array('strangers', 'Người lạ thành quen', 'Xa lạ thành thương', 'clubs'),
 );
 ?>
 <div class="home-mobile">
-    <section class="home-mobile-banner" aria-roledescription="carousel" aria-label="Ưu đãi và tính năng nổi bật" data-home-banner>
+    <section class="home-mobile-banner" aria-roledescription="carousel" aria-label="Giới thiệu Saigon Cupid" data-home-banner>
         <div class="home-mobile-banner-images">
-            <?php foreach ($home_banner_slides as $slide_index => $slide): ?>
-            <img src="<?= base_url('assets/site/img/home-mobile/banner-' . $slide[0] . '-20261121.jpg') ?>" width="1536" height="640" alt="<?= e($slide[1]) ?>" data-home-banner-image class="<?= $slide_index === 0 ? 'is-active' : '' ?>" aria-hidden="<?= $slide_index === 0 ? 'false' : 'true' ?>" <?= $slide_index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
+            <?php foreach ($home_banner_slides as $slide_index => $slide):
+                $slide_image = base_url('assets/site/img/home-mobile/banner-' . $slide[0] . '-20261227'); ?>
+            <a href="<?= site_url($slide[3]) ?>" draggable="false" data-home-banner-image class="<?= $slide_index === 0 ? 'is-active' : '' ?>" aria-hidden="<?= $slide_index === 0 ? 'false' : 'true' ?>">
+                <img src="<?= $slide_image ?>.webp" srcset="<?= $slide_image ?>-1200.webp 1200w, <?= $slide_image ?>.webp 2157w" sizes="(min-width: 740px) 708px, calc(100vw - 32px)" width="2157" height="729" alt="<?= e($slide[1] . ', ' . mb_strtolower($slide[2])) ?>" draggable="false" <?= $slide_index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
+            </a>
             <?php endforeach; ?>
         </div>
-        <div class="home-mobile-banner-copy">
-            <?php foreach ($home_banner_slides as $slide_index => $slide): ?>
-            <div data-home-slide class="home-mobile-slide-copy<?= $slide[3] ? ' is-light' : '' ?>" <?= $slide_index ? 'hidden' : '' ?>>
-                <?php if ($slide_index === 0): ?><h1><?= e($slide[1]) ?></h1><?php else: ?><h2><?= e($slide[1]) ?></h2><?php endif; ?>
-                <p><?= e($slide[2]) ?></p>
-            </div>
-            <?php endforeach; ?>
-        </div>
+        <?php foreach ($home_banner_slides as $slide_index => $slide): $slide_tag = $slide_index === 0 ? 'h1' : 'h2'; ?>
+        <<?= $slide_tag ?> class="sr-only" data-home-slide <?= $slide_index ? 'hidden' : '' ?>><?= e($slide[1] . ', ' . mb_strtolower($slide[2])) ?></<?= $slide_tag ?>>
+        <?php endforeach; ?>
         <div class="home-mobile-dots" aria-label="Chọn banner">
             <?php foreach ($home_banner_slides as $i => $slide): ?>
             <button type="button" data-home-slide-to="<?= $i ?>" aria-label="Xem banner <?= $i + 1 ?>: <?= e($slide[1]) ?>" aria-pressed="<?= $i === 0 ? 'true' : 'false' ?>"></button>

@@ -74,5 +74,11 @@ if (substr_count($html, 'class="hm-sug"') !== 15) throw new Exception('Render fi
 if (substr_count($html, 'data-home-load-more ') !== 1
     || strpos($html, 'data-home-load-more ') < strpos($html, 'data-profile-preview-card="member-20"')
     || !str_contains($html, 'data-offset="20"')) throw new Exception('Pagination sentinel must follow the full suggestion list');
+foreach (array('income' => array('/hen-ho', 'Vừa tìm người thương, vừa tăng thu nhập'), 'strangers' => array('/clubs', 'Người lạ thành quen, xa lạ thành thương')) as $name => $banner) {
+    if (!preg_match('~<a href="' . $banner[0] . '"[^>]*data-home-banner-image[^>]*>\s*<img src="/([^"]+banner-' . $name . '-[^"]+)" srcset="/([^ ]+) [^>]*alt="' . $banner[1] . '"~u', $html, $match)
+        || !is_file(FCPATH . $match[1]) || !is_file(FCPATH . $match[2])) throw new Exception('Homepage banner needs its slogan, link and image files: ' . $name);
+}
+if (substr_count($html, 'data-home-banner-image') !== 2 || substr_count($html, 'data-home-slide ') !== 2
+    || substr_count($html, 'data-home-slide-to=') !== 2) throw new Exception('Homepage has exactly two banners');
 if (str_contains($page->render(false), 'data-home-load-more ')) throw new Exception('Do not offer loading when exhausted');
 echo "PASS: mobile home renders the full list and only offers pagination after the suggestions when more profiles exist.\n";
