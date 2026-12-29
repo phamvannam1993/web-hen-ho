@@ -23,12 +23,16 @@ class Chat extends Api_Controller
         $me = (int) $this->me['id'];
         $items = array();
         foreach ($this->m_interaction->conversations($me) as $r) {
+            $bot = !empty($r['is_notification_bot']);
             $items[] = array(
                 'id'      => (int) $r['id'],
+                // Hộp thư bot (chào mừng, hướng dẫn, Loa phường): chỉ đọc, không mở hồ sơ
+                'bot_kind'  => $r['bot_kind'] ?? '',
+                'read_only' => $bot,
                 'user'    => array(
                     'id'       => (int) $r['other_id'],
                     'name'     => display_name($r),
-                    'slug'     => $r['user_slug'],
+                    'slug'     => $bot ? null : $r['user_slug'],
                     'avatar'   => avatar_url($r['avatar'], $r['gender']),
                     'online'   => (bool) is_online($r['last_active_at']),
                     'activity' => $this->hoat_dong($r['last_active_at']),
@@ -131,6 +135,11 @@ class Chat extends Api_Controller
         if ($after <= 0 && $before <= 0) {
             $other = $this->m_user->find($other_id);
             $ra['partner']  = $other ? $this->ho_so($other) + array('activity' => $this->hoat_dong($other['last_active_at'])) : null;
+            // Hộp thư bot: chỉ đọc — ứng dụng ẩn ô nhập, nút gọi, xem hồ sơ, ghim/trả lời
+            $bot_kinds = require APPPATH . 'config/inbox_bots.php';
+            $ra['bot_kind'] = $other ? ($bot_kinds[$other['uuid'] ?? ''] ?? '') : '';
+            $ra['read_only'] = $ra['bot_kind'] !== '';
+            if ($ra['read_only'] && $ra['partner']) $ra['partner']['slug'] = null;
             $loi = $this->m_interaction->message_permission($me, $other_id);
             $ra['can_send']   = $loi === null;
             $ra['send_error'] = $loi;

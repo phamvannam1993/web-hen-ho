@@ -64,8 +64,8 @@ như web) và, khi tính được (vị trí thật trong 30 ngày hoặc tỉnh
 
 | Phương thức | Đường dẫn | Việc |
 |---|---|---|
-| GET  | `/api/members` | Danh sách có lọc (xem dưới), phân trang 24 người |
-| GET  | `/api/members/{id\|slug}` | Trang cá nhân: hồ sơ đầy đủ, ảnh, bình luận, đã thích / đã ghép đôi |
+| GET  | `/api/members` | Danh sách có lọc (xem dưới), phân trang 24 người. `exclude_passed=1`: ẩn hồ sơ đã bỏ qua (nút X trang Hẹn hò) |
+| GET  | `/api/members/{id\|slug}` | Trang cá nhân: hồ sơ đầy đủ (kèm `rank` theo kỷ lục chuỗi), ảnh, đã thích / đã ghép đôi, `my_liked_count`, `viewer_count` (dãy Thích / Đã thích / Thân mật). `comments` luôn rỗng — bình luận hồ sơ đã tắt |
 | POST | `/api/members/{id}/like` | Thích / bỏ thích |
 | POST | `/api/members/{id}/contact` | Mở số điện thoại — trừ `unlock_cost` xu (VIP miễn phí). Thiếu xu: **409** + `need_coins` |
 | POST | `/api/members/{id}/comment` | `{content, parent_id}` + ảnh `image` |
@@ -156,6 +156,8 @@ Mỗi lần gọi API có token hợp lệ đều **tự chấm công chuỗi**,
 | POST | `/api/account/likes/seen` | `{tab}` — đánh dấu một thẻ đã xem khi đổi thẻ tại chỗ, trả `counts` |
 | GET  | `/api/account/notifications` | 50 thông báo gần nhất — mở là đánh dấu đã đọc hết, như web |
 | POST | `/api/account/notifications/read` | Đánh dấu đã đọc hết |
+| POST | `/api/account/visibility` | `{profile_visible: true\|false}` — công tắc "Hiển thị hồ sơ" (`GET /api/account` trả `profile_visible`) |
+| GET/POST | `/api/account/dating-request` | Form Đăng ký hẹn hò (`/form-hen-ho`). GET → giá trị điền sẵn + `genders`. POST `{name, phone, age, gender, location, wishes, consent}`; gửi lại trong 1 phút → **429** |
 | GET  | `/api/account/wallet` | Số dư, gói, đơn nạp, biến động xu, thông tin chuyển khoản |
 | POST | `/api/account/wallet` | `{package_id, method}` — tạo đơn chuyển khoản, trả về `order` |
 | GET/POST | `/api/account/email-prefs` | Cài đặt email; gửi `{"unsubscribe_all": 1}` để huỷ nhận hết |
@@ -176,9 +178,9 @@ Không che theo VIP (như web): mọi tài khoản thấy đủ `liked_me`, `vie
 
 | Phương thức | Đường dẫn | Việc |
 |---|---|---|
-| GET  | `/api/conversations` | Hội thoại + `new_matches` (đã ghép đôi nhưng chưa nhắn) |
+| GET  | `/api/conversations` | Hội thoại + `new_matches` (đã ghép đôi nhưng chưa nhắn). Mỗi mục có `bot_kind` (`welcome`, `intro`, `profile`, `guide`, `notice` hoặc rỗng) và `read_only` |
 | POST | `/api/conversations/open/{user_id}` | Mở / tạo hội thoại — chỉ khi đã ghép đôi (**403** + `need_match`) |
-| GET  | `/api/conversations/{id}?after=` | Lần đầu: 50 tin gần nhất + `partner`, `can_send`, `blocked_by_me`, `has_more`. Sau đó chỉ tin mới hơn `after` |
+| GET  | `/api/conversations/{id}?after=` | Lần đầu: 50 tin gần nhất + `partner`, `can_send`, `blocked_by_me`, `has_more`, `bot_kind`, `read_only` (hộp thư bot chỉ đọc). Sau đó chỉ tin mới hơn `after` |
 | GET  | `/api/conversations/{id}?before=` | 50 tin cũ hơn `before` + `has_more` (kéo xem lịch sử, nhảy tới kết quả tìm kiếm) |
 | POST | `/api/messages` | `{receiver_id, content}` + ảnh `image` |
 | GET  | `/api/room?after=` | Phòng chat chung = nhóm 1 của Clubs Chat's. Sau `migrate_chat_groups.php` phải đăng nhập (**403** "Đăng nhập để truy cập nhóm này.") |
