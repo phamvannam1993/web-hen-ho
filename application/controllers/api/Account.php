@@ -39,6 +39,7 @@ class Account extends Api_Controller
                 ? date('d/m/Y', strtotime($this->me['vip_expired_at'])) : null,
             'streak'    => (int) $s['current_streak'],
             'charge_enabled' => !empty($this->me['charge_enabled']),
+            'profile_visible' => !isset($this->me['profile_visible']) || (bool) $this->me['profile_visible'],
             'completion' => tk_ho_so_day_du($this->me)['phan_tram'],
             'missing'   => $this->m_user->thieu_thong_tin($id),
             'counts'    => array(
@@ -301,6 +302,82 @@ class Account extends Api_Controller
             return $this->loi('Chưa lưu được. Vui lòng thử lại.', 503);
         }
         return $this->ok(array('charge_enabled' => (bool) $bat));
+    }
+
+    /**
+     * POST /api/account/visibility {profile_visible: true|false} — công tắc "Hiển thị hồ sơ"
+     * ở trang tài khoản (như tai-khoan/hien-thi-ho-so của web).
+     */
+    public function visibility()
+    {
+        if (!$this->can_auth()) {
+            return;
+        }
+        if ($this->input->method() !== 'post') {
+            return $this->loi('Yêu cầu POST.', 405);
+        }
+        $v = $this->body('profile_visible');
+        if (!in_array($v, array(true, false, 1, 0, '1', '0'), true)) {
+            return $this->loi('Trạng thái không hợp lệ.', 422);
+        }
+        $bat = in_array($v, array(true, 1, '1'), true) ? 1 : 0;
+        if (!$this->db->where('id', $this->me['id'])->update('users', array('profile_visible' => $bat))) {
+            return $this->loi('Chưa lưu được. Vui lòng thử lại.', 503);
+        }
+        return $this->ok(array('profile_visible' => (bool) $bat));
+    }
+
+    /**
+     * GET /api/account/dating-request — giá trị điền sẵn của form Đăng ký hẹn hò.
+     * POST {name, phone, age, gender, location, wishes, consent} — cùng kiểm tra với Dating::register().
+     */
+    public function dating_request()
+    {
+        if (!$this->can_auth()) {
+            return;
+        }
+        $genders = array('Nam', 'Nữ', 'Khác');
+        if ($this->input->method() !== 'post') {
+            return $this->ok(array('fields' => array(
+                'name' => $this->me['display_name'] ?? '', 'phone' => $this->me['phone'] ?? '',
+                'age' => '', 'gender' => '', 'location' => '', 'wishes' => '',
+            ), 'genders' => $genders));
+        }
+        $fields = array();
+        foreach (array('name', 'phone', 'age', 'gender', 'location', 'wishes') as $key) {
+            $input = $this->body($key);
+            $fields[$key] = is_string($input) || is_int($input) ? trim((string) $input) : '';
+        }
+        $phone = preg_replace('/[\s().-]+/', '', $fields['phone']);
+        $phone = preg_replace('/^\+84/', '0', $phone);
+        $consent = $this->body('consent');
+        if (in_array('', $fields, true) || !in_array($fields['gender'], $genders, true)) {
+            return $this->loi('Vui lòng điền đầy đủ thông tin.', 422);
+        }
+        if (!preg_match('/^\+?[0-9]{9,15}$/D', $phone)) {
+            return $this->loi('Vui lòng kiểm tra lại số điện thoại.', 422);
+        }
+        if (!ctype_digit($fields['age']) || $fields['age'] < 18 || $fields['age'] > 120) {
+            return $this->loi('Tuổi phải từ 18 đến 120.', 422);
+        }
+        if (mb_strlen($fields['name']) > 100 || mb_strlen($fields['location']) > 100 || mb_strlen($fields['wishes']) > 2000) {
+            return $this->loi('Tên và nơi ở tối đa 100 ký tự, mong muốn tối đa 2.000 ký tự.', 422);
+        }
+        if (!in_array($consent, array(true, 1, '1'), true)) {
+            return $this->loi('Bạn cần đồng ý để ban quản trị liên hệ hỗ trợ.', 422);
+        }
+        // Web chặn gửi lại trong 1 phút theo phiên; ứng dụng không có phiên nên dựa vào lần gửi cuối của tài khoản
+        $vua_gui = $this->db->where('user_id', $this->me['id'])
+            ->where('created_at >', date('Y-m-d H:i:s', time() - 60))->count_all_results('dating_requests');
+        if ($vua_gui) {
+            return $this->loi('Bạn vừa gửi đăng ký. Vui lòng chờ một phút trước khi gửi lại.', 429);
+        }
+        $fields['phone'] = $phone;
+        $fields['user_id'] = $this->me['id'];
+        if (!$this->db->insert('dating_requests', $fields)) {
+            return $this->loi('Chưa lưu được đăng ký. Vui lòng thử lại sau.', 503);
+        }
+        return $this->ok(array('message' => 'Ban quản trị sẽ xem mong muốn của bạn và liên hệ qua số điện thoại bạn đã cung cấp.'), 201);
     }
 
     /**

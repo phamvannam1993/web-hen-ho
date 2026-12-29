@@ -67,6 +67,10 @@ class Members extends Api_Controller
             $filters['has_children'] = (int) $g('has_children');
         }
         $filters['sort'] = $sort;
+        // Trang Hẹn hò ẩn hồ sơ đã bấm X (bỏ qua) như web /hen-ho
+        if ($g('exclude_passed')) {
+            $filters['exclude_passed'] = true;
+        }
 
         // "Gần bạn nhất" và lọc bán kính của trang Hẹn hò mới
         $distance_max = (int) $g('distance_max');
@@ -190,6 +194,9 @@ class Members extends Api_Controller
             'photos'     => $anh,
             'comments'   => array(),
             'like_count' => $this->m_interaction->count_likes('user', $m['id']),
+            // Dãy Thích / Đã thích / Thân mật trên thẻ danh tính (members/profile.php)
+            'my_liked_count' => $this->m_interaction->my_likes_count($m['id']),
+            'viewer_count'   => $this->m_interaction->viewer_count($m['id']),
             'liked'      => $me_id ? $this->m_interaction->has_liked($me_id, 'user', $m['id']) : false,
             // Người này đã thích mình: nút đổi thành "Thích lại" như web
             'liked_me'   => $me_id ? $this->m_interaction->has_liked($m['id'], 'user', $me_id) : false,
