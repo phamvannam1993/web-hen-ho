@@ -30,6 +30,17 @@ class Auth extends MY_Controller
      * mật khẩu, giới tính, ngày sinh). Khu vực, số điện thoại, ảnh… hỏi sau ở
      * bước "Bắt đầu" và trang Hồ sơ. Đăng ký xong vào luôn, xác thực email sau.
      */
+    /** Liên kết mời bạn: nhớ người mời trong phiên rồi đưa tới trang đăng ký. */
+    public function invite($code)
+    {
+        if ($this->auth->check()) {
+            redirect('tai-khoan/nhiem-vu');
+            return;
+        }
+        $this->session->set_userdata('invite_code', $code);
+        redirect('dang-ky');
+    }
+
     public function register()
     {
         if ($this->auth->check()) {
@@ -59,6 +70,9 @@ class Auth extends MY_Controller
                         'birthday'     => $this->input->post('birthday'),
                         'province_id'  => null,
                     ));
+                    require_once APPPATH . 'libraries/Rewards.php';
+                    Rewards::refer($this->db, $id, $this->session->userdata('invite_code'));
+                    $this->session->unset_userdata('invite_code');
                     // Thư chào mừng xếp hàng đợi, gửi sau 1 phút
                     $this->emailer->welcome($id);
 
@@ -223,6 +237,8 @@ class Auth extends MY_Controller
                 'email_verified_at' => date('Y-m-d H:i:s'),
                 'status' => $user['status'] === 'pending' ? 'active' : $user['status'],
             ));
+            require_once APPPATH . 'libraries/Rewards.php';
+            Rewards::run($this->db, $uid);
         }
 
         set_flash('success', 'Xác thực email thành công! Bạn đã có thể thả tim và nhắn tin.');

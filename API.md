@@ -23,7 +23,7 @@ token hỏng thì vẫn nhận **401** để ứng dụng biết mà đăng nh�
 | Phương thức | Đường dẫn | Việc |
 |---|---|---|
 | POST | `/api/auth/login` | `{identity, password, device}` → `token`, `expires_at`, `user`, `email_verified` |
-| POST | `/api/auth/register` | `{display_name, email, password, gender, birthday (Y-m-d), agree, device}` → như login, mã **201** |
+| POST | `/api/auth/register` | `{display_name, email, password, gender, birthday (Y-m-d), agree, device, invite_code?}` → như login, mã **201** |
 | POST | `/api/auth/logout` | Thu hồi token đang dùng |
 | GET  | `/api/auth/me` | Hồ sơ, xu, VIP, chuỗi, mục hồ sơ còn thiếu, số chưa đọc (`counts`) |
 | POST | `/api/auth/resend-verify` | Gửi lại thư xác thực (chặn bấm liên tục: **429** kèm `wait_seconds`) |
@@ -132,6 +132,8 @@ Cùng quy tắc che như trên. VIP có thêm trường `viewed_ago` ("2 giờ t
 | Phương thức | Đường dẫn | Việc |
 |---|---|---|
 | GET  | `/api/streak` | Chuỗi hiện tại, kỷ lục, huy hiệu, mốc kế tiếp, toàn bộ mốc (`milestones`) |
+| GET  | `/api/rewards` | Mốc nhận xu: `{rewards: [{code, group, name, hint, coins, goal, progress, done, claimed, url}], invite_code, invite_url, leaderboard}`. `done` là đã xong, `claimed` là đã nhận xu |
+| POST | `/api/rewards/claim` | Nhận xu của một mốc đã xong. Gửi `{"code": "profile_bio"}`, trả `{name, coins, balance, waiting}`. Chưa xong: **422**, đã nhận: **409** |
 | POST | `/api/streak/freeze` | Dùng lượt giữ chuỗi. Gửi `{"buy": 1}` để mua thêm (30 xu) |
 
 Mỗi lần gọi API có token hợp lệ đều **tự chấm công chuỗi**, giống như vào web.
@@ -244,6 +246,7 @@ token: ứng dụng không có cookie khách `sc_chat_guest`, nên trong nhóm �
 | GET  | `/api/groups/saved` | Nhóm đang theo dõi |
 | GET  | `/api/groups/random` | `{group}` — một nhóm ẩn danh vào được (không có → **404**) |
 | GET  | `/api/groups/{id}` | `{group: Summary}` |
+| POST | `/api/groups/{id}/join` | Đồng ý tham gia nhóm → `{group}`. `Summary` có `joined`: khi `false`, app nên hiện nội quy (`rules`) và nút đồng ý rồi mới mở nhóm. `GET /api/groups` gồm cả nhóm chưa tham gia (không kèm nội dung), `GET /api/groups/saved` chỉ gồm nhóm đã tham gia. Tài khoản có từ trước khi có nút tham gia luôn `joined: true`. API chưa chặn thao tác khi chưa `join` |
 | POST | `/api/groups/{id}/open` | `{identity: {id, needs_nickname, name, avatar, guest}, ticket, ws_url, group}` |
 | GET  | `/api/groups/{id}/messages` | `?before_id` \| `after_id`, `known_ids`, `events_cursor` → `{messages, group, removed, events_cursor, senders, sender_updates, reactions}` |
 | GET  | `/api/groups/{id}/online` | `{people: [{id, name, avatar, url}]}` |

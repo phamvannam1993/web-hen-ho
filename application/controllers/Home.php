@@ -53,7 +53,22 @@ class Home extends MY_Controller
         $data['mobile_members'] = array_slice($data['mobile_members'], 0, 20);
         $data['mobile_members'] = $this->m_user->home_distances($data['mobile_members'], $me ?? null, $this->session->userdata('dating_guest_location'));
 
+        $data['leaderboard'] = $this->leaderboard();
         $this->render('home/index', $data);
+    }
+
+    /** Bảng vinh danh tuần, giữ lại 2 phút vì trang chủ được mở nhiều nhất. */
+    private function leaderboard()
+    {
+        if (!chat_groups_enabled()) return array();
+        $this->load->driver('cache', array('adapter' => 'file'));
+        $key = 'home_leaderboard_' . md5($this->db->database . base_url() . date('o-W'));
+        $rows = $this->cache->get($key);
+        if (is_array($rows)) return $rows;
+        require_once APPPATH . 'libraries/Rewards.php';
+        $rows = Rewards::leaderboard($this->db);
+        $this->cache->save($key, $rows, 120);
+        return $rows;
     }
 
     public function explore()

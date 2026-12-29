@@ -12,7 +12,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  *   GET  /api/groups/{id}                  {group: Summary}
  *   GET  /api/groups/{id}/messages         ?before_id|after_id&known_ids&events_cursor → như web
  *   GET  /api/groups/{id}/online|profile|profile-quote
- *   POST /api/groups/{id}/open|send|image|nickname|follow|unfollow|hide|notifications|read|presence|block|report|react|moderate|profile-unlock
+ *   POST /api/groups/{id}/join|open|send|image|nickname|follow|unfollow|hide|notifications|read|presence|block|report|react|moderate|profile-unlock
  *   GET  /api/groups/media/{message_id}    ảnh nhóm (image/webp) — thay /nhom-media/{id} vốn chỉ đọc session
  */
 class Groups extends Api_Controller
@@ -71,7 +71,7 @@ class Groups extends Api_Controller
     {
         if (!($actor = $this->bat_dau())) return;
         return $this->chay(function () use ($actor) {
-            return array('groups' => $this->m_chat_group->sticky($actor));
+            return array('groups' => $this->m_chat_group->sticky($actor, true));
         });
     }
 
@@ -147,6 +147,7 @@ class Groups extends Api_Controller
                     'ticket' => $this->realtime->group_ticket($id, $p['public_id']), 'ws_url' => $this->realtime->url(),
                     'group' => $m->summary($group, $actor));
             }
+            if ($action === 'join') { $m->join($group, $actor); return array('group' => $m->summary($group, $actor)); }
             if ($action === 'nickname') { $m->choose_nickname($group, $actor, (string) ($b['nickname'] ?? '')); return array(); }
             if ($action === 'send') {
                 $m->access($group, $actor, true);

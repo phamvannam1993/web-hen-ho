@@ -31,6 +31,33 @@ Chúng bổ sung `users.profile_visible`, bảng `inbox_notice_deliveries` và
 chưa chạy migration có thể gây lỗi 500 do thiếu cột/bảng. Các lệnh chạy lại
 được và giữ nguyên lựa chọn hiển thị, tin nhắn và lịch sử gợi ý đã có.
 
+Phần thưởng xu theo mốc, mời bạn và bước đồng ý tham gia nhóm cần thêm hai lệnh
+(chạy lại được). Lệnh đầu cũng đã nằm trong bước 4:
+
+    php database/update.php
+    php database/migrate_chat_groups.php
+
+Chưa chạy thì trang vẫn hoạt động như cũ: không trao xu, chưa mở quà tặng và
+không hỏi đồng ý vào nhóm. Tài khoản có trước lần chạy đầu của
+`migrate_chat_groups.php` giữ nguyên mọi nhóm; chỉ tài khoản đăng ký sau đó phải
+bấm Tham gia thì nhóm mới hiện trong Tin nhắn. Mốc này lưu ở cấu hình
+`chat_auto_join_max_user_id`, đừng xoá. Thành viên cũ đã đạt
+mốc sẽ thấy chấm đỏ ở mục Nhiệm vụ và bấm Nhận để lấy xu. Phải chạy lại
+`update.php` để có cột `reward_claims.claimed_at`; thiếu cột thì phần nhiệm vụ tạm nghỉ. Số xu
+từng mốc chỉnh ở `application/config/rewards.php`, giá quà ở
+`application/config/gifts.php`.
+
+Quà bán lại được lấy xu. Tỉ lệ nhận lại chỉnh ở Admin → Cấu hình ("% xu nhận lại
+khi thành viên bán quà"), mặc định 100. `update.php` cũng tạo bảng bán quà và
+livestream.
+
+Livestream **tắt** trên server cho tới khi `.env` có đủ `LIVEKIT_URL`,
+`LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`. Cách chạy thử và cách bật:
+[docs/LIVESTREAM.md](docs/LIVESTREAM.md).
+
+Lời mời tải ứng dụng đang ẩn. Khi có app, vào Admin → Cấu hình và đặt "Hiện lời
+mời tải ứng dụng điện thoại" thành 1.
+
 Trang `/hen-ho` cần chạy bước 4 để bổ sung `users.location_updated_at` và tọa độ tỉnh/thành. Tọa độ thành viên cũ chưa có thời điểm cấp quyền được xem là dữ liệu ước tính; trang dùng tọa độ tỉnh/thành thay thế. Vị trí trình duyệt được ưu tiên trong 30 ngày sau khi người dùng bấm “Dùng vị trí hiện tại” và cấp quyền. Khoảng cách tính theo đường chim bay, không phải quãng đường di chuyển. Trình duyệt cần HTTPS (hoặc localhost) để lấy vị trí.
 
 Badge chưa xem của “Quan tâm & ghép đôi” cần bảng `account_interest_seen`. Ứng dụng tự tạo bảng khi thiếu nếu tài khoản DB có quyền CREATE. Nếu máy chủ giới hạn quyền này, chạy `php database/update.php`, hoặc chỉ nhập [database/interest_seen.sql](database/interest_seen.sql). Trạng thái lưu theo tài khoản và từng tab; dữ liệu cũ chưa xem được tính lần đầu.

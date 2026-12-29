@@ -50,11 +50,12 @@ try {
     check_group(strpos($catalog[1], 'clubs/phong-chat-an-danh')!==false, 'Discovery includes direct room link');
     $landing = chat_http('clubs/phong-chat-an-danh');
     if ($landing[0] !== 200) { echo $landing[1]; throw new RuntimeException('Landing failed. Log: '.$log); }
-    check_group(strpos($landing[1],'data-group-chat') !== false,'Group landing renders real chat panel');
+    check_group(strpos($landing[1],'data-group-join') !== false && strpos($landing[1],'data-group-chat') === false,'Group landing asks for consent before the chat');
     preg_match('/data-csrf="([a-f0-9]+)"/',$landing[1],$csrf);
     check_group(!empty($csrf[1]),'Panel includes session CSRF token');
     $bad = chat_http('ajax/nhom/2/open',array());
     check_group($bad[0]===403,'POST without CSRF rejected');
+    check_group(chat_http('ajax/nhom/2/join',array(),$csrf[1])[0]===200 && strpos(chat_http('clubs/phong-chat-an-danh')[1],'data-group-chat')!==false,'Joining opens the real chat panel');
     $open = chat_http('ajax/nhom/2/open',array(),$csrf[1]);
     check_group(is_array($open[2]), 'Guest open returns clean JSON without PHP warning output');
     check_group($open[0]===200 && $open[2]['identity']['guest'],'Guest opens room without logging in');
@@ -85,6 +86,7 @@ try {
     check_group(is_file($sessionPath),'Only test-issued session file selected');
     file_put_contents($sessionPath,file_get_contents($sessionPath).'user_id|i:2;');
     $db->where('id',2)->update('users',array('email_verified_at'=>date('Y-m-d H:i:s')));
+    check_group(chat_http('ajax/nhom/2/join',array(),$memberCsrf[1],$memberCookies)[0]===200,'Member joins the anonymous room');
     $memberOpen=chat_http('ajax/nhom/2/open',array(),$memberCsrf[1],$memberCookies);
     check_group($memberOpen[0]===200 && $memberOpen[2]['identity']['guest'],'Logged-in HTTP client uses anonymous identity');
     check_group(chat_http('ajax/nhom/2/nickname',array('nickname'=>'Mây HTTP'),$memberCsrf[1],$memberCookies)[0]===200, 'Member can choose anonymous nickname');

@@ -22,12 +22,18 @@ function chat_group_default_scope($db, $alias = 'r')
     if (chat_group_schema_ready()) $db->where($alias . '.room_id', 1);
 }
 
-function chat_group_legacy_error($send = false)
+/** $need_join: web hỏi đồng ý trước khi vào nhóm; ứng dụng dùng action join của api/groups. */
+function chat_group_legacy_error($send = false, $need_join = false)
 {
     if (!chat_group_schema_ready()) return null;
     $CI =& get_instance();
     $CI->load->model('m_chat_group');
-    try { $CI->m_chat_group->access($CI->m_chat_group->group(1), $CI->m_chat_group->actor(), $send); }
+    try {
+        $group = $CI->m_chat_group->group(1);
+        $actor = $CI->m_chat_group->actor();
+        $CI->m_chat_group->access($group, $actor, $send);
+        if ($need_join && chat_groups_enabled() && !$CI->m_chat_group->joined($group, $actor)) return 'Hãy đồng ý tham gia nhóm trước.';
+    }
     catch (RuntimeException $e) { return $e->getMessage(); }
     return null;
 }

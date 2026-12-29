@@ -57,6 +57,7 @@ function base_url($p='') { return '/'.$p; }
 function site_url($p='') { return '/'.$p; }
 function display_name($r) { return $r['display_name'] ?: $r['nickname']; }
 function avatar_url($a,$g) { return '/avatar/' . ($a ?: 'default'); }
+function setting($key, $default = '') { global $db; $row = $db->where('key', $key)->get('settings')->row_array(); return $row['value'] ?? $default; }
 function time_ago($date) { return 'Thời điểm ' . $date; }
 require APPPATH . 'helpers/chat_group_helper.php';
 require APPPATH . 'models/M_chat_group.php';
@@ -64,12 +65,14 @@ $m = new M_chat_group(); $m->db = $db; $m->auth = new ChatTestAuth(); $m->input 
 $guest = array('key'=>'g:100','user'=>null); $guest2 = array('key'=>'g:101','user'=>null);
 $room = $m->group(2); $public = $m->group(1);
 $newGuest = array('key'=>'u:2','user'=>$db->where('id', 2)->get('users')->row_array());
-check_group(array_column($m->sticky(null), 'id') === array(2), 'Sticky shows only anonymous rooms to visitors without an identity');
-check_group(array_column($m->sticky($guest), 'id') === array(2), 'Sticky includes anonymous rooms without following');
+check_group($m->sticky(null) === array() && $m->sticky($guest) === array(), 'Sticky hides rooms a visitor has not joined');
+check_group(array_column($m->sticky($guest, true), 'id') === array(2), 'Full list still offers anonymous rooms');
+$m->join($room, $guest);
+check_group(array_column($m->sticky($guest), 'id') === array(2), 'Sticky shows a room once joined');
 $stickyMember = array('key'=>'u:2', 'user'=>$db->where('id', 2)->get('users')->row_array());
 $stickyIds = array_column($m->sticky($stickyMember), 'id');
 sort($stickyIds);
-check_group($stickyIds === array(1, 2), 'Sticky shows all rooms to signed-in members without following');
+check_group($stickyIds === array(1, 2), 'Members from before the join button keep every room');
 $db->where('id', 2)->update('chat_groups', array('status'=>'closed'));
 check_group(!$m->sticky(null), 'Sticky excludes closed rooms');
 $db->where('id', 2)->update('chat_groups', array('status'=>'active'));
@@ -80,7 +83,7 @@ $m->person(1,$newGuest,true); $m->messages($public,$newGuest);
 check_group(!$m->saved($newGuest), 'Reopening default group preserves unfollow choice');
 $db->where('group_id',1)->where('actor_key',$newGuest['key'])->update('chat_group_people',array('is_hidden'=>0));
 check_group(array_column($m->saved($newGuest), 'id') === array(1), 'Existing visitor without explicit unfollow gets default group');
-check_group(!$m->saved($guest), 'Guest saved list excludes account-only rooms');
+check_group(array_map('intval', array_column($m->saved($guest), 'id')) === array(2), 'Guest saved list has only the joined anonymous room');
 check_group(array_map('intval', array_column($m->catalog(), 'id')) === array(2), 'Guest catalog contains anonymous rooms only');
 check_group(!$m->catalog('', 'public'), 'Guest cannot reveal account-only rooms using filters');
 $m->auth->current = $stickyMember['user'];

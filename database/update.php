@@ -416,4 +416,9 @@ $pdo->exec(file_get_contents(__DIR__ . '/migrate_conversation_notifications.sql'
 echo "Đã sẵn sàng bật/tắt thông báo inbox.\n";
 require __DIR__ . '/migrate_conversation_mute_options.php';
 $pdo->exec(file_get_contents(__DIR__ . '/migrate_gallery_auto_publish.sql'));
+require __DIR__ . '/migrate_rewards.php';
+echo "Đã sẵn sàng thưởng xu theo mốc và mời bạn bè.\n";
+$pdo->exec(file_get_contents(__DIR__ . '/migrate_gifts.sql'));
+require __DIR__ . '/migrate_live.php';
+echo "Đã sẵn sàng kho quà, bán lại quà và livestream.\n";
 echo "\nHoàn tất. Nhớ xoá cache trình duyệt (Ctrl+Shift+R) để nạp lại CSS mới.\n";

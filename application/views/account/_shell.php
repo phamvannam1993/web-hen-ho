@@ -40,6 +40,8 @@ $groups = array(
         'tin-nhan'     => array('Tin nhắn',            'message', 'msg'),
     ),
     'Hoạt động' => array(
+        'nhiem-vu'  => array('Nhiệm vụ nhận xu', 'coins', 'mission'),
+        'qua-tang'  => array('Quà tặng', 'gift'),
         'chuoi'     => array('Chuỗi hoạt động', 'flame'),
         'goi-y'     => array('Lịch sử gợi ý',   'sparkles'),
         'thong-bao' => array('Thông báo',       'bell', 'noti'),
@@ -52,6 +54,8 @@ $groups = array(
         'doi-mat-khau' => array('Đổi mật khẩu',  'key'),
     ),
 );
+
+if (live_enabled()) $groups['Hoạt động']['livestream'] = array('Livestream', 'video');
 
 // Tin đăng chỉ hiện khi Cấu hình bật lại tính năng — giữ đúng luật của bản cũ
 if (!empty($settings['enable_posts'])) {
@@ -80,7 +84,7 @@ foreach ($groups as $items) {
             <span class="tk-truncate"><span class="tk-mhead__k">Tài khoản ·</span> <?= e($trang_nay) ?></span>
             <svg class="tk-ic tk-mhead__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
-        <a class="tk-mhead__coin" href="<?= site_url('tai-khoan/nap-xu') ?>"><?= tk_icon('coins') ?><?= $so_xu ?> xu</a>
+        <a class="tk-mhead__coin" href="<?= site_url('tai-khoan/nap-xu') ?>"><?= tk_icon('coins') ?><span data-coin-balance><?= $so_xu ?> xu</span></a>
     </div>
 
     <div class="tk-overlay" data-tk-drawer="close" hidden></div>
@@ -110,7 +114,7 @@ foreach ($groups as $items) {
                 </div>
                 <a class="tk-me__bal tk-side__txt" href="<?= site_url('tai-khoan/nap-xu') ?>">
                     <span class="tk-me__bal-l"><?= tk_icon('coins') ?>Số dư</span>
-                    <strong><?= $so_xu ?> xu</strong>
+                    <strong data-coin-balance><?= $so_xu ?> xu</strong>
                 </a>
             </div>
 
@@ -122,7 +126,7 @@ foreach ($groups as $items) {
                             <?php foreach ($items as $slug => $it): ?>
                                 <?php
                                 $active = $current === $slug;
-                                $so     = isset($it[2]) ? $tk[$it[2]] : 0;
+                                $so     = isset($it[2]) ? ($tk[$it[2]] ?? 0) : 0;
                                 ?>
                                 <li>
                                     <a class="tk-nav__a<?= $active ? ' is-active' : '' ?>" aria-label="<?= e($it[0]) ?>" data-tk-tooltip="<?= e($it[0]) ?>"

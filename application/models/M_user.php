@@ -112,9 +112,9 @@ class M_user extends CI_Model
                 "Rất vui được gặp bạn! Hãy thử xem vài hồ sơ và thả tim người khiến bạn tò mò. Một sở thích chung là cách hay để bắt đầu câu chuyện.\n\n"
                 . 'Khám phá thành viên: ' . site_url('hen-ho'));
             $messages[] = $this->save_signup_message($intro_id, $user_id, 'Làm quen với Saigon Cupid',
-                "Bạn có thể tìm bạn hẹn theo khu vực, tham gia trò chuyện nhóm trong Clubs hoặc đọc những câu chuyện ở mục Tâm sự.\n\n"
-                . "Muốn mở Saigon Cupid ngay từ màn hình chính điện thoại? Làm theo hướng dẫn dành cho thiết bị của bạn nhé.\n\n"
-                . 'Cài đặt ứng dụng: ' . site_url('cai-dat-ung-dung'));
+                "Bạn có thể tìm bạn hẹn theo khu vực, tham gia trò chuyện nhóm trong Clubs hoặc đọc những câu chuyện ở mục Tâm sự."
+                . (!app_install_enabled() ? '' : "\n\nMuốn mở Saigon Cupid ngay từ màn hình chính điện thoại? Làm theo hướng dẫn dành cho thiết bị của bạn nhé.\n\n"
+                . 'Cài đặt ứng dụng: ' . site_url('cai-dat-ung-dung')));
             $messages[] = $this->save_signup_message($profile_id, $user_id, 'Để người phù hợp dễ nhận ra bạn',
                 "Chọn ảnh rõ mặt, cập nhật nơi ở và tiêu chí tìm bạn. Trong phần giới thiệu, thử kể một điều bạn thích làm vào cuối tuần.\n\n"
                 . "Ví dụ: “Mình thích đạp xe sáng Chủ nhật, đang tìm một người cùng khám phá các quán cà phê nhỏ.”\n\n"
@@ -995,6 +995,8 @@ class M_user extends CI_Model
         if (!$u) return 0;
         $score = tk_ho_so_day_du($u)['phan_tram'];
         $this->db->where('id', $id)->update('users', array('profile_score' => $score));
+        require_once APPPATH . 'libraries/Rewards.php';
+        Rewards::run($this->db, $id);
         return $score;
     }
 

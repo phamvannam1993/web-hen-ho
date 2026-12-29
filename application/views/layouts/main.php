@@ -72,7 +72,7 @@ $guest_banner = !$user && empty($bare) && strpos($content_view, 'auth/') !== 0 &
 <link rel="stylesheet" href="<?= base_url('assets/site/css/mobile-nav.css') ?>?v=<?= @filemtime(FCPATH.'assets/site/css/mobile-nav.css') ?>">
 <link rel="stylesheet" href="<?= base_url('assets/site/css/mobile-drawer.css') ?>?v=<?= filemtime(FCPATH.'assets/site/css/mobile-drawer.css') ?>">
 </head>
-<body class="<?= $content_view === 'home/index' ? 'is-home-page ' : '' ?><?= !empty($bare) ? 'is-bare' : '' ?><?= $content_view === 'home/explore' ? ' is-explore-page' : '' ?><?= $tk_app ? 'tk-app' : '' ?><?= $content_view === 'account/messages' ? ' is-messages-page' : '' ?><?= $content_view === 'groups/detail' ? ' is-group-chat-page' : '' ?><?= $tk_inbox_open ? ' is-inbox-open' : '' ?><?= $guest_banner ? ' has-guest-banner' : '' ?>">
+<body class="<?= $content_view === 'home/index' ? 'is-home-page ' : '' ?><?= !empty($bare) ? 'is-bare' : '' ?><?= $content_view === 'home/explore' ? ' is-explore-page' : '' ?><?= $tk_app ? 'tk-app' : '' ?><?= $content_view === 'account/messages' ? ' is-messages-page' : '' ?><?= $content_view === 'groups/detail' ? ' is-group-chat-page' : '' ?><?= $content_view === 'live/room' ? ' is-live-room' : '' ?><?= $tk_inbox_open ? ' is-inbox-open' : '' ?><?= $guest_banner ? ' has-guest-banner' : '' ?>">
 
 <!-- Dải mạng xã hội trên cùng -->
 <?php /* Chế độ toàn màn hình (trang Khám phá): bỏ thanh trên, menu và chân trang */ ?>
@@ -99,6 +99,7 @@ $site_contact = editorial_contact($settings);
 
 <!-- Thanh chính: logo - menu - nút hành động, dính khi cuộn -->
 <header class="site-header">
+    <?php if (app_install_enabled()): ?>
     <aside class="install-banner" data-install-banner hidden aria-label="Thêm Saigon Cupid vào màn hình chính">
         <button type="button" class="install-banner-close" data-install-banner-close aria-label="Ẩn lời mời tải app">×</button>
         <button type="button" class="install-banner-main" data-install-app data-install-guide>
@@ -107,6 +108,7 @@ $site_contact = editorial_contact($settings);
             <span class="install-banner-cta">Download apps</span>
         </button>
     </aside>
+    <?php endif; ?>
     <div class="container header-inner">
         <a class="brand" href="<?= site_url() ?>">
     <img src="<?= base_url('assets/images/logo.png') ?>?v=<?= md5_file(FCPATH . 'assets/images/logo.png') ?>" alt="<?= e($settings['site_name'] ?? 'Saigon Cupid') ?>" class="brand-logo">
@@ -134,6 +136,8 @@ $site_contact = editorial_contact($settings);
                  không thấy chuông cho tới khi mở menu.
                  Chuyển hẳn chứ không nhân bản: hai khối cùng id (#noti-toggle,
                  #noti-panel) thì JS bắt nhầm phần tử, khay không xổ được. */ ?>
+        <?php $on_missions = trim(uri_string(), '/') === 'tai-khoan/nhiem-vu'; ?>
+        <a class="hd-gift" href="<?= site_url('tai-khoan/nhiem-vu') ?>" title="Nhiệm vụ nhận xu" aria-label="Nhiệm vụ nhận xu"<?= $on_missions ? ' aria-current="page"' : '' ?>><?= tk_icon('gift') ?><span class="mission-dot" data-mission-dot role="status" aria-label="Có nhiệm vụ đang chờ nhận xu"<?= empty($account_menu_counts['mission']) ? ' hidden' : '' ?>></span></a>
         <div class="hd-mini">
             <button type="button" id="header-search-toggle" class="hd-mini-btn" aria-label="Tìm kiếm" aria-controls="header-search" aria-expanded="false">
                 <svg viewBox="0 0 24 24" class="ic" aria-hidden="true">
@@ -205,13 +209,15 @@ $site_contact = editorial_contact($settings);
             array('url' => 'clubs',         'label' => 'Clubs',      'match' => array('clubs')),
             array('url' => 'messenger',     'label' => 'Messenger',  'match' => array('messenger')),
             array('url' => 'swipe-match',      'label' => 'Ghép đôi ẩn',   'match' => array('swipe-match')),
+            array('url' => 'tai-khoan/nhiem-vu', 'label' => 'Nhiệm vụ', 'match' => array()),
             array('url' => 'khu-vuc',       'label' => 'Khu vực',    'match' => array('khu-vuc')),
             array('url' => 'tin-tuc',       'label' => 'Sforum',   'match' => array('tin-tuc')),
             array('url' => 'policies-center', 'label' => 'Thông báo',    'match' => array('policies-center')),
         );
+        if (live_enabled()) array_splice($nav_items, 4, 0, array(array('url' => 'live', 'label' => 'Livestream', 'match' => array('live'))));
         $seg1 = (string) $this->uri->segment(1);
         $nav_icons = array('' => 'home', 'hen-ho' => 'match', 'tam-su' => 'heart',
-            'clubs' => 'users', 'messenger' => 'message', 'swipe-match' => 'sparkles', 'khu-vuc' => 'pin',
+            'clubs' => 'users', 'live' => 'video', 'messenger' => 'message', 'swipe-match' => 'sparkles', 'tai-khoan/nhiem-vu' => 'gift', 'khu-vuc' => 'pin',
             'tin-tuc' => 'dashboard', 'policies-center' => 'bell');
         // Trang tỉnh nay nằm ở gốc (/ha-noi) nên phải đối chiếu với danh mục tỉnh
         // để mục "Khu vực" vẫn sáng khi đang xem một tỉnh.
@@ -221,13 +227,15 @@ $site_contact = editorial_contact($settings);
         ?>
         <ul class="nav-list">
             <?php foreach ($nav_items as $item): ?>
-                <?php $is_active = in_array($seg1, $item['match'], true); ?>
-                <li<?= in_array($item['url'], array('hen-ho', 'clubs', 'khu-vuc', 'messenger'), true) ? ' class="nav-priority' . ($item['url'] === 'messenger' ? ' nav-messenger' : '') . '"' : '' ?>>
+                <?php $is_active = in_array($seg1, $item['match'], true) || ($item['url'] !== '' && trim(uri_string(), '/') === $item['url']); ?>
+                <li<?= in_array($item['url'], array('hen-ho', 'clubs', 'live', 'tai-khoan/nhiem-vu', 'messenger'), true) ? ' class="nav-priority' . ($item['url'] === 'messenger' ? ' nav-messenger' : '') . '"' : '' ?>>
                     <?php if ($item['url'] === 'tin-tuc'): ?><span class="drawer-group-title">Thông tin &amp; tiện ích</span><?php endif; ?>
                     <a<?= $is_active ? ' class="active" aria-current="page"' : '' ?>
-                       href="<?= site_url($item['url']) ?>"><span class="drawer-nav-icon" aria-hidden="true"><?= tk_icon($nav_icons[$item['url']]) ?></span><span><?= $item['label'] ?></span><span class="drawer-nav-arrow" aria-hidden="true">›</span></a></li>
+                       href="<?= site_url($item['url']) ?>"><span class="drawer-nav-icon" aria-hidden="true"><?= tk_icon($nav_icons[$item['url']]) ?><?php if ($item['url'] === 'tai-khoan/nhiem-vu'): ?><span class="mission-dot" data-mission-dot role="status" aria-label="Có nhiệm vụ đang chờ nhận xu"<?= empty($account_menu_counts['mission']) ? ' hidden' : '' ?>></span><?php endif; ?></span><span><?= $item['label'] ?></span><span class="drawer-nav-arrow" aria-hidden="true">›</span></a></li>
             <?php endforeach; ?>
+            <?php if (app_install_enabled()): ?>
             <li><button type="button" class="install-menu-trigger" data-install-app><span class="drawer-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg></span><span>Download Apps</span><span class="drawer-nav-arrow" aria-hidden="true">›</span></button></li>
+            <?php endif; ?>
         </ul>
 
         <div class="header-actions">
@@ -293,7 +301,7 @@ $site_contact = editorial_contact($settings);
                 $footer_sections = array(
                     'Về Saigon Cupid' => array('about-us' => 'Giới thiệu', 'hop-tac' => 'Hợp tác và quảng cáo', 'phan-thuong' => 'Phần thưởng'),
                     'Hướng dẫn và hỗ trợ' => array('tro-giup' => 'Trung tâm trợ giúp', 'huong-dan/dang-ky' => 'Cách tạo tài khoản',
-                        'huong-dan/ghep-doi' => 'Hướng dẫn ghép đôi', 'cai-dat-ung-dung' => 'Cài đặt ứng dụng'),
+                        'huong-dan/ghep-doi' => 'Hướng dẫn ghép đôi') + (app_install_enabled() ? array('cai-dat-ung-dung' => 'Cài đặt ứng dụng') : array()),
                     'Chính sách và an toàn' => array('policies-center' => 'Nội quy cộng đồng', 'dieu-khoan' => 'Điều khoản sử dụng',
                         'bao-mat' => 'Chính sách bảo mật', 'an-toan' => 'Hẹn hò an toàn'),
                     'Kết nối chính thức' => array('form-hen-ho' => 'Đăng ký hẹn hò', 'contact-us' => 'Liên hệ và hỗ trợ'),
@@ -563,7 +571,7 @@ $site_contact = editorial_contact($settings);
 <link rel="stylesheet" href="<?= base_url('assets/site/css/inbox-private-groups.css') ?>?v=<?= filemtime(FCPATH . 'assets/site/css/inbox-private-groups.css') ?>">
 <script defer src="<?= base_url('assets/site/js/inbox-private-groups.js') ?>?v=<?= filemtime(FCPATH . 'assets/site/js/inbox-private-groups.js') ?>"></script>
 <?php endif; ?>
-<?php $this->load->view('layouts/_mobile_nav'); ?>
+<?php if ($content_view !== 'live/room') $this->load->view('layouts/_mobile_nav'); ?>
 <?php if ($guest_banner): ?>
 <aside class="guest-banner" aria-label="Tham gia Saigon Cupid">
     <p><strong>Gặp người phù hợp, bắt đầu kết nối</strong><span>Đăng nhập hoặc tạo tài khoản để thích và nhắn tin.</span></p>

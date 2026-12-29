@@ -84,6 +84,8 @@ class Auth extends Api_Controller
             'birthday'     => $birthday,
             'province_id'  => null,
         ));
+        require_once APPPATH . 'libraries/Rewards.php';
+        Rewards::refer($this->db, $id, $this->body('invite_code'));
         // Thư chào mừng xếp hàng đợi, gửi sau 1 phút
         $this->emailer->welcome($id);
 

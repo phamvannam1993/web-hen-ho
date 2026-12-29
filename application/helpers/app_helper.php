@@ -1,6 +1,12 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+/** Lời mời cài/tải ứng dụng. Tắt sẵn vì chưa có app; bật lại ở Admin → Cấu hình. */
+function app_install_enabled()
+{
+    return setting('show_app_install', '0') === '1';
+}
+
 function profile_ranks()
 {
     return array(
@@ -464,6 +470,7 @@ function tk_icon($ten, $lop = 'tk-ic')
         'edit'          => '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
         'refresh'       => '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
         'zap'           => '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+        'mic'           => '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
         'video'         => '<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
         'phone'         => '<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>',
         'smile'         => '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>',
@@ -518,12 +525,19 @@ function tk_ho_so_day_du(array $u, $so_so_thich = null)
 }
 
 /** Biểu tượng (tên trong tk_icon) cho từng loại thông báo. */
+/** Livestream chỉ hiện khi đã cấu hình máy chủ video. */
+function live_enabled()
+{
+    require_once APPPATH . 'libraries/Livekit.php';
+    return Livekit::config() !== null;
+}
+
 function tk_noti_icon($type)
 {
     $map = array(
         'like' => 'heart', 'match' => 'match', 'message' => 'message', 'comment' => 'message',
         'view' => 'eye', 'post_approved' => 'check', 'post_rejected' => 'alert',
-        'coin' => 'coins', 'vip' => 'crown', 'streak' => 'flame',
+        'coin' => 'coins', 'vip' => 'crown', 'streak' => 'flame', 'gift' => 'gift',
     );
     return $map[$type] ?? 'bell';
 }

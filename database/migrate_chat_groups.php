@@ -58,6 +58,13 @@ try {
     foreach (array('nickname_chosen' => 'TINYINT NOT NULL DEFAULT 0', 'joined_at' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP') as $column => $definition) {
         if (!$pdo->query("SHOW COLUMNS FROM chat_group_people LIKE '$column'")->fetch()) $pdo->exec("ALTER TABLE chat_group_people ADD `$column` $definition");
     }
+    // Nút tham gia nhóm chỉ áp dụng cho tài khoản tạo sau lần chạy đầu tiên; người đã có giữ nguyên mọi nhóm.
+    if (!$pdo->query("SHOW COLUMNS FROM chat_group_people LIKE 'agreed_at'")->fetch()) $pdo->exec('ALTER TABLE chat_group_people ADD agreed_at DATETIME DEFAULT NULL');
+    if (!$pdo->query("SELECT 1 FROM settings WHERE `key`='chat_auto_join_max_user_id'")->fetch()) {
+        $pdo->exec('UPDATE chat_group_people SET agreed_at=joined_at WHERE agreed_at IS NULL');
+        $pdo->exec("INSERT INTO settings(`key`,`value`,`group`) SELECT 'chat_auto_join_max_user_id', COALESCE(MAX(id),0), 'chat' FROM users");
+    }
+    if (!$pdo->query("SHOW INDEX FROM chat_group_people WHERE Key_name='idx_people_user'")->fetch()) $pdo->exec('ALTER TABLE chat_group_people ADD KEY idx_people_user (user_id)');
     $columns = array_column($pdo->query('SHOW COLUMNS FROM room_messages')->fetchAll(PDO::FETCH_ASSOC), 'Field');
     $add = array('room_id' => 'BIGINT UNSIGNED NOT NULL DEFAULT 1', 'sender_public_id' => 'CHAR(32) DEFAULT NULL',
         'actor_key' => 'VARCHAR(80) DEFAULT NULL', 'reply_to_id' => 'BIGINT UNSIGNED DEFAULT NULL',
@@ -65,7 +72,7 @@ try {
     foreach ($add as $name => $definition) if (!in_array($name, $columns, true)) $pdo->exec("ALTER TABLE room_messages ADD `$name` $definition");
     $pdo->exec('ALTER TABLE room_messages MODIFY user_id BIGINT UNSIGNED NULL');
     $indexes = array_column($pdo->query('SHOW INDEX FROM room_messages')->fetchAll(PDO::FETCH_ASSOC), 'Key_name');
-    foreach (array('idx_group_message' => '(room_id,id)', 'uq_group_retry' => '(room_id,actor_key,client_message_id)') as $name => $fields) {
+    foreach (array('idx_group_message' => '(room_id,id)', 'idx_room_created' => '(created_at)', 'uq_group_retry' => '(room_id,actor_key,client_message_id)') as $name => $fields) {
         if (!in_array($name, $indexes, true)) $pdo->exec('ALTER TABLE room_messages ADD ' . ($name === 'uq_group_retry' ? 'UNIQUE ' : '') . "KEY $name $fields");
     }
     $pdo->beginTransaction();

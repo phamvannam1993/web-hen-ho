@@ -1,0 +1,27 @@
+/* Quà tặng */
+.tk-gf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.tk-gf-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; margin: 0; padding: 16px 8px; border: 1px solid var(--tk-border); border-radius: var(--tk-r); background: var(--tk-card); text-align: center; }
+.tk-gf-item b { font-size: 14px; line-height: 20px; }
+.tk-gf-item small, .tk-gf-b small { font-size: 12px; line-height: 17px; color: var(--tk-muted-fg); }
+.tk-gf-item .tk-gf-icon { font-size: 36px; line-height: 44px; }
+.tk-gf-icon { flex: 0 0 auto; font-size: 28px; line-height: 36px; }
+.tk-gf-pick { cursor: pointer; }
+.tk-gf-pick input { position: absolute; opacity: 0; }
+.tk-gf-pick:hover { border-color: var(--tk-primary-soft); }
+.tk-gf-pick:has(input:checked) { border-color: var(--tk-primary); background: var(--tk-accent); }
+.tk-gf-pick:has(input:focus-visible) { outline: 2px solid var(--tk-primary); outline-offset: 2px; }
+.tk-gf-send { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; max-width: 460px; }
+.tk-gf-send label { font-size: 13px; font-weight: 600; }
+.tk-gf-send .tk-btn { align-self: flex-start; margin-top: 8px; }
+.tk-gf-to { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+.tk-gf-to img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.tk-gf-to span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tk-gf-to a, .tk-gf-more { font-size: 13px; }
+.tk-gf-more { margin: 16px 0 0; color: var(--tk-muted-fg); }
+.tk-gf-more a, .tk-gf-to a { color: var(--tk-primary); }
+.tk-gf-totals { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.tk-gf-b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tk-gf-b b, .tk-gf-b small { display: block; }
+.tk-gf-b p { margin: 4px 0 0; font-size: 14px; line-height: 20px; }
+.tk-gf-sell { flex: 0 0 auto; margin: 0; }
+@media (max-width: 640px) { #ban .tk-list > li { flex-wrap: wrap; } #ban .tk-gf-b { flex-basis: calc(100% - 60px); } }

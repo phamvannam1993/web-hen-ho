@@ -42,6 +42,14 @@
         var kind = feed && feed.dataset.botKind;
         var card = Object.prototype.hasOwnProperty.call(titles, kind) &&
             !paragraph.closest('.mine, .is-recalled');
+        // Tin cũ vẫn nhắc cài ứng dụng: ẩn đoạn đó khi trang không có nút cài đặt.
+        if (card && !document.querySelector('[data-install-app]')) {
+            var cut = lines.findIndex(function (line) { return /^(Muốn mở Saigon Cupid ngay|2\. Cài ứng dụng trên điện thoại)/.test(line); });
+            if (cut > 0) {
+                lines = lines.slice(0, cut);
+                while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+            }
+        }
         if (card) {
             fragment.appendChild(banner(kind));
             paragraph.classList.add('bot-card');

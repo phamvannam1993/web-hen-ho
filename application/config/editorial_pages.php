@@ -17,7 +17,11 @@ return array(
     'huong-dan/mo-ho-so' => array('Hướng dẫn mở hồ sơ', 'Khi nào cần xu để mở hồ sơ, ai nhận xu và khi nào cần VIP để xem liên hệ.'),
     'xoa-tai-khoan' => array('Yêu cầu xoá tài khoản', 'Phân biệt ẩn hồ sơ, xoá trò chuyện và gửi yêu cầu xoá tài khoản Saigon Cupid.'),
     'bao-cao-vi-pham' => array('Báo cáo vi phạm', 'Cách gửi báo cáo về hồ sơ, tin nhắn và nhóm trò chuyện trên Saigon Cupid.'),
-    'phan-thuong' => array('Phần thưởng và chuỗi hoạt động', 'Cách ghi nhận hoạt động hằng ngày, nhận thưởng theo mốc và bảo vệ chuỗi.'),
+    'phan-thuong' => array('Phần thưởng và chuỗi hoạt động', 'Các mốc nhận xu trên Saigon Cupid, thưởng chuỗi hoạt động, cách dùng xu và lý do chưa nhận được xu.'),
+    'vua-tim-nguoi-thuong-vua-tang-thu-nhap' => array('Vừa tìm người thương, vừa tăng thu nhập', 'Cách nhận xu trên Saigon Cupid: hoàn thiện hồ sơ, tham gia Clubs, mời bạn bè và bật kiếm tiền khi có người mở hồ sơ.'),
+    'nguoi-la-thanh-quen-xa-la-thanh-thuong' => array('Người lạ thành quen, xa lạ thành thương', 'Cách làm quen trong Saigon Cupid Clubs: chọn nhóm, mở lời, trò chuyện riêng và giữ an toàn khi kết bạn mới.'),
+    'cong-hien' => array('Vinh danh thành viên cống hiến', 'Bốn danh hiệu hằng tuần trong Saigon Cupid Clubs, cách tính và cách để được vinh danh.'),
+    'huong-dan/tang-qua' => array('Mua quà và tặng quà', 'Cách dùng xu mua quà, giữ trong kho và tặng thành viên khác trên Saigon Cupid.'),
     'cai-dat-ung-dung' => array('Cài đặt Saigon Cupid', 'Cách thêm website Saigon Cupid vào màn hình chính trên điện thoại hoặc máy tính.'),
     'hop-tac' => array('Hợp tác và quảng cáo', 'Kênh gửi đề nghị hợp tác, quảng cáo và thông tin nên chuẩn bị.'),
 );

@@ -45,8 +45,10 @@
         if (empty) empty.hidden = !showEmpty;
         none.hidden = visible > 0 || !!showEmpty;
         var message = query ? 'Không tìm thấy cuộc trò chuyện nào.'
-            : active === 'clubs' ? 'Chưa có nhóm Clubs.' : 'Chưa có cuộc trò chuyện nào.';
+            : active === 'clubs' ? 'Bạn chưa tham gia nhóm nào.' : 'Chưa có cuộc trò chuyện nào.';
         if (none.textContent !== message) none.textContent = message;
+        var findClubs = panel.querySelector('[data-find-clubs]');
+        if (findClubs) findClubs.hidden = active !== 'clubs' || !!query || visible > 0;
     }
     function select(tab, focus) {
         active = tab.dataset.inboxTab;

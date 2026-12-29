@@ -113,6 +113,7 @@ $pp_icon = function ($name) {
     <span class="js-like-text"><?= $liked ? 'Đã thích' : ($liked_me ? 'Thích lại' : 'Thích') ?></span>
 </button>
                                     <button class="btn btn-blue-outline" type="button" data-chat-with="<?= (int) $m['id'] ?>"><?= $pp_icon('message') ?>Nhắn tin</button>
+                                <a class="btn pp-report" href="<?= e(site_url('tai-khoan/qua-tang?to=' . (int) $m['id'])) ?>" aria-label="Tặng quà" title="Tặng quà"><?= tk_icon('gift', 'pp-icon') ?></a>
                                 <button class="btn pp-report" type="button" data-report-user="<?= (int) $m['id'] ?>" aria-label="Báo cáo hồ sơ" title="Báo cáo hồ sơ"><?= $pp_icon('flag') ?></button>
                             <?php else: ?>
                                 <?php $profile_login_url = site_url('dang-nhap?next=' . rawurlencode('profile/' . $m['slug'])); ?>

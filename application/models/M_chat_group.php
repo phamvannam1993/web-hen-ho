@@ -61,11 +61,51 @@ class M_chat_group extends CI_Model
             $public = bin2hex(random_bytes(16));
             $this->db->query('INSERT IGNORE INTO chat_group_people (group_id,actor_key,public_id,nickname,user_id,is_following) VALUES (?,?,?,?,?,?)',
                 array($group_id, $actor['key'], $public, $name, $actor['user']['id'] ?? null, (int) $group_id === 1 ? 1 : 0));
+            if ($this->always_member($actor) && $this->db->field_exists('agreed_at', 'chat_group_people')) {
+                $this->db->where('public_id', $public)->update('chat_group_people', array('agreed_at' => date('Y-m-d H:i:s')));
+            }
             $p = $this->person($group_id, $actor);
             }
             if (!$p) throw new RuntimeException('Chưa cấp được nickname. Hãy thử lại.', 503);
         }
         return $p;
+    }
+
+    /**
+     * Tài khoản có từ trước khi có nút tham gia vẫn ở sẵn trong mọi nhóm.
+     * Migration ghi id lớn nhất lúc đó vào cấu hình chat_auto_join_max_user_id.
+     */
+    private function always_member($actor)
+    {
+        return !empty($actor['user']) && (int) $actor['user']['id'] <= (int) setting('chat_auto_join_max_user_id', 0);
+    }
+
+    /** Người dùng đã bấm đồng ý tham gia nhóm chưa. Trước khi chạy migration thì coi như rồi. */
+    public function joined($group, $actor)
+    {
+        if (!$this->db->field_exists('agreed_at', 'chat_group_people') || $this->always_member($actor)) return true;
+        if ($actor && $this->moderator_as($group['id'], $actor['user'])) return true;
+        $p = $this->person($group['id'], $actor);
+        return $p && !empty($p['agreed_at']);
+    }
+
+    public function join($group, $actor)
+    {
+        $this->access($group, $actor);
+        if (!$actor) throw new RuntimeException('Hãy mở nhóm trước khi thao tác.', 401);
+        $p = $this->person($group['id'], $actor, true);
+        if (!$this->db->field_exists('agreed_at', 'chat_group_people') || !empty($p['agreed_at'])) return;
+        $last = (int) $this->db->select_max('id')->where('room_id', $group['id'])->get('room_messages')->row('id');
+        $this->db->query('UPDATE chat_group_people SET agreed_at=?, is_following=1, is_hidden=0, last_read_message_id=GREATEST(last_read_message_id,?) WHERE id=?',
+            array(date('Y-m-d H:i:s'), $last, $p['id']));
+        $this->reward($actor);
+    }
+
+    private function reward($actor)
+    {
+        if (!$actor['user']) return;
+        require_once APPPATH . 'libraries/Rewards.php';
+        Rewards::run($this->db, $actor['user']['id']);
     }
 
     public function moderator($group_id)
@@ -271,6 +311,7 @@ class M_chat_group extends CI_Model
     {
         if (!$actor || !$actor['user'] || $actor['user']['status'] !== 'active' || !empty($actor['user']['deleted_at'])) return 0;
         $blocked = $this->blocked_keys($actor);
+        $has_consent = $this->db->field_exists('agreed_at', 'chat_group_people');
         $this->db->from('room_messages r')
             ->join('chat_groups g', 'g.id=r.room_id')
             ->join('chat_group_people p', 'p.group_id=g.id')
@@ -280,6 +321,7 @@ class M_chat_group extends CI_Model
             ->where('r.id > p.last_read_message_id', null, false)->where('r.deleted_at', null)
             ->group_start()->where('r.actor_key', null)->or_where('r.actor_key !=', $actor['key'])->group_end()
             ->group_start()->where('r.user_id', null)->or_where('r.user_id !=', $actor['user']['id'])->group_end();
+        if ($has_consent) $this->db->where('p.agreed_at IS NOT NULL', null, false);
         if ($blocked) {
             $this->db->group_start()->where('r.actor_key', null)->or_where_not_in('r.actor_key', $blocked)->group_end();
             $ids = array();
@@ -304,7 +346,7 @@ class M_chat_group extends CI_Model
             $unread = (int) $this->db->count_all_results();
         }
         return array('id' => (int) $group['id'], 'name' => $group['name'], 'url' => site_url('clubs/' . $group['slug']),
-            'mode' => $group['identity_mode'], 'status' => $group['status'], 'rules' => $group['rules'],
+            'joined' => $this->joined($group, $actor), 'mode' => $group['identity_mode'], 'status' => $group['status'], 'rules' => $group['rules'],
             'avatar' => $group['avatar'] ? base_url($group['avatar']) : base_url('assets/images/' . ($group['identity_mode'] === 'guest' ? 'chat-guest.svg' : 'chat-community.svg')),
             'online' => (int) $this->db->where('group_id', $group['id'])->where('is_banned', 0)
                 ->where('last_active_at >', date('Y-m-d H:i:s', time() - 45))->count_all_results('chat_group_people'),
@@ -464,6 +506,7 @@ class M_chat_group extends CI_Model
                 Achievements::sync($this->db, $actor['user']['id']);
             }
             $this->db->trans_commit();
+            $this->reward($actor);
             $row = $this->visible_message($group, $actor, $id);
             return $row ? $this->serialize($row, $actor) : array('id' => (int) $id, 'deleted' => true);
         } catch (Throwable $e) { $this->db->trans_rollback(); throw $e; }
@@ -551,7 +594,8 @@ class M_chat_group extends CI_Model
         } catch (Throwable $e) { $this->db->trans_rollback(); throw $e; }
     }
 
-    public function sticky($actor)
+    /** Nhóm đã tham gia, cho mục Tin nhắn. $all: kèm nhóm chưa tham gia nhưng không hé nội dung. */
+    public function sticky($actor, $all = false)
     {
         $this->db->where_in('status', array('active', 'readonly'));
         if (!$actor || !$actor['user']) $this->db->where('identity_mode', 'guest');
@@ -561,6 +605,10 @@ class M_chat_group extends CI_Model
         foreach ($groups as $group) {
             try {
                 $this->access($group, $actor);
+                if (!$this->joined($group, $actor)) {
+                    if ($all) $visible[] = array('last'=>'', 'last_sender'=>'', 'last_at'=>null, 'time'=>'', 'unread'=>0, 'pinned'=>null) + $this->summary($group, $actor);
+                    continue;
+                }
                 if ($actor && !$this->person($group['id'], $actor)) {
                     $last = (int) $this->db->select_max('id')->where('room_id', $group['id'])->get('room_messages')->row('id');
                     $person = $this->person($group['id'], $actor, true);
@@ -579,7 +627,7 @@ class M_chat_group extends CI_Model
     {
         if (!$actor) return array();
         $default = $this->group(1);
-        if ($default && ($actor['user'] || $default['identity_mode'] === 'guest') && in_array($default['status'], array('active', 'readonly'), true)) {
+        if ($default && $this->joined($default, $actor) && ($actor['user'] || $default['identity_mode'] === 'guest') && in_array($default['status'], array('active', 'readonly'), true)) {
             $this->person(1, $actor, true);
             // Explicit unfollow/hide sets is_hidden; preserve that choice on every visit.
             $this->db->where('group_id', 1)->where('actor_key', $actor['key'])
@@ -590,7 +638,8 @@ class M_chat_group extends CI_Model
         $groups = $this->db->select('g.*')->from('chat_groups g')->join('chat_group_people p', 'p.group_id=g.id')
             ->where('p.actor_key', $actor['key'])->where('p.is_following', 1)->where('p.is_hidden', 0)->where('p.is_banned', 0)
             ->where_in('g.status', array('active', 'readonly'))->order_by('g.last_activity_at', 'DESC')->get()->result_array();
-        return array_map(function ($g) use ($actor) { return $this->summary($g, $actor); }, $groups);
+        $groups = array_filter($groups, function ($g) use ($actor) { return $this->joined($g, $actor); });
+        return array_values(array_map(function ($g) use ($actor) { return $this->summary($g, $actor); }, $groups));
     }
 
     public function legacy_recipients($ids, $sender_id)
@@ -600,6 +649,11 @@ class M_chat_group extends CI_Model
         if (!$default || $default['status'] === 'closed') return array();
         $allowed = array_column($this->db->where_in('id', $ids)->where('status', 'active')->where('deleted_at', null)->get('users')->result_array(), 'id');
         $banned = array_column($this->db->where('group_id', 1)->where('is_banned', 1)->where_in('user_id', $ids)->get('chat_group_people')->result_array(), 'user_id');
+        if ($this->db->field_exists('agreed_at', 'chat_group_people')) {
+            $agreed = array_column($this->db->where('group_id', 1)->where('agreed_at IS NOT NULL', null, false)->where_in('user_id', $ids)->get('chat_group_people')->result_array(), 'user_id');
+            $auto = (int) setting('chat_auto_join_max_user_id', 0);
+            $allowed = array_filter($allowed, function ($id) use ($agreed, $auto) { return $id <= $auto || in_array($id, $agreed); });
+        }
         $blocked = $sender_id ? array_column($this->db->where('blocked_id', $sender_id)->where_in('user_id', $ids)->get('blocks')->result_array(), 'user_id') : array();
         if ($sender_id) {
             $byGuestFeature = $this->db->where('blocked_actor_key', 'u:' . $sender_id)->get('chat_group_blocks')->result_array();

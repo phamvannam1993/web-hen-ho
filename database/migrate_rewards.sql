@@ -1,0 +1,18 @@
+CREATE TABLE IF NOT EXISTS reward_claims (
+  user_id BIGINT UNSIGNED NOT NULL,
+  code VARCHAR(40) NOT NULL,
+  coins INT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  claimed_at DATETIME DEFAULT NULL,
+  PRIMARY KEY (user_id, code),
+  CONSTRAINT fk_reward_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS referrals (
+  invitee_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+  inviter_id BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_referral_inviter (inviter_id),
+  CONSTRAINT fk_referral_invitee FOREIGN KEY (invitee_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_referral_inviter FOREIGN KEY (inviter_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

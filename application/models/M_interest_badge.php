@@ -84,6 +84,7 @@ class M_interest_badge extends CI_Model
 
     public function menu_counts($user_id)
     {
+        require_once APPPATH . 'libraries/Rewards.php';
         $tabs = $this->counts($user_id);
         $this->load->model(array('m_interaction', 'm_notification'));
         $messages = $this->m_interaction->unread_count($user_id);
@@ -102,6 +103,7 @@ class M_interest_badge extends CI_Model
             'viewers' => $tabs['da-xem'], 'interest_tabs' => $tabs,
             'total' => array_sum($tabs) + $messages + $other_notifications,
             'msg' => $messages,
+            'mission' => Rewards::waiting($this->db, $user_id),
             'noti' => $this->m_notification->unread_count($user_id));
     }
 }

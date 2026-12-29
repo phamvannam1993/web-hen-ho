@@ -83,6 +83,8 @@ class M_interaction extends CI_Model
             }
         }
 
+        if ($liked && $target_type === 'user') $this->reward_activity($matched ? array($user_id, $target_id) : array($user_id));
+
         return array(
             'liked'   => $liked,
             'matched' => $matched,
@@ -155,6 +157,12 @@ class M_interaction extends CI_Model
             ->where('l.status !=', 'matched')
             ->where('u.deleted_at', null)->where($visible, null, false)
             ->order_by('l.created_at', 'DESC')->limit($limit)->get()->result_array();
+    }
+
+    private function reward_activity(array $user_ids)
+    {
+        require_once APPPATH . 'libraries/Rewards.php';
+        foreach ($user_ids as $id) Rewards::run($this->db, $id);
     }
 
     /* ------------------------- Ghép đôi ------------------------- */
@@ -261,6 +269,7 @@ class M_interaction extends CI_Model
             }
             $this->create_match($user_id, $other_id);
             $this->conversation_with($user_id, $other_id);
+            $this->reward_activity(array($user_id, $other_id));
             return array('ok' => true, 'matched' => true,
                 'message' => 'Ghép đôi thành công! Hai bạn có thể nhắn tin cho nhau.');
         }
@@ -755,6 +764,10 @@ class M_interaction extends CI_Model
         }
         require_once APPPATH . 'libraries/Achievements.php';
         Achievements::sync($this->db, $sender_id);
+        require_once APPPATH . 'libraries/Rewards.php';
+        // Lời đáp hoàn thành mốc “làm quen” cho cả hai người.
+        Rewards::run($this->db, $sender_id);
+        Rewards::run($this->db, $receiver_id);
 
         $row = $this->db->where('id', $message_id)->get('messages')->row_array();
         if ($row) $this->notify_private_message($conv['id'], $row, $sender_id, $receiver_id);

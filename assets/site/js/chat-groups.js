@@ -659,6 +659,29 @@
     };
     function mount(root) { if (root && !root.groupChat) root.groupChat = new Chat(root); return root && root.groupChat; }
     document.querySelectorAll('[data-group-chat]').forEach(mount);
+    function mountJoin(root) {
+        if (!root) return;
+        var button = root.querySelector('[data-cg-join]'), status = root.querySelector('[data-cg-join-status]');
+        button.onclick = function () {
+            button.disabled = true; status.textContent = '';
+            Chat.prototype.request.call({api: root.dataset.api, csrf: root.dataset.csrf}, 'join', {}).then(function () {
+                return fetch(root.dataset.panel, {credentials: 'same-origin'});
+            }).then(function (response) {
+                if (!response.ok) throw new Error('Bạn đã tham gia nhưng chưa mở được nhóm. Hãy tải lại trang.');
+                return response.text();
+            }).then(function (html) {
+                if (!root.isConnected) return;
+                var holder = node('div'); holder.innerHTML = html;
+                var panel = holder.querySelector('[data-group-chat]');
+                if (!panel) { window.location.reload(); return; }
+                // Hộp thư và khung chat nổi đã thay nút quay lại bằng nút của riêng chúng.
+                var back = root.querySelector('.cw-chat-back,.cg-widget-back'), pageBack = panel.querySelector('.cg-groups-back');
+                if (back && pageBack) pageBack.replaceWith(back);
+                root.replaceWith(panel); mount(panel); refreshSaved(); refreshSidebar();
+            }).catch(function (error) { status.textContent = error.message; button.disabled = false; });
+        };
+    }
+    document.querySelectorAll('[data-group-join]').forEach(mountJoin);
     var inbox = document.querySelector('.tk-ms');
     if (inbox) {
         var privatePane = inbox.querySelector('.tk-ms-pane');
@@ -703,7 +726,7 @@
                 var pageBack = content.querySelector('.cg-groups-back');
                 if (pageBack) pageBack.replaceWith(back);
                 var root = content.querySelector('[data-group-chat]');
-                mount(root);
+                mount(root); mountJoin(content.querySelector('[data-group-join]'));
                 var actionButton = action && root && root.querySelector(action);
                 if (actionButton) actionButton.click();
             }).catch(function (error) { if (request === inboxRequest) content.textContent = error.message; });
@@ -791,7 +814,7 @@
                 var header = content.querySelector('.cg-header');
                 if (header) header.prepend(back);
             }
-            mount(content.querySelector('[data-group-chat]'));
+            mount(content.querySelector('[data-group-chat]')); mountJoin(content.querySelector('[data-group-join]'));
         }).catch(function (e) {
             if (groupPanel === current) {
                 content.textContent = e.message;
@@ -845,6 +868,7 @@
         fetch(sidebar.dataset.url, {credentials: 'same-origin'}).then(function (response) { return response.json(); }).then(function (result) {
             if (!result.ok) return;
             sidebar.replaceChildren();
+            if (!result.groups.length) sidebar.append(node('p', 'cg-sidebar-empty', 'Nhóm bạn tham gia sẽ hiện ở đây.'));
             result.groups.forEach(function (group) {
                 var link = node('a'), avatar = node('img', 'cg-sidebar-avatar');
                 link.href = group.url;

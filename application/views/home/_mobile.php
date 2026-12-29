@@ -5,8 +5,8 @@ $home_groups = array(
 );
 // Slogan nằm sẵn trong ảnh; hai dòng chữ ở đây dành cho trình đọc màn hình và công cụ tìm kiếm.
 $home_banner_slides = array(
-    array('income', 'Vừa tìm người thương', 'Vừa tăng thu nhập', 'hen-ho'),
-    array('strangers', 'Người lạ thành quen', 'Xa lạ thành thương', 'clubs'),
+    array('income', 'Vừa tìm người thương', 'Vừa tăng thu nhập', 'vua-tim-nguoi-thuong-vua-tang-thu-nhap'),
+    array('strangers', 'Người lạ thành quen', 'Xa lạ thành thương', 'nguoi-la-thanh-quen-xa-la-thanh-thuong'),
 );
 ?>
 <div class="home-mobile">
@@ -30,15 +30,21 @@ $home_banner_slides = array(
     </section>
 
     <section class="home-mobile-tasks" aria-label="Hoạt động mỗi ngày">
-        <div class="home-mobile-task">
+        <a class="home-mobile-task" href="<?= site_url('phan-thuong') ?>">
             <img src="<?= base_url('assets/site/img/home-mobile/banner-chats-20261121.jpg') ?>" width="1152" height="576" alt="" loading="lazy">
-            <div><h2>Phần thưởng</h2><p aria-label="Thời gian: từ 1.12 đến 31.12"><?= tk_icon('clock') ?><span>1.12 – 31.12</span></p><p aria-label="128 người tham gia"><?= tk_icon('users') ?><span>128</span></p></div>
-        </div>
-        <div class="home-mobile-task">
+            <div><h2>Phần thưởng</h2><p aria-label="Thời gian: từ 1.1 đến 31.1"><?= tk_icon('clock') ?><span>1.1 – 31.1</span></p><p aria-label="128 người tham gia"><?= tk_icon('users') ?><span>128</span></p></div>
+        </a>
+        <a class="home-mobile-task" href="<?= site_url('cong-hien') ?>">
             <img src="<?= base_url('assets/site/img/home-mobile/banner-rank-20261121.jpg') ?>" width="992" height="672" alt="" loading="lazy">
-            <div><h2>Cống hiến</h2><p aria-label="Thời gian: từ 1.12 đến 31.12"><?= tk_icon('clock') ?><span>1.12 – 31.12</span></p><p aria-label="256 người tham gia"><?= tk_icon('users') ?><span>256</span></p></div>
-        </div>
+            <div><h2>Cống hiến</h2><p aria-label="Thời gian: từ 1.1 đến 31.1"><?= tk_icon('clock') ?><span>1.1 – 31.1</span></p><p aria-label="256 người tham gia"><?= tk_icon('users') ?><span>256</span></p></div>
+        </a>
     </section>
+
+    <?php if (live_enabled()): ?>
+    <a class="home-mobile-live" href="<?= site_url('live') ?>"><?= tk_icon('video') ?><span><strong>Livestream</strong><small>Xem ai đang phát trực tiếp</small></span><?= tk_icon('chevron-right') ?></a>
+    <?php endif; ?>
+
+    <?php if (!empty($leaderboard)) $this->load->view('home/_leaderboard', array('leaderboard' => $leaderboard)); ?>
 
     <nav class="home-mobile-shortcuts" aria-label="Khám phá tính năng">
         <?php foreach (array(array('hen-ho', 'Hẹn hò', 'heart'), array('swipe-match', 'Ghép đôi', 'sparkles'), array('clubs/hen-ho', 'Chat ẩn danh', 'message')) as $shortcut): ?>

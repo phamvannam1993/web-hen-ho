@@ -59,6 +59,13 @@ class MY_Controller extends CI_Controller
         if ($this->auth->check()) {
             $this->auth->touch_active();
 
+            // Mỗi phiên quét một lần để người đã xong nhiệm vụ từ trước cũng thấy chấm đỏ.
+            if (!$this->session->userdata('missions_checked')) {
+                require_once APPPATH . 'libraries/Rewards.php';
+                Rewards::run($this->db, $this->auth->id());
+                $this->session->set_userdata('missions_checked', 1);
+            }
+
             // Chấm công chuỗi ngày hoạt động. Gọi mỗi trang nhưng chỉ tính một
             // lần mỗi ngày, nên không tốn thêm truy vấn ghi.
             $this->load->model('m_streak');

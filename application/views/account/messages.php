@@ -16,9 +16,7 @@ $bot_kinds = require APPPATH . 'config/inbox_bots.php';
 $bot_kind = $bot_kinds[$partner['uuid'] ?? ''] ?? '';
 $is_notice_bot = $bot_kind !== '';
 if ($is_notice_bot) $can_send = false;
-$chat_groups = array_values(array_filter($chat_groups ?? array(), function ($group) {
-    return ($group['mode'] ?? '') === 'guest';
-}));
+$chat_groups = $chat_groups ?? array();   // chỉ gồm nhóm đã tham gia
 ?>
 <div class="tk-card tk-ms<?= $dang_mo ? ' is-open' : '' ?>"
      data-inbox-conversations-url="<?= e(site_url('ajax/hoi-thoai')) ?>"
@@ -117,6 +115,7 @@ $chat_groups = array_values(array_filter($chat_groups ?? array(), function ($gro
         </div>
         </section>
         <p class="tk-ms-nores" id="tk-ms-nores" hidden>Không tìm thấy cuộc trò chuyện nào.</p>
+        <p class="tk-ms-find-clubs" data-find-clubs hidden><a class="tk-btn tk-btn--brand tk-btn--sm" href="<?= site_url('clubs') ?>">Tìm nhóm để tham gia</a></p>
         </div>
     </div>
 
@@ -147,6 +146,9 @@ $chat_groups = array_values(array_filter($chat_groups ?? array(), function ($gro
                         data-voice-call="<?= (int) $conversation_id ?>" data-video="1"
                         aria-label="Gọi video" title="Gọi video"
                         disabled><?= tk_icon('video') ?></button>
+                <?php endif; ?>
+                <?php if ($can_send): ?>
+                <a class="tk-btn tk-btn--ghost tk-btn--icon-sm" href="<?= e(site_url('tai-khoan/qua-tang?to=' . (int) $partner['id'])) ?>" aria-label="Tặng quà" title="Tặng quà"><?= tk_icon('gift') ?></a>
                 <?php endif; ?>
                 <details class="tk-ms-more">
                     <summary aria-label="Tùy chọn hội thoại" title="Tùy chọn hội thoại"><span aria-hidden="true">⋯</span></summary>

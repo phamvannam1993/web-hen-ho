@@ -3,6 +3,7 @@ define('BASEPATH', __DIR__);
 define('APPPATH', dirname(__DIR__) . '/application/');
 class CI_Model {}
 require __DIR__ . '/../application/models/M_interaction.php';
+function log_message($level, $message) {}
 function excerpt($text, $length) { return $text; }
 function site_url($path) { return $path; }
 class MessageDb {

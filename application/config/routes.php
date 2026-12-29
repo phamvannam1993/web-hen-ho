@@ -20,6 +20,17 @@ $route['tai-khoan/email']         = 'account/email_prefs';
 $route['tai-khoan/ai-thich-ban']  = 'account/who_liked_me';
 $route['tai-khoan/ai-xem-ho-so'] = 'account/profile_viewers';
 $route['tai-khoan/chuoi']        = 'account/streak';
+$route['tai-khoan/nhiem-vu']     = 'account/missions';
+$route['tai-khoan/nhiem-vu/nhan'] = 'account/claim_mission';
+$route['tai-khoan/qua-tang']     = 'account/gifts';
+$route['tai-khoan/qua-tang/mua'] = 'account/buy_gift';
+$route['tai-khoan/qua-tang/tang'] = 'account/send_gift';
+$route['tai-khoan/qua-tang/ban'] = 'account/sell_gift';
+$route['tai-khoan/livestream'] = 'account/livestream';
+$route['live'] = 'live/index';
+$route['live/(:num)'] = 'live/room/$1';
+$route['live/(:num)/([a-z]+)'] = 'live/api/$1/$2';
+$route['moi-ban/([a-f0-9-]+)']   = 'auth/invite/$1';
 $route['tai-khoan/goi-y']        = 'account/daily_history';
 $route['ajax/goi-y-hom-nay']     = 'ajax/daily_match';
 
@@ -43,6 +54,8 @@ $route['api/profile-viewers']             = 'api/engagement/viewers';
 $route['api/profile-viewers/count']       = 'api/engagement/viewers_count';
 
 $route['api/streak']                      = 'api/engagement/streak';
+$route['api/rewards']                     = 'api/engagement/rewards';
+$route['api/rewards/claim']               = 'api/engagement/claim_reward';
 $route['api/streak/freeze']               = 'api/engagement/streak_freeze';
 
 $route['api/auth/register']               = 'api/auth/register';

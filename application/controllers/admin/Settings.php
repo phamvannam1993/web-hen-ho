@@ -35,6 +35,7 @@ class Settings extends Admin_Controller
             'auto_approve_post' => 'Tự động duyệt tin đăng (1/0)',
             'post_expire_days'  => 'Số ngày tin hết hạn',
             'enable_posts'      => 'Bật tính năng đăng tin hẹn hò (1 = bật, 0 = tắt)',
+            'show_app_install'  => 'Hiện lời mời tải ứng dụng điện thoại (1 = hiện, 0 = ẩn)',
             'only_online'       => 'Chỉ hiện thành viên đang online ở các trang danh sách (1/0)',
         ),
         'security'   => array(
@@ -43,6 +44,7 @@ class Settings extends Admin_Controller
         'coin'       => array(
             'unlock_cost'       => 'Xu để mở liên hệ',
             'signup_bonus_coin' => 'Xu tặng khi đăng ký',
+            'gift_sell_percent' => '% xu nhận lại khi thành viên bán quà (0–100, để trống = 100)',
         ),
         'payment'    => array(
             'bank_info' => 'Thông tin chuyển khoản',

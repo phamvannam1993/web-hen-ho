@@ -4406,14 +4406,14 @@ html.cw-page-locked .site-mobile-nav { bottom: var(--cw-keyboard-inset, 0px); }
     .header-actions { order: 3; margin-left: 0; gap: 8px; }
     .hd-mini { flex-shrink: 0; margin-left: 0; }
     .nav-list {
-        order: 2; flex: 1 1 0; gap: clamp(12px, 3vw, 44px); margin: 0;
+        order: 2; flex: 1 1 0; gap: clamp(4px, calc(12.5vw - 116px), 44px); margin: 0;
         justify-content: center;
         justify-content: safe center;
         overflow-x: auto; scrollbar-width: thin;
     }
     .nav-list > li { flex: 0 0 auto; }
     .site-header .nav-list > li:not(.nav-priority) { display: none; }
-    .site-header .nav-list > .nav-priority { flex: 0 0 88px; }
+    .site-header .nav-list > .nav-priority { flex: 0 1 88px; min-width: 0; }
     .site-header .nav-list > li > :is(a, .install-menu-trigger) {
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
         box-sizing: border-box; min-height: 50px; padding: 5px 10px; font-size: 12px;
@@ -5566,3 +5566,22 @@ body :is(.pcard,.ccard,.hm-sug,.sw-card).is-profile-paid { position:relative; ov
 }
 .bot-card:has(.bot-banner--guide) .system-message-link:hover { background: #d9ebff; }
 .bot-card:has(.bot-banner--guide) .system-message-link:last-child { background: #124d99; color: white; text-align: center; }
+
+/* Nút quà trên thanh đầu trang của điện thoại; máy tính dùng mục "Nhiệm vụ" trong menu. */
+.hd-gift { display: none; }
+@media (max-width: 900px) {
+    .hd-gift {
+        order: 3; display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; margin-left: auto;
+        border-radius: 50%; background: #fdecef; color: var(--pink);
+    }
+    .hd-gift:hover, .hd-gift[aria-current] { background: var(--pink); color: #fff; }
+    .hd-gift:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+    .hd-gift svg { width: 22px; height: 22px; }
+    .site-header .hd-gift + .hd-mini { margin-left: 0; }
+}
+
+/* Chấm đỏ: có nhiệm vụ đã xong đang chờ nhận xu. */
+.hd-gift, .drawer-nav-icon { position: relative; }
+.mission-dot { position: absolute; top: -3px; right: -4px; width: 10px; height: 10px; border: 2px solid #fff; border-radius: 50%; background: #e11d48; box-sizing: content-box; }
+.hd-gift .mission-dot { top: 4px; right: 4px; }
+.mission-dot[hidden] { display: none; }

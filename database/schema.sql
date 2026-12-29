@@ -844,6 +844,25 @@ CREATE TABLE `coin_transactions` (
   CONSTRAINT `fk_coin_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS reward_claims (
+  user_id BIGINT UNSIGNED NOT NULL,
+  code VARCHAR(40) NOT NULL,
+  coins INT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  claimed_at DATETIME DEFAULT NULL,
+  PRIMARY KEY (user_id, code),
+  CONSTRAINT fk_reward_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS referrals (
+  invitee_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+  inviter_id BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_referral_inviter (inviter_id),
+  CONSTRAINT fk_referral_invitee FOREIGN KEY (invitee_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_referral_inviter FOREIGN KEY (inviter_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ---------------------------------------------------------------------
 -- 6. NỘI DUNG & HỆ THỐNG
 -- ---------------------------------------------------------------------
@@ -944,4 +963,113 @@ CREATE TABLE IF NOT EXISTS inbox_notice_deliveries (
     CONSTRAINT fk_notice_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT fk_notice_actor FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT fk_notice_message FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Kho quà và tặng quà.
+CREATE TABLE IF NOT EXISTS gift_inventory (
+  user_id BIGINT UNSIGNED NOT NULL,
+  code VARCHAR(40) NOT NULL,
+  quantity INT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, code),
+  CONSTRAINT fk_gift_stock_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS gift_purchases (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  request_key CHAR(32) NOT NULL,
+  user_id BIGINT UNSIGNED NOT NULL,
+  code VARCHAR(40) NOT NULL,
+  quantity INT UNSIGNED NOT NULL,
+  coins INT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_gift_purchase (user_id, request_key),
+  CONSTRAINT fk_gift_purchase_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS gift_sales (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  request_key CHAR(32) NOT NULL,
+  user_id BIGINT UNSIGNED NOT NULL,
+  code VARCHAR(40) NOT NULL,
+  quantity INT UNSIGNED NOT NULL,
+  coins INT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_gift_sale (user_id, request_key),
+  CONSTRAINT fk_gift_sale_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS gift_transfers (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  request_key CHAR(32) NOT NULL,
+  sender_id BIGINT UNSIGNED NOT NULL,
+  receiver_id BIGINT UNSIGNED NOT NULL,
+  code VARCHAR(40) NOT NULL,
+  quantity INT UNSIGNED NOT NULL DEFAULT 1,
+  coins INT NOT NULL DEFAULT 0,
+  live_id BIGINT UNSIGNED DEFAULT NULL,
+  note VARCHAR(200) NOT NULL DEFAULT '',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_gift_transfer (sender_id, request_key),
+  KEY idx_gift_received (receiver_id, id),
+  KEY idx_gift_live (live_id, sender_id),
+  CONSTRAINT fk_gift_sender FOREIGN KEY (sender_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_gift_receiver FOREIGN KEY (receiver_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS live_permissions (
+  user_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+  status ENUM('pending','approved','rejected','revoked') NOT NULL DEFAULT 'pending',
+  reason VARCHAR(255) NOT NULL DEFAULT '',
+  requested_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  decided_by BIGINT UNSIGNED DEFAULT NULL,
+  decided_at DATETIME DEFAULT NULL,
+  KEY idx_live_permission_status (status, requested_at),
+  CONSTRAINT fk_live_permission_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS live_sessions (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT UNSIGNED NOT NULL,
+  room CHAR(32) NOT NULL,
+  title VARCHAR(120) NOT NULL,
+  cover VARCHAR(255) DEFAULT NULL,
+  status ENUM('ready','live','ended') NOT NULL DEFAULT 'ready',
+  created_at DATETIME NOT NULL,
+  started_at DATETIME DEFAULT NULL,
+  ended_at DATETIME DEFAULT NULL,
+  host_seen_at DATETIME NOT NULL,
+  peak_viewers INT UNSIGNED NOT NULL DEFAULT 0,
+  like_count INT UNSIGNED NOT NULL DEFAULT 0,
+  end_reason VARCHAR(255) NOT NULL DEFAULT '',
+  UNIQUE KEY uq_live_room (room),
+  KEY idx_live_status (status, started_at),
+  KEY idx_live_user (user_id, id),
+  CONSTRAINT fk_live_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS live_viewers (
+  live_id BIGINT UNSIGNED NOT NULL,
+  viewer_key VARCHAR(80) NOT NULL,
+  user_id BIGINT UNSIGNED DEFAULT NULL,
+  last_seen_at DATETIME NOT NULL,
+  is_muted TINYINT NOT NULL DEFAULT 0,
+  is_kicked TINYINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (live_id, viewer_key),
+  KEY idx_live_presence (live_id, last_seen_at),
+  CONSTRAINT fk_live_viewer_session FOREIGN KEY (live_id) REFERENCES live_sessions (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS live_comments (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  live_id BIGINT UNSIGNED NOT NULL,
+  user_id BIGINT UNSIGNED NOT NULL,
+  kind ENUM('text','gift') NOT NULL DEFAULT 'text',
+  content VARCHAR(255) NOT NULL,
+  gift_quantity INT UNSIGNED NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL,
+  deleted_at DATETIME DEFAULT NULL,
+  KEY idx_live_comment (live_id, id),
+  KEY idx_live_comment_user (user_id, created_at),
+  CONSTRAINT fk_live_comment_session FOREIGN KEY (live_id) REFERENCES live_sessions (id) ON DELETE CASCADE,
+  CONSTRAINT fk_live_comment_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -582,6 +582,166 @@ class Account extends Member_Controller
         ));
     }
 
+    /** Mốc hồ sơ, nhiệm vụ Clubs, liên kết mời bạn và bảng vinh danh tuần. */
+    public function missions()
+    {
+        $me = $this->auth->user();
+        require_once APPPATH . 'libraries/Rewards.php';
+        $this->load->helper('chat_group');
+        $rewards = Rewards::run($this->db, $me['id']);
+        $token = $this->session->userdata('mission_token');
+        if (!$token) {
+            $token = bin2hex(random_bytes(32));
+            $this->session->set_userdata('mission_token', $token);
+        }
+        $this->render('account/missions', array(
+            'title'       => 'Nhiệm vụ nhận xu',
+            'mission_token' => $token,
+            'rewards'     => $rewards,
+            'leaderboard' => chat_groups_enabled() ? Rewards::leaderboard($this->db) : array(),
+            'invite_url'  => site_url('moi-ban/' . $me['uuid']),
+        ));
+    }
+
+    /** POST: bấm Nhận xu của một nhiệm vụ đã xong. */
+    public function claim_mission()
+    {
+        $token = $this->session->userdata('mission_token');
+        $given = $this->input->post('mission_token');
+        if ($this->input->method() !== 'post' || !is_string($token) || !is_string($given) || !hash_equals($token, $given)) {
+            return $this->json(array('ok' => false, 'message' => 'Phiên đã thay đổi. Hãy tải lại trang.'), 403);
+        }
+        require_once APPPATH . 'libraries/Rewards.php';
+        try {
+            $result = Rewards::claim($this->db, $this->auth->id(), $this->input->post('code'));
+        } catch (RuntimeException $e) {
+            $code = $e->getCode();
+            return $this->json(array('ok' => false, 'message' => $e->getMessage()), $code >= 400 && $code < 600 ? $code : 500);
+        }
+        if (super_admin_unlimited($this->auth->user(), 'coins')) $result['balance'] = null;   // xu không giới hạn
+        return $this->json(array('ok' => true) + $result);
+    }
+
+    /** Kho quà, cửa hàng và lịch sử tặng. ?to=ID: chọn sẵn người nhận. */
+    public function gifts()
+    {
+        $me = $this->auth->user();
+        $this->load->model('m_gift');
+        if (!$this->m_gift->ready()) {   // chưa chạy database/update.php
+            set_flash('info', 'Tính năng quà tặng đang được chuẩn bị.');
+            redirect('tai-khoan');
+            return;
+        }
+        $token = $this->session->userdata('gift_token');
+        if (!$token) {
+            $token = bin2hex(random_bytes(32));
+            $this->session->set_userdata('gift_token', $token);
+        }
+        $receiver = null;
+        if ($to = (int) $this->input->get('to')) {
+            $error = $this->m_interaction->message_permission($me['id'], $to);
+            if ($error === null) $receiver = $this->m_user->find($to);
+            else set_flash('warning', 'Hiện không thể tặng quà cho người này.');
+        }
+        $people = array();
+        foreach ($receiver ? array() : $this->m_interaction->conversations($me['id']) as $c) {
+            if ($this->m_interaction->message_permission($me['id'], $c['other_id']) === null) $people[] = array('id' => (int) $c['other_id'], 'name' => display_name($c));
+        }
+        $this->render('account/gifts', array(
+            'title'           => 'Quà tặng',
+            'gift_token'      => $token,
+            'catalog'         => $this->m_gift->catalog(),
+            'inventory'       => $this->m_gift->inventory($me['id']),
+            'receiver'        => $receiver,
+            'people'          => $people,
+            'received'        => $this->m_gift->history($me['id'], 'receiver'),
+            'received_totals' => $this->m_gift->received_totals($me['id']),
+            'sent'            => $this->m_gift->history($me['id'], 'sender'),
+        ));
+    }
+
+    public function buy_gift()
+    {
+        return $this->gift_action(function ($me) {
+            $gift = $this->m_gift->buy($me['id'], $this->input->post('code'), $this->input->post('quantity'), $this->input->post('price'), $this->input->post('request_key'));
+            return 'Đã thêm ' . $gift['icon'] . ' ' . $gift['name'] . ' vào kho quà.';
+        }, true);
+    }
+
+    public function sell_gift()
+    {
+        return $this->gift_action(function ($me) {
+            $gift = $this->m_gift->sell($me['id'], $this->input->post('code'), $this->input->post('quantity'), $this->input->post('coins'), $this->input->post('request_key'));
+            return 'Đã bán ' . $gift['icon'] . ' ' . $gift['name'] . ', ví nhận ' . number_format($gift['coins'], 0, ',', '.') . ' xu.';
+        }, false);
+    }
+
+    /** Điều kiện, yêu cầu cấp quyền và tạo phòng livestream. */
+    public function livestream()
+    {
+        $this->load->model('m_live');
+        if (!$this->m_live->ready()) { show_404(); return; }
+        $me = $this->auth->user();
+        $token = $this->session->userdata('live_token');
+        if (!$token) {
+            $token = bin2hex(random_bytes(32));
+            $this->session->set_userdata('live_token', $token);
+        }
+        if ($this->input->method() === 'post') {
+            $given = $this->input->post('live_token');
+            $to = 'tai-khoan/livestream';
+            try {
+                if (!is_string($given) || !hash_equals($token, $given)) throw new RuntimeException('Phiên đã thay đổi. Hãy thử lại.');
+                if ($this->input->post('do') === 'request') {
+                    $this->m_live->request($me);
+                    set_flash('success', 'Đã gửi yêu cầu. Bạn sẽ nhận thông báo khi được duyệt.');
+                } else {
+                    $cover = $this->upload_image('cover');
+                    if (!$cover && !empty($_FILES['cover']['name'])) throw new RuntimeException('Không tải được ảnh bìa. Hãy chọn ảnh JPG, PNG hoặc WebP dưới 5 MB.');
+                    $to = 'live/' . $this->m_live->create($me, $this->input->post('title'), $cover);
+                }
+            } catch (RuntimeException $e) { set_flash('danger', $e->getMessage()); }
+            redirect($to);
+            return;
+        }
+        $this->m_live->sweep();
+        $this->render('account/livestream', array(
+            'title'        => 'Livestream của tôi',
+            'live_token'   => $token,
+            'allowed'      => $this->m_live->can_go_live($me),
+            'permission'   => $this->m_live->permission($me['id']),
+            'requirements' => $this->m_live->requirements($me),
+            'open'         => $this->db->where('user_id', $me['id'])->where('status', 'live')->get('live_sessions')->row_array(),
+            'history'      => $this->m_live->history($me['id']),
+        ));
+    }
+
+    public function send_gift()
+    {
+        return $this->gift_action(function ($me) {
+            if (!$this->auth->da_xac_thuc()) throw new RuntimeException('Bạn cần xác thực email trước khi tặng quà.', 403);
+            $gift = $this->m_gift->send($me['id'], (int) $this->input->post('to'), $this->input->post('code'), $this->input->post('note'), $this->input->post('request_key'));
+            return 'Đã tặng ' . $gift['icon'] . ' ' . $gift['name'] . '. Người nhận sẽ thấy trong thông báo.';
+        }, false);
+    }
+
+    private function gift_action($run, $keep_receiver)
+    {
+        $this->load->model('m_gift');
+        if ($this->input->method() !== 'post' || !$this->m_gift->ready()) { show_404(); return; }
+        $token = $this->session->userdata('gift_token');
+        $given = $this->input->post('gift_token');
+        $ok = false;
+        if (!is_string($token) || $token === '' || !is_string($given) || !hash_equals($token, $given)) {
+            set_flash('danger', 'Phiên đã thay đổi. Hãy thử lại.');
+        } else {
+            try { set_flash('success', $run($this->auth->user())); $ok = true; }
+            catch (RuntimeException $e) { set_flash('danger', $e->getMessage()); }
+        }
+        $to = (int) $this->input->post('to');
+        redirect('tai-khoan/qua-tang' . ($to && ($keep_receiver || !$ok) ? '?to=' . $to : ''));
+    }
+
     /** Trang cài đặt email: bật/tắt từng loại và chọn tần suất gợi ý. */
     public function email_prefs()
     {

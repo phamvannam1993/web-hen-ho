@@ -6,6 +6,7 @@
      srcset="<?= base_url('assets/images/clubs-banner-mobile.webp') ?>?v=<?= md5_file(FCPATH . 'assets/images/clubs-banner-mobile.webp') ?> 960w, <?= base_url('assets/images/clubs-banner.webp') ?>?v=<?= md5_file(FCPATH . 'assets/images/clubs-banner.webp') ?> 2157w"
      sizes="(min-width: 772px) 740px, calc(100vw - 32px)"
      width="2157" height="729" alt="Saigon Cupid Clubs. Tìm hội hợp gu. Chọn nhóm và bắt đầu trò chuyện." fetchpriority="high">
+<a class="cg-missions-link" href="<?= site_url('tai-khoan/nhiem-vu') ?>"><?= tk_icon('gift', 'cg-icon') ?><span><strong>Làm nhiệm vụ, nhận xu</strong><small>Vào nhóm, trò chuyện, mời bạn bè và xem bảng vinh danh tuần.</small></span></a>
 <?php /* Tạm ẩn thanh tìm kiếm và bộ lọc nhóm.
 <form class="cg-filters" method="get" action="<?= site_url('clubs') ?>">
 <input name="q" value="<?= e($q) ?>" placeholder="Tìm tên hoặc mô tả nhóm" aria-label="Tìm nhóm">
@@ -26,6 +27,7 @@
 </div>
 <div class="cg-card-meta"><span><?= number_format((int) $g['member_count'], 0, ',', '.') ?> Thành viên<?= $g['status'] === 'readonly' ? ' · Chỉ đọc' : '' ?></span></div>
 </div>
+<span class="cg-card-join<?= $g['joined'] ? ' is-joined' : '' ?>"><?= $g['joined'] ? 'Vào nhóm' : 'Tham gia' ?></span>
 </a>
 <?php endforeach; ?></div>
 <?php if (!$groups): ?><p class="cg-empty">Chưa tìm thấy nhóm phù hợp. Thử đổi bộ lọc hoặc <a href="<?= site_url('clubs') ?>">xem tất cả nhóm</a>.</p><?php endif; ?>

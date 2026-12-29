@@ -135,6 +135,37 @@ class Engagement extends Api_Controller
         ));
     }
 
+    /** GET /api/rewards — mốc nhận xu, liên kết mời bạn và bảng vinh danh tuần. */
+    public function rewards()
+    {
+        if (!$this->can_auth()) {
+            return;
+        }
+        require_once APPPATH . 'libraries/Rewards.php';
+        $this->load->helper('chat_group');
+        return $this->ok(array(
+            'rewards'     => Rewards::run($this->db, $this->me['id']),
+            'invite_code' => $this->me['uuid'],
+            'invite_url'  => site_url('moi-ban/' . $this->me['uuid']),
+            'leaderboard' => chat_groups_enabled() ? Rewards::leaderboard($this->db) : array(),
+        ));
+    }
+
+    /** POST /api/rewards/claim {code} — nhận xu của mốc đã xong. */
+    public function claim_reward()
+    {
+        if (!$this->can_auth()) {
+            return;
+        }
+        require_once APPPATH . 'libraries/Rewards.php';
+        try {
+            return $this->ok(Rewards::claim($this->db, $this->me['id'], $this->body('code')));
+        } catch (RuntimeException $e) {
+            $code = $e->getCode();
+            return $this->loi($e->getMessage(), $code >= 400 && $code < 600 ? $code : 500);
+        }
+    }
+
     /** POST /api/streak/freeze */
     public function streak_freeze()
     {

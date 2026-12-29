@@ -13,6 +13,7 @@ $menu  = array(
     'emails'       => array('Email', 'admin/emails'),
     'reports'      => array('Báo cáo vi phạm', 'admin/reports'),
     'chat_groups'  => array('Nhóm chat', 'admin/chat_groups'),
+    'live'         => array('Livestream', 'admin/live'),
     'orders'       => array('Đơn nạp / VIP', 'admin/orders'),
     'packages'     => array('Gói dịch vụ', 'admin/packages'),
     'codes'        => array('Mã bảo mật', 'admin/codes'),
@@ -21,6 +22,7 @@ $menu  = array(
     'pages'        => array('Trang tĩnh', 'admin/pages'),
     'settings'     => array('Cấu hình', 'admin/settings'),
 );
+if (!live_enabled()) unset($menu['live']);
 $nav_icons = array(
     'dashboard'=>'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
     'posts'=>'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/>',
@@ -33,6 +35,7 @@ $nav_icons = array(
     'emails'=>'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>',
     'reports'=>'<path d="M12 3 2 21h20L12 3ZM12 9v5M12 17h.01"/>',
     'chat_groups'=>'<path d="M21 14a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8ZM7 8h10M7 12h6"/>',
+    'live'=>'<path d="m16 13 5 3V8l-5 3"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
     'orders'=>'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/>',
     'packages'=>'<path d="m12 3 9 5v9l-9 5-9-5V8l9-5Zm0 9 9-4M12 12 3 8M12 12v10M7 5l10 5"/>',
     'codes'=>'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4M12 14v3"/>',

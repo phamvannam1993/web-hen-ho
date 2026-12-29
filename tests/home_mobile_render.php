@@ -2,6 +2,7 @@
 // Run: php tests/home_mobile_render.php
 define('BASEPATH', __DIR__);
 define('FCPATH', dirname(__DIR__) . '/');
+define('APPPATH', FCPATH . 'application/');
 function site_url($path = '') { return '/' . $path; }
 function base_url($path = '') { return '/' . $path; }
 function setting($key, $default = '') { return $default; }
@@ -74,9 +75,12 @@ if (substr_count($html, 'class="hm-sug"') !== 15) throw new Exception('Render fi
 if (substr_count($html, 'data-home-load-more ') !== 1
     || strpos($html, 'data-home-load-more ') < strpos($html, 'data-profile-preview-card="member-20"')
     || !str_contains($html, 'data-offset="20"')) throw new Exception('Pagination sentinel must follow the full suggestion list');
-foreach (array('income' => array('/hen-ho', 'Vừa tìm người thương, vừa tăng thu nhập'), 'strangers' => array('/clubs', 'Người lạ thành quen, xa lạ thành thương')) as $name => $banner) {
+foreach (array('income' => array('/vua-tim-nguoi-thuong-vua-tang-thu-nhap', 'Vừa tìm người thương, vừa tăng thu nhập'), 'strangers' => array('/nguoi-la-thanh-quen-xa-la-thanh-thuong', 'Người lạ thành quen, xa lạ thành thương')) as $name => $banner) {
     if (!preg_match('~<a href="' . $banner[0] . '"[^>]*data-home-banner-image[^>]*>\s*<img src="/([^"]+banner-' . $name . '-[^"]+)" srcset="/([^ ]+) [^>]*alt="' . $banner[1] . '"~u', $html, $match)
         || !is_file(FCPATH . $match[1]) || !is_file(FCPATH . $match[2])) throw new Exception('Homepage banner needs its slogan, link and image files: ' . $name);
+}
+foreach (array('phan-thuong', 'cong-hien') as $slug) {
+    if (!str_contains($html, '<a class="home-mobile-task" href="/' . $slug . '">')) throw new Exception('Activity card opens its article: ' . $slug);
 }
 if (substr_count($html, 'data-home-banner-image') !== 2 || substr_count($html, 'data-home-slide ') !== 2
     || substr_count($html, 'data-home-slide-to=') !== 2) throw new Exception('Homepage has exactly two banners');

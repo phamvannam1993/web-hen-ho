@@ -477,6 +477,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 badge.setAttribute('aria-label', count + ' tin nhắn chưa đọc');
             }
         });
+        if (res.mission !== undefined) {
+            document.querySelectorAll('[data-mission-dot]').forEach(function (dot) { dot.hidden = !Number(res.mission); });
+        }
         if (interestCount) {
             interestCount.hidden = interest <= 0;
             interestCount.textContent = interest > 99 ? '99+' : interest;
@@ -490,7 +493,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
     function refreshInterestCount() {
-        if (!interestCount && !accountTotalCount && !accountMessageCount) return;
+        if (!interestCount && !accountTotalCount && !accountMessageCount && !document.querySelector('[data-mission-dot]')) return;
         if (interestRefreshBusy) { interestRefreshPending = true; return; }
         clearTimeout(interestRefreshTimer);
         interestRefreshTimer = setTimeout(function () {

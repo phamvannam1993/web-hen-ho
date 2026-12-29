@@ -303,7 +303,7 @@ class Ajax extends MY_Controller
      */
     public function room_messages()
     {
-        if (function_exists('chat_group_legacy_error') && ($error = chat_group_legacy_error())) return $this->json(array('ok' => false, 'message' => $error), 403);
+        if (function_exists('chat_group_legacy_error') && ($error = chat_group_legacy_error(false, true))) return $this->json(array('ok' => false, 'message' => $error), 403);
         $me    = $this->auth->id();   // null nếu là khách
         $after = (int) $this->input->get('after');
 
@@ -426,7 +426,7 @@ class Ajax extends MY_Controller
         if (!$this->require_login(true)) {
             return;
         }
-        if (function_exists('chat_group_legacy_error') && ($error = chat_group_legacy_error(true))) return $this->json(array('ok' => false, 'message' => $error), 403);
+        if (function_exists('chat_group_legacy_error') && ($error = chat_group_legacy_error(true, true))) return $this->json(array('ok' => false, 'message' => $error), 403);
         $me      = $this->auth->id();
         $content = trim((string) $this->input->post('content', true));
         $image   = $this->upload_chat_image();

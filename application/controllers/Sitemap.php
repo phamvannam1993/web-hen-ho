@@ -43,6 +43,7 @@ class Sitemap extends MY_Controller
             ->get('pages')->result_array();
         $managed = array_column($managed, null, 'slug');
         foreach (editorial_pages() as $slug => $metadata) {
+            if ($slug === 'cai-dat-ung-dung' && !app_install_enabled()) continue;
             $page = editorial_managed_page($managed, $slug);
             if ($page && !(int) $page['is_active']) continue;
             $urls[] = array($slug, editorial_cms_override($page) ? $page['updated_at'] : '2026-12-06');

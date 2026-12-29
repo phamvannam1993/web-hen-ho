@@ -39,6 +39,7 @@ $notificationsBefore = $db->count_all_results('notifications');
 require FCPATH . 'database/migrate_vip_gift.php';
 check_group($db->count_all_results('notifications') === $notificationsBefore, 'Rerunning campaign never duplicates notifications');
 check_group($db->where('id',2)->get('users')->row_array()['vip_expired_at'] === $vipMember['vip_expired_at'], 'Rerunning campaign never extends VIP twice');
+function app_install_enabled() { return false; }
 function setting($key, $default = null) { return $default; }
 function unique_slug($table, $slug) { return $slug; }
 require APPPATH . 'models/M_user.php';
@@ -72,8 +73,8 @@ foreach ($inbox as $message) {
 check_group(strpos($inbox[3]['content'], '/tro-giup') !== false && strpos($inbox[3]['content'], 'đổi quà') === false, 'Guide links to help and describes available features');
 $guideBody = require APPPATH . 'config/signup_guide.php';
 check_group(strpos($inbox[3]['content'], $guideBody) !== false && strpos($guideBody, '/hen-ho') !== false
-    && strpos($guideBody, '/messenger') !== false && strpos($guideBody, '/cai-dat-ung-dung') !== false,
-    'Guide includes both web features and app installation');
+    && strpos($guideBody, '/messenger') !== false && strpos($guideBody, '/cai-dat-ung-dung') === false,
+    'Guide covers web features and leaves the unreleased app out');
 $sendSignup = new ReflectionMethod(M_user::class, 'send_signup_messages');
 $sendSignup->invoke($giftModel, $newId);
 check_group(count(signup_messages($newId)) === 4, 'Repeating signup delivery keeps only four messages');
@@ -126,4 +127,4 @@ $db->where('id',1)->update('users', array('role'=>'super_admin'));
 $withAdmin = $giftModel->register(array('email'=>'guide-test@example.invalid','phone'=>null,'password'=>'test-password','display_name'=>'Guide Member','gender'=>'male','birthday'=>'1995-01-01','province_id'=>null));
 $inbox = signup_messages($withAdmin);
 check_group(count($inbox) === 4 && array_column($inbox, 'uuid') === array_values($botUuids), 'All four bots send independently of the active super admin');
-check_group(strpos($inbox[1]['content'], '/cai-dat-ung-dung') !== false && strpos($inbox[2]['content'], '/tai-khoan/ho-so') !== false, 'App and profile bots link to the relevant screens');
+check_group(strpos($inbox[1]['content'], '/cai-dat-ung-dung') === false && strpos($inbox[2]['content'], '/tai-khoan/ho-so') !== false, 'Intro bot leaves the app out and profile bot links to the relevant screens');

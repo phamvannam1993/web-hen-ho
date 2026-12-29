@@ -50,6 +50,7 @@ class Groups extends MY_Controller
         foreach ($groups as &$g) {
             $g['member_count'] = (int) $this->db->where('group_id', $g['id'])->where('is_banned', 0)
                 ->count_all_results('chat_group_people');
+            $g['joined'] = $this->m_chat_group->joined($g, $this->m_chat_group->actor());
         }
         unset($g);
         $this->render('groups/index', compact('q','mode','category','province','page','groups','more') + array('chat_csrf' => $this->csrf(), 'title' => "Cộng đồng nhóm Chat's ẩn danh với người lạ", 'meta_title' => "Cộng đồng nhóm Chat's ẩn danh với người lạ - Saigon Cupid", 'meta_desc' => 'Tìm nhóm trò chuyện và làm quen trên Saigon Cupid.'));
@@ -94,6 +95,17 @@ class Groups extends MY_Controller
             if ($action === 'saved') return array('groups' => $this->m_chat_group->saved($this->m_chat_group->actor(true)));
             $group = $this->m_chat_group->group($id);
             $actor = $this->m_chat_group->actor();
+            if ($action === 'join') {
+                $this->guard();
+                $this->m_chat_group->access($group, $actor);
+                $this->m_chat_group->join($group, $this->m_chat_group->actor(true));
+                return array();
+            }
+            $this->m_chat_group->access($group, $actor);
+            if (!$this->m_chat_group->joined($group, $actor)) {
+                if ($this->input->method() === 'post') $this->guard();
+                throw new RuntimeException('Hãy đồng ý tham gia nhóm trước.', 403);
+            }
             if ($action === 'members') {
                 if ($this->input->method() !== 'get') throw new RuntimeException('Yêu cầu GET.', 405);
                 return $this->m_chat_group->members($group, $actor, $this->input->get('q'), $this->input->get('before_id'));
@@ -173,7 +185,10 @@ class Groups extends MY_Controller
         $this->output->set_header('Cache-Control: private, no-store')->set_header('X-Robots-Tag: noindex, nofollow')->set_header('X-Content-Type-Options: nosniff');
         $r = $this->db->where('id', (int) $id)->get('room_messages')->row_array();
         if (!$r || $r['type'] !== 'image') show_404();
-        try { $r = $this->m_chat_group->visible_message($this->m_chat_group->group($r['room_id']), $this->m_chat_group->actor(), $id); }
+        $group = $this->m_chat_group->group($r['room_id']);
+        $actor = $this->m_chat_group->actor();
+        if (!$group || !$this->m_chat_group->joined($group, $actor)) show_404();
+        try { $r = $this->m_chat_group->visible_message($group, $actor, $id); }
         catch (RuntimeException $e) { show_404(); }
         if (!$r || !preg_match('/^[a-f0-9]{48}\.webp$/D', $r['content'])) show_404();
         $path = FCPATH . 'writable/chat-media/' . $r['content'];
@@ -187,6 +202,6 @@ class Groups extends MY_Controller
         try { $this->m_chat_group->access($group, $this->m_chat_group->actor()); }
         catch (RuntimeException $e) { show_error($e->getMessage(), $e->getCode()); }
         $this->output->set_header('Cache-Control: private, no-store')->set_header('X-Robots-Tag: noindex, nofollow');
-        $this->load->view('groups/panel', array('group' => $group, 'chat_csrf' => $this->csrf()));
+        $this->load->view($this->m_chat_group->joined($group, $this->m_chat_group->actor()) ? 'groups/panel' : 'groups/join', array('group' => $group, 'chat_csrf' => $this->csrf()));
     }
 }
