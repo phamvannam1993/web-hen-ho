@@ -1,6 +1,8 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 require_once __DIR__ . '/../libraries/Private_message_delivery.php';
+require_once __DIR__ . '/../libraries/Inbox_guide.php';
+require_once __DIR__ . '/../libraries/Rewards.php';
 
 /** Store bot notices separately from the two people's conversation. */
 class M_inbox_notice extends CI_Model
@@ -85,7 +87,7 @@ class M_inbox_notice extends CI_Model
             $bot_id = $this->m_user->notification_bot_id();
             $bot_blocked = $this->blocked($user_id,$bot_id);
             if ($bot_blocked && $kind !== 'daily_match') { $this->db->trans_rollback(); return null; }
-            $row = $bot_blocked ? null : $this->store_message($user_id,$bot_id,$actor,$kind);
+            $row = $bot_blocked ? null : $this->store_message($user_id,$bot_id,$this->content($actor,$kind));
             if ($kind === 'daily_match') {
                 $this->load->model('m_notification');
                 $saved = $this->m_notification->push($user_id, 'daily_match', 'Gợi ý ghép đôi phù hợp hôm nay',
@@ -102,13 +104,65 @@ class M_inbox_notice extends CI_Model
         return $row ?? array('notification_only'=>true);
     }
 
-    private function store_message($user_id, $bot_id, array $actor, $kind)
+    public function remind($user_id, $bot_id, array $config)
+    {
+        if (!$config['enabled'] || $user_id == $bot_id) return false;
+        $today = date('Y-m-d');
+        if (!$this->db->trans_begin()) throw new RuntimeException('Cannot start guide delivery.');
+        try {
+            $user = $this->db->query("SELECT avatar,province_id,bio FROM users WHERE id=? AND role='member'
+                AND status='active' AND deleted_at IS NULL FOR UPDATE", array($user_id))->row_array();
+            if (!$user || $this->blocked($user_id,$bot_id)) {
+                $this->db->trans_rollback();
+                return false;
+            }
+            $history = $this->db->query("SELECT SUBSTRING(kind,7) AS step_key, MAX(sent_on) AS last_day
+                FROM inbox_notice_deliveries WHERE user_id=? AND LEFT(kind,6)='guide_' GROUP BY kind",
+                array($user_id))->result_array();
+            $history = array_column($history,'last_day','step_key');
+            $activity = $this->db->query("SELECT
+                NOT EXISTS(SELECT 1 FROM user_interests WHERE user_id=?) AS no_interest,
+                NOT EXISTS(SELECT 1 FROM user_photos WHERE user_id=? AND status<>'rejected') AS photos,
+                NOT EXISTS(SELECT 1 FROM likes WHERE user_id=? AND target_type='user') AS no_like,
+                NOT EXISTS(SELECT 1 FROM messages WHERE sender_id=? AND type IN ('text','image') AND call_id IS NULL) AS chat",
+                array_fill(0,4,$user_id))->row_array();
+            $pending = array('avatar'=>empty($user['avatar']), 'photos'=>$activity['photos'],
+                'profile'=>empty($user['province_id']) || trim((string)$user['bio']) === '' || $activity['no_interest'],
+                'like'=>$activity['no_like'], 'chat'=>$activity['chat']);
+            if ($this->db->table_exists('reward_claims') && $this->db->field_exists('claimed_at','reward_claims')) {
+                $claims = $this->db->query('SELECT code,claimed_at FROM reward_claims WHERE user_id=?',array($user_id))->result_array();
+                $earned = array_intersect_key(array_column($claims,'claimed_at','code'), Rewards::definitions());
+                $pending['claim'] = in_array(null,$earned,true);
+                $pending['mission'] = count($earned) < count(Rewards::definitions());
+            }
+            $key = Inbox_guide::nextStep($config,$pending,$history,$today);
+            if (!$key) {
+                $this->db->trans_rollback();
+                return false;
+            }
+            list($label,$path) = Inbox_guide::STEPS[$key];
+            $content = $config['steps'][$key]['text']."\n\n".$label.': '.site_url($path);
+            $row = $this->store_message($user_id,$bot_id,$content);
+            $saved = $this->db->insert('inbox_notice_deliveries',array('user_id'=>$user_id,
+                'actor_user_id'=>$bot_id,'kind'=>'guide_'.$key,'sent_on'=>$today,'message_id'=>$row['id']));
+            if (!$saved || !$this->db->trans_status() || !$this->db->trans_commit()) {
+                throw new RuntimeException('Cannot commit guide delivery.');
+            }
+        } catch (Throwable $error) {
+            $this->db->trans_rollback();
+            throw $error;
+        }
+        $this->notify_private_message($row['conversation_id'],$row,$bot_id,$user_id,false);
+        return true;
+    }
+
+    private function store_message($user_id, $bot_id, $content)
     {
         if (!$this->db->query('INSERT INTO conversations(user_low_id,user_high_id) VALUES (?,?) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)',
             array(min($bot_id,$user_id),max($bot_id,$user_id)))) throw new RuntimeException('Cannot open bot conversation.');
         $conversation_id = (int)$this->db->insert_id();
         $row = array('conversation_id'=>$conversation_id,'sender_id'=>$bot_id,'type'=>'system',
-            'content'=>$this->content($actor,$kind),'created_at'=>date('Y-m-d H:i:s'));
+            'content'=>$content,'created_at'=>date('Y-m-d H:i:s'));
         if (!$this->db->insert('messages',$row)) throw new RuntimeException('Cannot store inbox notice.');
         $row['id'] = (int)$this->db->insert_id();
         if (!$this->db->query('UPDATE conversations SET last_message_id=?,last_message_at=? WHERE id=?',

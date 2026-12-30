@@ -4,7 +4,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 trait Private_message_delivery
 {
     /** Chỉ gọi sau khi lưu tin thành công. Hai kênh có cài đặt riêng và có thể lỗi độc lập. */
-    private function notify_private_message($conversation_id, array $row, $sender_id, $receiver_id)
+    private function notify_private_message($conversation_id, array $row, $sender_id, $receiver_id, $email = true)
     {
         try {
             $this->load->library('realtime');
@@ -13,6 +13,7 @@ trait Private_message_delivery
             log_message('error', 'Message realtime #' . $row['id'] . ': ' . $error->getMessage());
         }
 
+        if (!$email) return;
         try {
             $this->load->library('emailer');
             $sender = $this->db->select('id, display_name, nickname, avatar, gender')

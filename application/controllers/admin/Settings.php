@@ -51,6 +51,30 @@ class Settings extends Admin_Controller
         ),
     );
 
+    public function reminders()
+    {
+        require_once APPPATH.'libraries/Inbox_guide.php';
+        $token = $this->session->userdata('guide_token');
+        if (!$token) {
+            $token = bin2hex(random_bytes(24));
+            $this->session->set_userdata('guide_token',$token);
+        }
+        $config = Inbox_guide::read($this->data['settings']['inbox_guide'] ?? '');
+        if ($this->input->method() === 'post') {
+            if (!hash_equals($token,(string)$this->input->post('token'))) return show_error('Phiên đã hết hạn. Hãy tải lại trang.',403);
+            try {
+                $config = Inbox_guide::validate($this->input->post());
+                $this->m_setting->set('inbox_guide',json_encode($config,JSON_UNESCAPED_UNICODE),'general');
+                $this->log_action('update_inbox_guide','settings');
+                set_flash('success','Đã lưu lịch và nội dung nhắc qua tin nhắn.');
+            } catch (InvalidArgumentException $error) {
+                set_flash('danger',$error->getMessage());
+            }
+            return redirect('admin/settings/reminders');
+        }
+        $this->render('admin/settings/reminders',array('title'=>'Bot hướng dẫn thành viên','guide'=>$config,'token'=>$token));
+    }
+
     public function index()
     {
         if ($this->input->method() === 'post') {

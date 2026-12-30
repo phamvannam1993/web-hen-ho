@@ -4,6 +4,8 @@
     var images = new URL('../../images/', document.currentScript.src);
     var titles = {welcome: 'Chào mừng', intro: 'Giới thiệu', guide: 'Hướng dẫn', profile: 'Hồ sơ của bạn', notice: 'Thông báo'};
     var destinations = {
+        'Thêm ảnh đại diện': '/tai-khoan/ho-so', 'Thêm ảnh hồ sơ': '/tai-khoan/anh',
+        'Xem nhiệm vụ': '/tai-khoan/nhiem-vu', 'Nhận thưởng xu': '/tai-khoan/nhiem-vu',
         'Khám phá thành viên': '/hen-ho', 'Cài đặt ứng dụng': '/cai-dat-ung-dung',
         'Cập nhật hồ sơ': '/tai-khoan/ho-so', 'Đăng ký hẹn hò': '/form-hen-ho',
         'Thêm ảnh và giới thiệu bản thân': '/tai-khoan/ho-so',
@@ -60,7 +62,7 @@
                 fragment.appendChild(document.createTextNode('\n'));
             }
             var match = /^([^:]+): (\S+)$/.exec(line), url;
-            var action = match && card && kind !== 'notice' && destinations[match[1]];
+            var action = match && card && destinations[match[1]];
             if (match && !action && match[1] !== 'Nhắn tin' && match[1] !== 'Xem hồ sơ') match = null;
             if (match) {
                 try {

@@ -1,0 +1,56 @@
+<?php
+// php tests/inbox_guide.php — disposable MySQL database and fake delivery channels.
+require __DIR__.'/inbox_notices.php';
+$botId = $users->notification_bot_id();
+$pdo->exec("DELETE FROM blocks WHERE user_id=2 OR blocked_id=2");
+$pdo->exec("UPDATE users SET avatar=NULL,bio=NULL,province_id=NULL WHERE id=2");
+$config = Inbox_guide::defaults();
+check_group(!$inbox->remind(2,$botId,$config),'Reminders start disabled');
+$config['enabled'] = true;
+$config['steps']['avatar']['text'] = 'Thêm ảnh nhé!';
+$config = Inbox_guide::read(json_encode($config));
+$emails = count($inbox->emailer->rows);
+$published = count($inbox->realtime->rows);
+check_group(!$inbox->remind(1,$botId,$config),'Admins do not receive reminders');
+check_group($inbox->remind(2,$botId,$config),'First incomplete step delivered');
+$last = function () use ($pdo) { return $pdo->query('SELECT content FROM messages ORDER BY id DESC LIMIT 1')->fetchColumn(); };
+check_group($last() === "Thêm ảnh nhé!\n\nThêm ảnh đại diện: /tai-khoan/ho-so",'Edited text and action reach the inbox');
+check_group(count($inbox->emailer->rows)===$emails && count($inbox->realtime->rows)===$published+1,'One realtime update without email');
+check_group(!$inbox->remind(2,$botId,$config),'Rerun does not duplicate the message');
+$advance = function () use ($pdo) { $pdo->exec("UPDATE inbox_notice_deliveries SET sent_on=DATE_SUB(sent_on, INTERVAL 1 DAY) WHERE user_id=2 AND LEFT(kind,6)='guide_'"); };
+$advance();
+check_group(!$inbox->remind(2,$botId,$config),'Two-day interval skips tomorrow');
+$advance();
+check_group($inbox->remind(2,$botId,$config) && strpos($last(),'Cập nhật hồ sơ:')!==false,'Unfinished first step does not starve later ones');
+$advance(); $advance();
+$pdo->exec("UPDATE users SET avatar='avatar.jpg' WHERE id=2");
+$pdo->exec("DELETE FROM reward_claims WHERE user_id=2");
+foreach ($config['steps'] as $key=>$row) $config['steps'][$key]['enabled']=in_array($key,array('avatar','claim'),true);
+check_group(!$inbox->remind(2,$botId,$config),'Completed photo and missing reward are skipped');
+$pdo->exec("INSERT INTO reward_claims(user_id,code,coins) VALUES(2,'profile_avatar',10)");
+$pdo->exec("INSERT INTO blocks(user_id,blocked_id) VALUES(2,$botId)");
+check_group(!$inbox->remind(2,$botId,$config),'Blocked bot cannot send');
+$pdo->exec("DELETE FROM blocks WHERE user_id=2 AND blocked_id=$botId");
+check_group($inbox->remind(2,$botId,$config) && strpos($last(),'Nhận thưởng xu: /tai-khoan/nhiem-vu')!==false,'Pending reward links to missions');
+$advance(); $advance();
+$pdo->exec("UPDATE reward_claims SET claimed_at=NOW() WHERE user_id=2");
+check_group(!$inbox->remind(2,$botId,$config),'Claimed reward stops reminders');
+
+class CI_Controller { public $load,$db,$m_user,$m_inbox_notice; }
+require APPPATH.'controllers/Cron.php';
+$cron = (new ReflectionClass('Cron'))->newInstanceWithoutConstructor();
+$cron->load = $inbox->load;
+$cron->db = $db;
+$cron->m_user = $users;
+$cron->m_inbox_notice = $inbox;
+$run = new ReflectionMethod('Cron','guide_members');
+$config = Inbox_guide::defaults();
+$config['enabled'] = true;
+$config['steps']['mission']['order'] = 1;
+$config['steps']['avatar']['order'] = 9;
+$db->insert('settings',array('key'=>'inbox_guide','value'=>json_encode($config)));
+$before = notice_count();
+$run->invoke($cron,array(array('id'=>2)),20);
+check_group(notice_count()===$before,'Evening run skips a morning schedule');
+$run->invoke($cron,array(array('id'=>2)),8);
+check_group(notice_count()===$before+1 && strpos($last(),'Xem nhiệm vụ:')!==false,'Cron uses saved order and delivery hour');

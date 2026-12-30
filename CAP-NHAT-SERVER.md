@@ -175,7 +175,11 @@ của bạn**:
     # Gửi thư đang chờ trong hàng đợi — mỗi phút
     * * * * *  cd /var/www/web-hen-ho && /usr/bin/php index.php cron worker >> /var/log/cupid-mail.log 2>&1
 
-    # Chốt hồ sơ khác giới phù hợp + thông báo và tin bot — 8h và 20h
+    # Chốt hồ sơ phù hợp, gửi thông báo và chạy bot hướng dẫn nếu đã bật.
+    # Vào Cấu hình → Bot hướng dẫn thành viên để chọn lượt 8h hoặc 20h,
+    # khoảng cách giữa các tin, thứ tự và nội dung. Mặc định bot hướng dẫn tắt.
+    # Dùng bảng inbox_notice_deliveries hiện có. Đặt APP_URL đúng tên miền web
+    # để các nút trong tin nhắn mở đúng trang khi chạy từ CLI.
     0 8,20 * * *  cd /var/www/web-hen-ho && /usr/bin/php index.php cron goi_y_ngay >> /var/log/cupid-mail.log 2>&1
 
     # Email quay lại: xác nhận email / bổ sung hồ sơ / gợi ý / khám phá — 8h05 sáng

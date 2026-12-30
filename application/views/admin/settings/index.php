@@ -5,6 +5,9 @@ $group_labels = array(
     'company' => 'Thông tin công ty', 'social' => 'Mạng xã hội',
 );
 ?>
+<div class="actions">
+    <a class="btn btn-primary" href="<?= site_url('admin/settings/reminders') ?>">Bot hướng dẫn thành viên</a>
+</div>
 <form method="post" enctype="multipart/form-data">
     <div class="panel">
         <div class="panel-head"><h2>Banner trang chủ</h2></div>

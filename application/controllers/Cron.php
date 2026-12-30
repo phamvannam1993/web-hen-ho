@@ -354,6 +354,7 @@ class Cron extends CI_Controller
      */
     public function goi_y_ngay()
     {
+        $guideHour = (int)date('G');
         $this->load->model('m_daily');
 
         $het = $this->m_daily->het_han();
@@ -372,6 +373,33 @@ class Cron extends CI_Controller
         }
         $this->noi("gợi ý hôm nay: chốt mới $tao, đã có sẵn $da_co / " . count($ds)
             . " người, chưa có người phù hợp $khong_co; đánh dấu hết hạn $het gợi ý cũ");
+        $this->guide_members($ds,$guideHour);
+    }
+
+    private function guide_members(array $members, $hour)
+    {
+        require_once APPPATH.'libraries/Inbox_guide.php';
+        $setting = $this->db->get_where('settings',array('key'=>'inbox_guide'))->row_array();
+        $config = Inbox_guide::read($setting['value'] ?? '');
+        if (!$config['enabled'] || $hour !== $config['hour'] || !$members) return;
+        $lock = $this->khoa('inbox-guide');
+        if (!$lock) return;
+        if (!$this->db->table_exists('inbox_notice_deliveries')) {
+            $this->noi('Cần chạy php database/migrate_inbox_notices.php để gửi hướng dẫn.');
+            return;
+        }
+        $this->load->model('m_inbox_notice');
+        $bot = $this->m_user->notification_bot_id();
+        $sent = $failed = 0;
+        foreach ($members as $member) {
+            try {
+                if ($this->m_inbox_notice->remind($member['id'],$bot,$config)) $sent++;
+            } catch (Throwable $error) {
+                $failed++;
+                log_message('error','Inbox guide #'.$member['id'].' '.$error->getMessage());
+            }
+        }
+        $this->noi("Bot hướng dẫn đã gửi $sent tin, gặp $failed lỗi.");
     }
 
     /* ===================== Nhắc giữ chuỗi ===================== */
