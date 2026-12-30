@@ -191,9 +191,8 @@ try {
     http('an', 'ajax/nhom/2/send', array('content'=>'Tâm sự ẩn danh đêm nay', 'client_message_id'=>'reward_test_msg_10'), $a);
     $page = http('binh', 'tai-khoan/nhiem-vu')['text'];
     check(strpos($page, 'Mây Bí Mật') !== false && strpos($page, 'Bạn an') === false, 'Weekly titles keep anonymous names');
-    foreach (glob(ROOT . 'application/cache/home_leaderboard_*') as $f) unlink($f);   // trang chủ giữ bảng 2 phút
-    $home = http('new', '')['text']; preg_match('~<section class="home-mobile-members home-honor".*?</section>~s', $home, $m);
-    check(strpos($m[0] ?? '', 'Mây Bí Mật') !== false && strpos($m[0], 'Bạn an') === false, 'Guests see the weekly titles on the home page, anonymous names kept');
+    $home = http('new', '');
+    check($home['code'] === 200 && strpos($home['text'], 'home-mobile-banner') !== false && strpos($home['text'], 'home-honor') === false, 'Weekly titles are hidden on the home page for now');
 
     // Bài viết và trang công khai
     $article = http('new', 'vua-tim-nguoi-thuong-vua-tang-thu-nhap');

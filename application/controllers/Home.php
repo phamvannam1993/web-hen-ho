@@ -53,7 +53,8 @@ class Home extends MY_Controller
         $data['mobile_members'] = array_slice($data['mobile_members'], 0, 20);
         $data['mobile_members'] = $this->m_user->home_distances($data['mobile_members'], $me ?? null, $this->session->userdata('dating_guest_location'));
 
-        $data['leaderboard'] = $this->leaderboard();
+        // Tạm ẩn bảng vinh danh trên trang chủ. Bỏ dấu // ở dòng dưới để hiện lại.
+        // $data['leaderboard'] = $this->leaderboard();
         $this->render('home/index', $data);
     }
 
