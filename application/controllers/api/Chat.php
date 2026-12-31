@@ -26,7 +26,7 @@ class Chat extends Api_Controller
             $bot = !empty($r['is_notification_bot']);
             $items[] = array(
                 'id'      => (int) $r['id'],
-                // Hộp thư bot (chào mừng, hướng dẫn, Loa phường): chỉ đọc, không mở hồ sơ
+                // Hộp thư bot (chào mừng, hướng dẫn, Saigon Cupid Sticker): chỉ đọc, không mở hồ sơ
                 'bot_kind'  => $r['bot_kind'] ?? '',
                 'read_only' => $bot,
                 'user'    => array(

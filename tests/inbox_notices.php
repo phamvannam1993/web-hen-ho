@@ -114,9 +114,9 @@ foreach (array('text','image') as $type) {
 }
 $users->notification_bot_id();
 $renamed=$pdo->query('SELECT * FROM users WHERE id='.(int)$bot['id'])->fetch(PDO::FETCH_ASSOC);
-check_group($renamed['display_name']==='Loa phường' && !$renamed['nickname'] && $renamed['status']==='locked', 'Existing bot is renamed in place and remains locked');
+check_group($renamed['display_name']==='Saigon Cupid Sticker' && !$renamed['nickname'] && $renamed['status']==='locked', 'Existing bot is renamed in place and remains locked');
 $botRows=array_values(array_filter($interaction->conversations(1),function ($r) use ($bot) { return (int)$r['other_id']===(int)$bot['id']; }));
-check_group(count($botRows)===1 && $botRows[0]['is_notification_bot'] && $botRows[0]['display_name']==='Loa phường', 'Existing conversation history is preserved and marked read-only');
+check_group(count($botRows)===1 && $botRows[0]['is_notification_bot'] && $botRows[0]['display_name']==='Saigon Cupid Sticker', 'Existing conversation history is preserved and marked read-only');
 require APPPATH . 'libraries/Voice.php';
 function setting($key, $default = '') { return $default; }
 function get_instance() { return $GLOBALS['noticeVoiceCi']; }

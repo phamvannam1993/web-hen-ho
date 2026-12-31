@@ -23,7 +23,7 @@ function render_notice_view($uuid) {
 function check_notice_view($ok, $message) { if (!$ok) throw new RuntimeException($message); }
 $config = require APPPATH . 'config/notification_bot.php';
 $bot = render_notice_view($config['uuid']);
-check_notice_view(strpos($bot, 'Loa phường') !== false && strpos($bot, 'Old nickname') === false, 'Existing bot identity must use the configured new name');
+check_notice_view(strpos($bot, 'Saigon Cupid Sticker') !== false && strpos($bot, 'Old nickname') === false, 'Existing bot identity must use the configured new name');
 foreach (array('class="chat-form ', 'data-voice-call=', 'data-ig-add-peer=', 'data-ig-common=', 'name="receiver_id"', 'Chặn người này', '/profile/old-bot-slug') as $control) {
     check_notice_view(strpos($bot, $control) === false, 'Bot must not expose ' . $control);
 }
@@ -33,4 +33,4 @@ $normal = render_notice_view('ordinary-user');
 foreach (array('class="chat-form ', 'data-voice-call=', 'data-ig-add-peer=', 'data-ig-common=') as $control) {
     check_notice_view(strpos($normal, $control) !== false, 'Normal conversation must keep ' . $control);
 }
-echo "PASS: Loa phường renders read-only in Messenger; normal messaging and call controls remain intact.\n";
+echo "PASS: Saigon Cupid Sticker renders read-only in Messenger; normal messaging and call controls remain intact.\n";

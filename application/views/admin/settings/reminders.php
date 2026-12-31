@@ -12,7 +12,7 @@ $conditions = array(
 <form method="post">
     <input type="hidden" name="token" value="<?= e($token) ?>">
     <section class="panel">
-        <div class="panel-head"><h2>Lịch gửi của Loa phường</h2></div>
+        <div class="panel-head"><h2>Lịch gửi của Saigon Cupid Sticker</h2></div>
         <div class="panel-body form-grid">
             <div class="full">
                 <label><input style="width:auto" type="checkbox" name="enabled" value="1" <?= $guide['enabled'] ? 'checked' : '' ?>> Bật nhắc qua tin nhắn riêng</label>
