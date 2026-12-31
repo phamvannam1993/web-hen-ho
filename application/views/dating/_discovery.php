@@ -1,8 +1,7 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
 /**
- * Khung "Người quanh bạn" của trang Hẹn hò: chọn bán kính, giới tính, khung tìm
- * kiếm thu gọn (mở bằng nút "Tìm quanh đây" trên banner), vòng tròn quanh bạn
- * và hộp thoại xin quyền vị trí.
+ * Khung tìm quanh đây của trang Hẹn hò, mở bằng nút ghim trên banner: bán kính,
+ * giới tính, tiêu chí tìm kiếm và vị trí đang chia sẻ; kèm hộp thoại xin quyền vị trí.
  */
 $value  = function ($key, $fallback = '') use ($filters) { return $filters[$key] ?? $fallback; };
 $chosen = function ($key, $option) use ($value) { return (string) $value($key) === (string) $option ? 'selected' : ''; };
@@ -24,35 +23,24 @@ $genders = array(
     'female' => array('Nữ', 'hen-ho/nu', ''),
     'other'  => array('Khác', 'hen-ho', 'other'),
 );
-$found = '<b>' . number_format($total, 0, ',', '.') . '</b> ';
 ?>
 <h1 class="dating-sr-only"><?= e($heading) ?></h1>
-<section class="near" id="near-finder" data-has-location="<?= $has_location ? 1 : 0 ?>" aria-labelledby="near-title">
-    <header class="near-head">
-        <div>
-            <h2 id="near-title">Người quanh bạn</h2>
-            <?php if ($has_location): ?><p>Vị trí cập nhật <?= e(mb_strtolower(time_ago($location_at))) ?></p><?php endif; ?>
-        </div>
-        <?php if ($has_location): ?>
-        <button type="button" class="near-refresh" data-near-refresh aria-label="Cập nhật vị trí của tôi" title="Cập nhật vị trí"><?= tk_icon('refresh') ?></button>
-        <?php endif; ?>
-    </header>
+<section class="near" id="near-finder" data-has-location="<?= $has_location ? 1 : 0 ?>" aria-label="Tìm quanh đây">
+    <div class="near-panel" id="near-panel" hidden><div class="near-card">
+        <p class="near-label" id="near-range-label">Bán kính tìm kiếm</p>
+        <nav class="near-range" aria-labelledby="near-range-label">
+            <?php foreach ($ranges as $km): ?>
+            <a href="<?= e($link($base_url, array('distance_max' => $km))) ?>" rel="nofollow" data-near-range="<?= $km ?>"<?= $distance_max === $km ? ' aria-current="true"' : '' ?>><?= $km ? $km . ' km' : 'Tất cả' ?></a>
+            <?php endforeach; ?>
+        </nav>
 
-    <p class="near-label" id="near-range-label">Bán kính tìm kiếm</p>
-    <nav class="near-range" aria-labelledby="near-range-label">
-        <?php foreach ($ranges as $km): ?>
-        <a href="<?= e($link($base_url, array('distance_max' => $km))) ?>" rel="nofollow" data-near-range="<?= $km ?>"<?= $distance_max === $km ? ' aria-current="true"' : '' ?>><?= $km ? $km . ' km' : 'Tất cả' ?></a>
-        <?php endforeach; ?>
-    </nav>
+        <p class="near-label" id="near-gender-label">Lọc theo giới tính</p>
+        <nav class="near-gender" aria-labelledby="near-gender-label">
+            <?php foreach ($genders as $key => $item): ?>
+            <a href="<?= e($link($item[1], array('gender' => $item[2]))) ?>"<?= $value('gender') === $key ? ' aria-current="true"' : '' ?>><?= $item[0] ?></a>
+            <?php endforeach; ?>
+        </nav>
 
-    <p class="near-label" id="near-gender-label">Lọc theo giới tính</p>
-    <nav class="near-gender" aria-labelledby="near-gender-label">
-        <?php foreach ($genders as $key => $item): ?>
-        <a href="<?= e($link($item[1], array('gender' => $item[2]))) ?>"<?= $value('gender') === $key ? ' aria-current="true"' : '' ?>><?= $item[0] ?></a>
-        <?php endforeach; ?>
-    </nav>
-
-    <div class="near-panel" id="near-panel" hidden>
         <form class="dating-discovery-form" id="dating-distance-fields" action="<?= site_url($base_url) ?>" method="get">
             <?php if ($distance_max): ?><input type="hidden" name="distance_max" value="<?= (int) $distance_max ?>"><?php endif; ?>
             <?php if ($value('gender') === 'other'): ?><input type="hidden" name="gender" value="other"><?php endif; ?>
@@ -75,31 +63,24 @@ $found = '<b>' . number_format($total, 0, ',', '.') . '</b> ';
             <label><span class="dating-sr-only">Độ tuổi từ</span><input type="number" name="age_min" min="18" max="80" inputmode="numeric" value="<?= e($value('age_min')) ?>" placeholder="Tuổi từ 18"></label>
             <label><span class="dating-sr-only">Độ tuổi đến</span><input type="number" name="age_max" min="18" max="80" inputmode="numeric" value="<?= e($value('age_max')) ?>" placeholder="Đến 80"></label>
             <label><span class="dating-sr-only">Sắp xếp</span><select name="sort"><?php foreach ($sorts as $key => $label): ?><option value="<?= $key ?>" <?= $sort === $key ? 'selected' : '' ?>><?= $label ?></option><?php endforeach; ?></select></label>
-            <a class="dating-reset" href="<?= site_url($base_url) ?>">Xóa bộ lọc</a>
+            <a class="dating-reset" href="<?= site_url('hen-ho') ?>">Xóa bộ lọc</a>
             <button type="submit" class="dating-submit">Tìm quanh đây</button>
         </form>
-    </div>
-
-    <?php if ($has_location): ?>
-    <div class="near-card">
-        <?php $this->load->view('dating/_radar', array('members' => $members, 'distance_max' => $distance_max, 'user' => $user)); ?>
-        <p class="near-found"><?= $found ?><?= $distance_max ? 'người trong bán kính ' . (int) $distance_max . ' km' : 'người, gần nhất xếp trước' ?></p>
-        <p class="near-note"><?= tk_icon('shield') ?><span>Chỉ hiển thị khoảng cách gần đúng, không hiển thị vị trí chính xác. Người chưa bật vị trí được ước tính theo tỉnh thành.
-            <button type="button" data-near-clear>Ngừng chia sẻ vị trí</button></span></p>
-    </div>
-    <?php else: ?>
-    <div class="near-card near-card--ask">
-        <span class="near-pin" aria-hidden="true"><?= tk_icon('pin') ?></span>
-        <div>
-            <h3>Bật vị trí để xem ai đang ở gần</h3>
-            <p><?= $distance_origin ? 'Danh sách dưới đây mới chỉ ước tính theo tỉnh thành.' : 'Danh sách dưới đây chưa xếp theo khoảng cách.' ?></p>
+        <div class="near-place">
+            <?= tk_icon('pin') ?>
+            <?php if ($has_location): ?>
+            <p>Vị trí cập nhật <?= e(mb_strtolower(time_ago($location_at))) ?>. Người chưa bật vị trí được ước tính theo tỉnh thành.
+                <button type="button" data-near-clear>Ngừng chia sẻ vị trí</button></p>
+            <button type="button" class="near-refresh" data-near-refresh aria-label="Cập nhật vị trí của tôi" title="Cập nhật vị trí"><?= tk_icon('refresh') ?></button>
+            <?php else: ?>
+            <p><?= $distance_origin ? 'Khoảng cách đang ước tính theo tỉnh thành.' : 'Danh sách chưa xếp theo khoảng cách.' ?></p>
+            <button type="button" class="near-btn" data-near-ask>Bật vị trí</button>
+            <?php endif; ?>
         </div>
-        <button type="button" class="near-btn" data-near-ask>Bật vị trí</button>
-    </div>
-    <p class="near-found"><?= $found ?>hồ sơ phù hợp</p>
-    <?php endif; ?>
+    </div></div>
+
     <?php if ($filter_count): ?>
-    <p class="near-active">Đang bật <?= (int) $filter_count ?> tiêu chí tìm kiếm · <a href="<?= site_url($base_url) . ($distance_max ? '?distance_max=' . (int) $distance_max : '') ?>">Xóa</a></p>
+    <p class="near-active">Đang bật <?= (int) $filter_count ?> tiêu chí tìm kiếm · <a href="<?= site_url('hen-ho') ?>">Xóa</a></p>
     <?php endif; ?>
 </section>
 

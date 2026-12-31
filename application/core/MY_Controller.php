@@ -168,11 +168,11 @@ class MY_Controller extends CI_Controller
             : null;
         if ($this->input->get('member_feed') === '1') {
             $html = '';
-            $cards = array('confide/index' => 'confide/_card', 'dating/index' => 'dating/_person');
-            $card = $cards[$view] ?? 'members/_card';
+            $card = $view === 'confide/index' ? 'confide/_card' : 'members/_card';
             foreach ($data['members'] as $member) {
                 $html .= $this->load->view($card, array_merge($this->data, array(
-                    'm' => $member, 'dating_card' => $view === 'areas/members',
+                    'm' => $member, 'dating_card' => in_array($view, array('dating/index', 'areas/members'), true),
+                    'dismiss_card' => $view === 'dating/index' && empty($data['directory_mode']),
                 )), true);
             }
             $this->output->set_header('Cache-Control: private, no-store');

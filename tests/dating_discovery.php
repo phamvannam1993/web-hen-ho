@@ -60,7 +60,7 @@ foreach (array(5, 10, 25, 50, 100, 200, 500, 7) as $km) {
     check_discovery($controller->m_user->search_filters['distance_max'] === ($km === 7 ? 0 : $km), 'Only offered radii are accepted: ' . $km);
 }
 check_discovery($controller->m_user->search_filters['gender'] === 'other', 'Members of another gender can be selected');
-check_discovery($controller->rendered['filter_count'] === 1, 'Collapsed search reports only the criteria hidden inside it');
+check_discovery($controller->rendered['filter_count'] === 2, 'The button counts the criteria in use');
 
 define('FCPATH', __DIR__ . '/../');
 require __DIR__ . '/../application/helpers/app_helper.php';
@@ -70,16 +70,12 @@ class DiscoverySecurity {
     public function get_csrf_token_name() { return 'csrf'; }
     public function get_csrf_hash() { return 'token'; }
 }
-class DiscoveryLoader {
-    public function view($view, $data = array()) { $GLOBALS['discovery_views'][] = $view; }
-}
 class DiscoveryView {
-    public $security, $input, $load;
+    public $security, $input;
     public function render($data) {
         extract($data);
         $sorts = array('nearby' => 'Gần bạn nhất', 'new' => 'Mới tham gia');
         $provinces = array(array('id' => 1, 'name' => 'Hà Nội'));
-        $GLOBALS['discovery_views'] = array();
         ob_start();
         include __DIR__ . '/../application/views/dating/_discovery.php';
         return ob_get_clean();
@@ -88,7 +84,6 @@ class DiscoveryView {
 $view = new DiscoveryView();
 $view->security = new DiscoverySecurity();
 $view->input = $controller->input;
-$view->load = new DiscoveryLoader();
 $controller->input->query = array('province_id' => '1', 'distance_max' => '5', 'gender' => 'other');
 $controller->index();
 $html = $view->render($controller->rendered);
@@ -98,7 +93,7 @@ foreach (array('q', 'gender', 'distance_max', 'province_id', 'age_min', 'age_max
 check_discovery(substr_count($html, '<h1') === 1 && strpos($html, e($controller->rendered['heading'])) !== false, 'Discovery has exactly one H1');
 check_discovery(strpos($html, 'id="dating-location"') !== false && strpos($html, 'data-near-later') !== false, 'Guests can allow or postpone sharing their location');
 check_discovery(strpos($html, 'data-has-location="0"') !== false && strpos($html, 'data-near-ask') !== false
-    && !in_array('dating/_radar', $GLOBALS['discovery_views'], true), 'An estimated origin is never presented as a shared location');
+    && strpos($html, 'data-near-clear') === false, 'An estimated origin is never presented as a shared location');
 foreach (array(5, 10, 25, 50, 0) as $km) {
     check_discovery(strpos($html, 'data-near-range="' . $km . '"') !== false, 'Radius ' . $km . ' is offered');
 }
@@ -108,7 +103,7 @@ $controller->session->values['dating_guest_location'] = array('lat' => 10.77123,
 $controller->index();
 $html = $view->render($controller->rendered);
 check_discovery(strpos($html, 'data-has-location="1"') !== false && strpos($html, 'data-near-clear') !== false
-    && in_array('dating/_radar', $GLOBALS['discovery_views'], true), 'A shared location shows the radar and can be withdrawn');
+    && strpos($html, 'data-near-refresh') !== false, 'A shared location can be refreshed or withdrawn');
 check_discovery(strpos($html, '10.77') === false && strpos($html, '106.69') === false, 'Coordinates are never printed');
 
 // Saving and withdrawing a guest location.

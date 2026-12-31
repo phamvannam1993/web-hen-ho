@@ -6,8 +6,9 @@ $sorts = array('nearby' => 'Gần bạn nhất', 'active' => 'Vừa online', 'ne
 <div class="container dating-page near-page">
     <div class="near-hero">
         <?php $this->load->view('home/_banner', array('banner_tags' => array())); ?>
-        <button type="button" class="near-search" data-near-search aria-expanded="false" aria-controls="near-panel">
-            <span class="near-search__pin" aria-hidden="true"><?= tk_icon('pin') ?></span>Tìm quanh đây<?php if ($filter_count): ?><b aria-label="<?= (int) $filter_count ?> tiêu chí đang bật"><?= (int) $filter_count ?></b><?php endif; ?>
+        <button type="button" class="near-search" data-near-search aria-expanded="false" aria-controls="near-panel" title="Tìm quanh đây"
+                aria-label="Tìm quanh đây<?= $filter_count ? ', ' . (int) $filter_count . ' tiêu chí đang bật' : '' ?>">
+            <span class="near-search__pin" aria-hidden="true"><?= tk_icon('pin') ?></span><?php if ($filter_count): ?><b aria-hidden="true"><?= (int) $filter_count ?></b><?php endif; ?>
         </button>
     </div>
     <?php $this->load->view('dating/_discovery', array('sorts' => $sorts)); ?>
@@ -25,7 +26,7 @@ $sorts = array('nearby' => 'Gần bạn nhất', 'active' => 'Vừa online', 'ne
     <?php else: ?>
         <div class="member-grid">
             <?php foreach ($members as $m): ?>
-                <?php $this->load->view('dating/_person', array('m' => $m)); ?>
+                <?php $this->load->view('members/_card', array('m' => $m, 'dating_card' => true, 'dismiss_card' => true)); ?>
             <?php endforeach; ?>
         </div>
         <?= $pagination ?>

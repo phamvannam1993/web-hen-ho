@@ -173,7 +173,7 @@ class Dating extends MY_Controller
         }
         // Số tiêu chí đang bật trong khung tìm kiếm thu gọn, để báo cho người dùng biết.
         $filter_count = ($sort !== 'nearby' ? 1 : 0) + (($filters['keyword'] ?? '') !== '' ? 1 : 0);
-        foreach (array('province_id', 'age_min', 'age_max', 'marital') as $key) {
+        foreach (array('gender', 'distance_max', 'province_id', 'age_min', 'age_max', 'marital') as $key) {
             if (!empty($filters[$key])) $filter_count++;
         }
 

@@ -1127,27 +1127,26 @@
     });
 
     /* Nút "Nhắn tin" ở trang cá nhân mở thẳng khung chat thay vì chuyển trang */
-    document.addEventListener('click', function (e) {
-        // Bắt ở document để cả thẻ hồ sơ tải thêm khi cuộn cũng mở được
-        var btn = e.target.closest('[data-chat-with]');
-        if (!btn) return;
-        e.preventDefault();
+    document.querySelectorAll('[data-chat-with]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
 
-        api('ajax/mo-chat/' + btn.getAttribute('data-chat-with')).then(function (res) {
-            if (res.ok) {
-                panel.hidden = false;
-                root.classList.add('open');
-                bubble.setAttribute('aria-expanded', 'true');
-                loadList();
-                return moChat(res);
-            }
-            if (window.appModal) {
-                window.appModal({
-                    type: 'error',
-                    title: 'Không mở được trò chuyện',
-                    message: res.message
-                });
-            }
+            api('ajax/mo-chat/' + btn.getAttribute('data-chat-with')).then(function (res) {
+                if (res.ok) {
+                    panel.hidden = false;
+                    root.classList.add('open');
+                    bubble.setAttribute('aria-expanded', 'true');
+                    loadList();
+                    return moChat(res);
+                }
+                if (window.appModal) {
+                    window.appModal({
+                        type: 'error',
+                        title: 'Không mở được trò chuyện',
+                        message: res.message
+                    });
+                }
+            });
         });
     });
 
