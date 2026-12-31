@@ -1,10 +1,10 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
-/** @var array $hub @var array $leaderboard @var string $invite_url */
+/** @var array $hub @var bool $has_leaderboard @var string $invite_url */
 ?>
 <div class="container rw-page">
     <header class="rw-head">
         <a href="<?= site_url() ?>" aria-label="Về trang chủ"><?= tk_icon('arrow-left') ?></a>
-        <h1>Nhiệm vụ nhận xu</h1>
+        <h1>Nhiệm vụ nhận Xu</h1>
         <a href="<?= site_url('phan-thuong') ?>#the-le" aria-label="Xem thể lệ"><?= tk_icon('info') ?></a>
     </header>
     <?php $this->load->view('rewards/_hub', array('hub' => $hub)); ?>
@@ -18,26 +18,10 @@
         </div>
     </section>
 
-    <?php if ($leaderboard): ?>
-    <section class="rw-card rw-section">
-        <h2>Vinh danh tuần này</h2>
-        <p>Tính từ thứ Hai trong các nhóm Clubs. Nhóm ẩn danh chỉ hiện tên giả.</p>
-        <div class="rw-boards">
-            <?php foreach ($leaderboard as $board): ?>
-            <div class="rw-board">
-                <h3><?= tk_icon($board['icon']) ?><?= e($board['name']) ?></h3>
-                <?php if (!$board['rows']): ?><p>Chưa có ai. Vị trí này đang chờ bạn!</p><?php else: ?>
-                <ol>
-                    <?php foreach ($board['rows'] as $i => $row): ?>
-                    <li><b><?= $i + 1 ?></b><img src="<?= e($row['avatar']) ?>" alt="" width="32" height="32" loading="lazy">
-                        <span><strong><?= e($row['name']) ?></strong><small><?= $row['detail'] !== '' ? e($row['detail']) . ' · ' : '' ?><?= number_format($row['count'], 0, ',', '.') ?> <?= e($board['unit']) ?></small></span></li>
-                    <?php endforeach; ?>
-                </ol>
-                <?php endif; ?>
-            </div>
-            <?php endforeach; ?>
-        </div>
-    </section>
+    <?php if ($has_leaderboard): ?>
+    <a class="rw-card rw-section rw-link" href="<?= site_url('leaderboard') ?>">
+        <?= tk_icon('trophy') ?><span><strong>Bảng xếp hạng tuần</strong><small>Xem ai đang dẫn đầu trong Clubs</small></span><?= tk_icon('chevron-right') ?>
+    </a>
     <?php endif; ?>
 </div>
 <script>

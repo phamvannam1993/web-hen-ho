@@ -5656,9 +5656,10 @@ body :is(.pcard,.ccard,.hm-sug,.sw-card).is-profile-paid { position:relative; ov
 @media (max-width: 900px) {
     .hd-gift {
         order: 3; display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; margin-left: auto;
-        border-radius: 50%; background: #fdecef; color: var(--pink);
+        border-radius: 50%; background: transparent; color: #f394a7;
     }
-    .hd-gift:hover, .hd-gift[aria-current] { background: var(--pink); color: #fff; }
+    /* Hồng nhạt khi chờ; bấm vào hoặc đang ở trang Nhiệm vụ thì hồng đậm, không tô nền */
+    .hd-gift:hover, .hd-gift:active, .hd-gift[aria-current] { color: var(--pink); }
     .hd-gift:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
     .hd-gift svg { width: 22px; height: 22px; }
     .site-header .hd-gift + .hd-mini { margin-left: 0; }
@@ -5669,3 +5670,16 @@ body :is(.pcard,.ccard,.hm-sug,.sw-card).is-profile-paid { position:relative; ov
 .mission-dot { position: absolute; top: -3px; right: -4px; width: 10px; height: 10px; border: 2px solid #fff; border-radius: 50%; background: #e11d48; box-sizing: content-box; }
 .hd-gift .mission-dot { top: 4px; right: 4px; }
 .mission-dot[hidden] { display: none; }
+
+/* Header điện thoại: một cỡ duy nhất cho mọi trang, kể cả trang chủ. */
+@media (max-width: 767px) {
+    :root { --hd-h: 60px; }
+    .site-header { min-height: 60px; }
+    .header-inner { box-sizing: border-box; width: 100%; max-width: none; margin-inline: 0; min-height: 60px; padding: 8px 16px; gap: 4px; }
+    .brand-logo { width: 32px; height: 32px; }
+    .brand-text { font-size: 20px; font-weight: 800; }
+}
+@media (max-width: 359px) {
+    .header-inner { padding-inline: 12px; }
+    .brand-text { font-size: 17px; }
+}

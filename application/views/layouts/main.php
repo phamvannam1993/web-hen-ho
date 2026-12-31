@@ -209,7 +209,7 @@ $site_contact = editorial_contact($settings);
             array('url' => 'clubs',         'label' => 'Clubs',      'match' => array('clubs')),
             array('url' => 'messenger',     'label' => 'Messenger',  'match' => array('messenger')),
             array('url' => 'swipe-match',      'label' => 'Ghép đôi ẩn',   'match' => array('swipe-match')),
-            array('url' => 'nhiem-vu',      'label' => 'Nhiệm vụ',   'match' => array('nhiem-vu')),
+            array('url' => 'nhiem-vu',      'label' => 'Nhiệm vụ',   'match' => array('nhiem-vu', 'leaderboard')),
             array('url' => 'khu-vuc',       'label' => 'Khu vực',    'match' => array('khu-vuc')),
             array('url' => 'tin-tuc',       'label' => 'Sforum',   'match' => array('tin-tuc')),
             array('url' => 'policies-center', 'label' => 'Thông báo',    'match' => array('policies-center')),

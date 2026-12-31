@@ -1,17 +1,28 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-/** Trang Nhiệm vụ (/nhiem-vu): nhận xu, mời bạn và bảng vinh danh tuần. */
+/** Trang Nhiệm vụ (/nhiem-vu): nhận xu, mời bạn. Bảng xếp hạng tuần ở /leaderboard. */
 class Missions extends Member_Controller
 {
     public function index()
     {
         $this->load->helper('chat_group');
         $this->render('missions/index', array(
-            'title'       => 'Nhiệm vụ nhận xu',
+            'title'       => 'Nhiệm vụ nhận Xu',
             'hub'         => $this->reward_hub(),
-            'leaderboard' => chat_groups_enabled() ? Rewards::leaderboard($this->db) : array(),
+            'has_leaderboard' => chat_groups_enabled(),
             'invite_url'  => site_url('moi-ban/' . $this->auth->user()['uuid']),
+        ));
+    }
+
+    /** Bảng xếp hạng tuần (/leaderboard). */
+    public function leaderboard()
+    {
+        $this->load->helper('chat_group');
+        require_once APPPATH . 'libraries/Rewards.php';
+        $this->render('missions/leaderboard', array(
+            'title'       => 'Bảng xếp hạng tuần',
+            'leaderboard' => chat_groups_enabled() ? Rewards::leaderboard($this->db) : array(),
         ));
     }
 

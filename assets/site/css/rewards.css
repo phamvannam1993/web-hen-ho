@@ -57,7 +57,7 @@
 .rw-ticket::before { left: -5px; }
 .rw-ticket::after { right: -5px; }
 .rw-ticket strong { font-size: 26px; line-height: 30px; font-weight: 700; }
-.rw-ticket span { font-size: 14px; line-height: 18px; font-weight: 600; text-transform: uppercase; }
+.rw-ticket span { font-size: 14px; line-height: 18px; font-weight: 600; }
 .rw-ticket small { margin-top: 8px; font-size: 12px; line-height: 16px; }
 .rw-task-body { min-width: 0; }
 .rw .rw-task h3 { font-size: 15px; line-height: 21px; font-weight: 600; color: var(--rw-ink); }
@@ -83,23 +83,34 @@
 .rw-dialog .rw-dialog-balance { margin-top: 14px; padding: 12px; border-radius: 12px; background: #fff0f3; font-weight: 600; color: #2b2024; }
 .rw-dialog .rw-btn { width: 100%; min-height: 44px; margin-top: 18px; }
 
-/* Mời bạn và bảng vinh danh trên /nhiem-vu */
+/* Mời bạn trên /nhiem-vu và trang /leaderboard */
 .rw-section { margin-top: 16px; padding: 16px; scroll-margin-top: 90px; color: var(--rw-ink); }
 .rw-section h2 { margin: 0; font-size: 16px; line-height: 24px; font-style: normal; font-weight: 700; color: inherit; }
 .rw-section p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--rw-muted); }
 .rw-invite { display: flex; gap: 8px; margin-top: 12px; }
 .rw-invite input { flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #e6dee1; border-radius: 8px; background: #faf6f7; font: inherit; font-size: 14px; color: inherit; }
 .rw-invite .rw-btn { min-height: 44px; }
-.rw-boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
-.rw-board { min-width: 0; padding: 14px; border: 1px solid var(--rw-line); border-radius: 12px; }
-.rw-board h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 14px; line-height: 20px; font-style: normal; font-weight: 600; color: inherit; }
-.rw-board h3 svg { flex: 0 0 18px; width: 18px; height: 18px; color: var(--rw-pink); }
+.rw-page a.rw-link { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.rw-link svg { flex: 0 0 22px; width: 22px; height: 22px; color: var(--rw-pink); }
+.rw-link svg:last-child { flex-basis: 20px; width: 20px; height: 20px; color: var(--rw-muted); }
+.rw-link span { flex: 1; min-width: 0; }
+.rw-link strong, .rw-link small { display: block; }
+.rw-link strong { font-size: 16px; line-height: 24px; font-weight: 700; }
+.rw-link small { font-size: 13px; line-height: 18px; color: var(--rw-muted); }
+.rw-page .rw-note { margin: 0 0 12px; font-size: 13px; line-height: 18px; text-align: center; color: var(--rw-muted); }
+.rw-page .rw-note--empty { padding: 24px 16px; font-size: 14px; line-height: 20px; }
+.rw-boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.rw-board { padding: 16px; color: var(--rw-ink); }
+.rw-board h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 15px; line-height: 22px; font-style: normal; font-weight: 700; color: inherit; }
+.rw-board h2 svg { flex: 0 0 20px; width: 20px; height: 20px; color: var(--rw-pink); }
+.rw-board p { margin: 0; font-size: 13px; line-height: 18px; color: var(--rw-muted); }
 .rw-board ol { margin: 0; padding: 0; list-style: none; }
 .rw-board li { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
-.rw-board li > b { flex: 0 0 14px; font-size: 14px; color: var(--rw-muted); }
-.rw-board img { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+.rw-board li > b { flex: 0 0 24px; font-size: 13px; line-height: 24px; border-radius: 50%; background: #f6f0f2; text-align: center; color: var(--rw-muted); }
+.rw-board li:first-child > b { background: var(--rw-pink); color: #fff; }
+.rw-board img { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
 .rw-board span { min-width: 0; }
-.rw-board strong, .rw-board small { display: block; overflow-wrap: anywhere; font-size: 13px; line-height: 18px; }
+.rw-board strong, .rw-board small { display: block; overflow-wrap: anywhere; font-size: 14px; line-height: 20px; }
 .rw-board small { font-size: 12px; color: var(--rw-muted); }
 
 /* Khung trang */

@@ -82,7 +82,7 @@ try {
     check($page['code'] === 200 && in_array('profile_full', claims($an), true), 'Mission page records the completed profile');
     foreach (array('profile_avatar', 'profile_interests', 'profile_full') as $code) claim('an', $code);
     check((int) value("SELECT coin_balance FROM users WHERE id=$an") === $start + 55, 'Complete profile pays 55 coins in total');
-    check(strpos($page['text'], 'moi-ban/') !== false && strpos($page['text'], 'Vinh danh tuần này') !== false && stripos($page['text'], 'PHP Error') === false, 'Mission page shows invite link and weekly titles');
+    check(strpos($page['text'], 'moi-ban/') !== false && strpos($page['text'], 'href="' . $url . 'leaderboard"') !== false && strpos($page['text'], 'rw-board') === false && stripos($page['text'], 'PHP Error') === false, 'Mission page shows invite link and links to the weekly leaderboard');
 
     // /phan-thuong dùng chung khối phần thưởng với trang Nhiệm vụ
     $guest = http('khach', 'phan-thuong')['text'];
@@ -92,6 +92,7 @@ try {
     check($old['code'] === 301 && $old['to'] === $url . 'nhiem-vu', 'Old missions address moves to the new page');
     check(strpos($alone, 'tk-side') === false && strpos(http('an', 'tai-khoan')['text'], 'tk-side') !== false, 'Missions page stands outside the account area');
     check(strpos((string) http('khach', 'nhiem-vu')['to'], 'dang-nhap?next=nhiem-vu') !== false, 'Guests log in and come back to missions');
+    check(strpos((string) http('khach', 'leaderboard')['to'], 'dang-nhap?next=leaderboard') !== false, 'Guests log in and come back to the leaderboard');
     foreach (array('phan-thuong', 'nhiem-vu') as $p) {
         $hub = http('an', $p)['text'];
         check(substr_count($hub, 'data-claim="profile_bio"') === 1 && substr_count($hub, 'data-reward-state="claimed"') === 4 && preg_match('/mission_token: "[a-f0-9]{64}"/', $hub) === 1 && stripos($hub, 'PHP Error') === false, "$p offers the waiting reward and lists received ones");
@@ -141,8 +142,8 @@ try {
     check((int) value("SELECT COUNT(*) FROM messages WHERE sender_id=$an") === 1 && !in_array('club_friend', claims($an), true), 'One-sided message is not a new friend');
     http('binh', 'ajax/send-message', array('receiver_id'=>$an, 'content'=>'Chào An'));
     check(in_array('club_friend', claims($an), true) && in_array('club_friend', claims($binh), true), 'A reply completes the mission for both people');
-    $page = http('an', 'nhiem-vu')['text'];
-    check(strpos($page, 'Hội Cà Phê') !== false, 'Weekly titles list real activity');
+    $board = http('an', 'leaderboard');
+    check($board['code'] === 200 && substr_count($board['text'], 'rw-card rw-board') === 4 && strpos($board['text'], 'Hội Cà Phê') !== false && stripos($board['text'], 'PHP Error') === false, 'Weekly leaderboard lists real activity on its own page');
     check((int) value("SELECT coin_balance-(SELECT SUM(amount) FROM coin_transactions WHERE user_id=$an) FROM users WHERE id=$an") === 0, 'Wallet equals the sum of its ledger');
 
     // Tài khoản có từ trước nút tham gia: giữ mọi nhóm, kể cả nhóm chưa mở lần nào
@@ -203,7 +204,7 @@ try {
     $pdo->exec('DELETE FROM room_messages WHERE room_id=50');
     http('an', 'ajax/nhom/2/join', array('x'=>1), $a); http('an', 'ajax/nhom/2/nickname', array('nickname'=>'Mây Bí Mật'), $a);
     http('an', 'ajax/nhom/2/send', array('content'=>'Tâm sự ẩn danh đêm nay', 'client_message_id'=>'reward_test_msg_10'), $a);
-    $page = http('binh', 'nhiem-vu')['text'];
+    $page = http('binh', 'leaderboard')['text'];
     check(strpos($page, 'Mây Bí Mật') !== false && strpos($page, 'Bạn an') === false, 'Weekly titles keep anonymous names');
     $home = http('new', '');
     check($home['code'] === 200 && strpos($home['text'], 'home-mobile-banner') !== false && strpos($home['text'], 'home-honor') === false, 'Weekly titles are hidden on the home page for now');

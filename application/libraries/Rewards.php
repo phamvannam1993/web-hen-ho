@@ -147,14 +147,14 @@ class Rewards
             if (!$wallet) throw new RuntimeException('Tài khoản không có quyền thực hiện.', 403);
             $row = $db->query('SELECT coins, claimed_at FROM reward_claims WHERE user_id=? AND code=? FOR UPDATE', array($user_id, $code))->row_array();
             if (!$row) throw new RuntimeException('Bạn chưa hoàn thành nhiệm vụ này.', 422);
-            if ($row['claimed_at']) throw new RuntimeException('Bạn đã nhận xu của nhiệm vụ này rồi.', 409);
+            if ($row['claimed_at']) throw new RuntimeException('Bạn đã nhận Xu của nhiệm vụ này rồi.', 409);
             $coins = (int) $row['coins'];
             $balance = (int) $wallet['coin_balance'] + $coins;
             $db->query('UPDATE reward_claims SET claimed_at=? WHERE user_id=? AND code=?', array(date('Y-m-d H:i:s'), $user_id, $code));
             $db->query('UPDATE users SET coin_balance=? WHERE id=?', array($balance, $user_id));
             $db->insert('coin_transactions', array('user_id'=>$user_id, 'amount'=>$coins, 'balance_after'=>$balance,
                 'reason'=>'bonus', 'ref_type'=>'reward', 'note'=>'Thưởng mốc: ' . $item['name']));
-            if (!$db->trans_status()) throw new RuntimeException('Chưa nhận được xu. Hãy thử lại.', 503);
+            if (!$db->trans_status()) throw new RuntimeException('Chưa nhận được Xu. Hãy thử lại.', 503);
             $db->trans_commit();
         } catch (Throwable $e) { $db->trans_rollback(); throw $e; }
         return array('name'=>$item['name'], 'coins'=>$coins, 'balance'=>$balance, 'waiting'=>self::waiting($db, $user_id));

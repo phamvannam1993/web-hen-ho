@@ -26,4 +26,4 @@
 <li>Danh hiệu là lời ghi nhận của cộng đồng và hiện chưa kèm xu. Xu đến từ các <a href="<?= site_url('phan-thuong') ?>">mốc và nhiệm vụ</a>.</li>
 <li>Gửi tin hàng loạt để lên hạng làm phiền mọi người và có thể bị quản trị viên giới hạn gửi tin.</li>
 </ul>
-<p><a href="<?= site_url('nhiem-vu') ?>">Xem bảng vinh danh tuần này</a></p>
+<p><a href="<?= site_url('leaderboard') ?>">Xem bảng xếp hạng tuần này</a></p>

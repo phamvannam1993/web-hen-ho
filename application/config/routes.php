@@ -22,6 +22,7 @@ $route['tai-khoan/ai-xem-ho-so'] = 'account/profile_viewers';
 $route['tai-khoan/chuoi']        = 'account/streak';
 $route['nhiem-vu']               = 'missions/index';
 $route['nhiem-vu/nhan']          = 'missions/claim';
+$route['leaderboard']            = 'missions/leaderboard';
 $route['tai-khoan/nhiem-vu']     = 'missions/moved';
 $route['tai-khoan/nhiem-vu/nhan'] = 'missions/claim';   // trang mở từ trước khi đổi địa chỉ
 $route['tai-khoan/qua-tang']     = 'account/gifts';

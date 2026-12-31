@@ -28,12 +28,12 @@ $streak_url = site_url($member ? 'tai-khoan/chuoi' : 'dang-nhap?next=phan-thuong
 <div class="rw" data-rewards>
     <div class="rw-card rw-strip">
         <?php if ($member): ?>
-        <a href="<?= site_url('tai-khoan/nap-xu') ?>"><?= tk_icon('coins') ?><strong data-coin-balance><?= $hub['balance'] ?> xu</strong><span>trong ví</span></a>
-        <a href="#rw-tasks"><?= tk_icon('gift') ?><strong><b data-reward-waiting><?= array_sum(array_column($waiting, 'coins')) ?></b> xu</strong><span>chờ nhận</span></a>
+        <a href="<?= site_url('tai-khoan/nap-xu') ?>"><?= tk_icon('coins') ?><strong data-coin-balance><?= $hub['balance'] ?> Xu</strong><span>Ví</span></a>
+        <a href="#rw-tasks"><?= tk_icon('gift') ?><strong><b data-reward-waiting><?= array_sum(array_column($waiting, 'coins')) ?></b> Xu</strong><span>chờ nhận</span></a>
         <a href="<?= $streak_url ?>"><?= tk_icon('flame') ?><strong><?= $streak ?> ngày</strong><span>liên tiếp</span></a>
         <?php else: ?>
-        <a href="#rw-tasks"><?= tk_icon('gift') ?><strong><?= array_sum(array_column($tasks, 'coins')) ?> xu</strong><span>từ nhiệm vụ</span></a>
-        <a href="#rw-streak"><?= tk_icon('flame') ?><strong><?= array_sum(array_column($hub['milestones'], 2)) ?> xu</strong><span>từ chuỗi ngày</span></a>
+        <a href="#rw-tasks"><?= tk_icon('gift') ?><strong><?= array_sum(array_column($tasks, 'coins')) ?> Xu</strong><span>từ nhiệm vụ</span></a>
+        <a href="#rw-streak"><?= tk_icon('flame') ?><strong><?= array_sum(array_column($hub['milestones'], 2)) ?> Xu</strong><span>từ chuỗi ngày</span></a>
         <a href="<?= site_url('huong-dan/tang-qua') ?>"><?= tk_icon('heart') ?><strong>Đổi quà</strong><span>tặng bạn bè</span></a>
         <?php endif; ?>
     </div>
@@ -47,17 +47,17 @@ $streak_url = site_url($member ? 'tai-khoan/chuoi' : 'dang-nhap?next=phan-thuong
                 $state = $day < $streak ? 'is-done' : ($day === $streak ? 'is-today' : ''); ?>
             <li class="<?= $state ?>">
                 <span aria-hidden="true"><?= $state ? tk_icon('check') : ($bonus ? tk_icon('gift') : $day) ?></span>
-                <?php if ($bonus): ?><em>+<?= $bonus ?><span class="sr-only"> xu</span></em><?php endif; ?>
+                <?php if ($bonus): ?><em>+<?= $bonus ?><span class="sr-only"> Xu</span></em><?php endif; ?>
                 <span class="sr-only">Ngày <?= $day ?><?= $state === 'is-done' ? ', đã xong' : ($state === 'is-today' ? ', hôm nay' : '') ?></span>
             </li>
             <?php endfor; ?>
         </ol>
         <div class="rw-next">
             <?php if (!$member): ?>
-            <p><strong>Ghé Saigon Cupid mỗi ngày</strong><small>Đủ 7 ngày liên tiếp nhận <?= (int) $hub['milestones'][7][2] ?> xu</small></p>
+            <p><strong>Ghé Saigon Cupid mỗi ngày</strong><small>Đủ 7 ngày liên tiếp nhận <?= (int) $hub['milestones'][7][2] ?> Xu</small></p>
             <a class="rw-btn" href="<?= $streak_url ?>">Đăng nhập</a>
             <?php elseif ($next): ?>
-            <p><strong>Còn <?= $next['day'] - $streak ?> ngày đến huy hiệu <?= e($next['name']) ?></strong><small><?= $next['coins'] ? '+' . (int) $next['coins'] . ' xu' : 'Huy hiệu trên hồ sơ' ?></small></p>
+            <p><strong>Còn <?= $next['day'] - $streak ?> ngày đến huy hiệu <?= e($next['name']) ?></strong><small><?= $next['coins'] ? '+' . (int) $next['coins'] . ' Xu' : 'Huy hiệu trên hồ sơ' ?></small></p>
             <a class="rw-btn" href="<?= $streak_url ?>">Xem</a>
             <?php else: ?>
             <p><strong>Bạn đã nhận đủ huy hiệu chuỗi ngày</strong><small>Tiếp tục giữ chuỗi nhé!</small></p>
@@ -79,7 +79,7 @@ $streak_url = site_url($member ? 'tai-khoan/chuoi' : 'dang-nhap?next=phan-thuong
         <ul class="rw-tasks">
             <?php foreach ($tasks as $t): ?>
             <li class="rw-card rw-task" data-reward-state="<?= $t['claimed'] ? 'claimed' : 'open' ?>"<?= $t['claimed'] ? ' hidden' : '' ?>>
-                <div class="rw-ticket"><strong><?= (int) $t['coins'] ?></strong><span>xu</span><small><?= $group_names[$t['group']] ?></small></div>
+                <div class="rw-ticket"><strong><?= (int) $t['coins'] ?></strong><span>Xu</span><small><?= $group_names[$t['group']] ?></small></div>
                 <div class="rw-task-body">
                     <h3><?= e($t['name']) ?></h3>
                     <p><?= e($t['hint']) ?></p>
@@ -91,7 +91,7 @@ $streak_url = site_url($member ? 'tai-khoan/chuoi' : 'dang-nhap?next=phan-thuong
                     <?php endif; ?>
                 </div>
                 <?php if ($t['claimed']): ?><span class="rw-got"><?= tk_icon('check') ?>Đã nhận</span>
-                <?php elseif ($t['done']): ?><button type="button" class="rw-btn rw-btn--claim" data-claim="<?= e($t['code']) ?>" aria-label="<?= e('Nhận ' . $t['coins'] . ' xu: ' . $t['name']) ?>">Nhận</button>
+                <?php elseif ($t['done']): ?><button type="button" class="rw-btn rw-btn--claim" data-claim="<?= e($t['code']) ?>" aria-label="<?= e('Nhận ' . $t['coins'] . ' Xu: ' . $t['name']) ?>">Nhận</button>
                 <?php else: ?><a class="rw-btn" href="<?= site_url($t['url']) ?>" aria-label="<?= e('Làm ngay: ' . $t['name']) ?>">Đi</a><?php endif; ?>
             </li>
             <?php endforeach; ?>
@@ -119,7 +119,7 @@ $streak_url = site_url($member ? 'tai-khoan/chuoi' : 'dang-nhap?next=phan-thuong
         tabs.forEach(function (tab) { tab.setAttribute('aria-pressed', String(tab.dataset.rewardTab === name)); });
         if (!empty) return;
         empty.hidden = shown > 0;
-        empty.textContent = name === 'claimed' ? 'Bạn chưa nhận xu nào. Xong nhiệm vụ rồi bấm Nhận nhé.' : 'Bạn đã nhận hết xu nhiệm vụ. Giỏi quá!';
+        empty.textContent = name === 'claimed' ? 'Bạn chưa nhận Xu nào. Xong nhiệm vụ rồi bấm Nhận nhé.' : 'Bạn đã nhận hết Xu nhiệm vụ. Giỏi quá!';
     }
     function count() {
         tabs.forEach(function (tab) { tab.querySelector('span').textContent = root.querySelectorAll('[data-reward-state="' + tab.dataset.rewardTab + '"]').length; });
@@ -136,7 +136,7 @@ $streak_url = site_url($member ? 'tai-khoan/chuoi' : 'dang-nhap?next=phan-thuong
             fetch(<?= json_encode(site_url('nhiem-vu/nhan')) ?>, {method: 'POST', credentials: 'same-origin',
                 body: new URLSearchParams({mission_token: <?= json_encode($hub['token']) ?>, code: claim.dataset.claim})
             }).then(function (r) { return r.json(); }).then(function (res) {
-                if (!res.ok) { claim.disabled = false; show('Chưa nhận được xu', res.message, ''); return; }
+                if (!res.ok) { claim.disabled = false; show('Chưa nhận được Xu', res.message, ''); return; }
                 var money = res.balance === null ? '∞' : Number(res.balance).toLocaleString('vi-VN');
                 var waiting = root.querySelector('[data-reward-waiting]');
                 var got = document.createElement('span');
@@ -145,10 +145,10 @@ $streak_url = site_url($member ? 'tai-khoan/chuoi' : 'dang-nhap?next=phan-thuong
                 claim.replaceWith(got);
                 count();
                 waiting.textContent = Math.max(0, Number(waiting.textContent) - res.coins);
-                document.querySelectorAll('[data-coin-balance]').forEach(function (el) { el.textContent = (res.balance === null ? '∞' : Number(res.balance).toLocaleString('en-US')) + ' xu'; });
+                document.querySelectorAll('[data-coin-balance]').forEach(function (el) { el.textContent = (res.balance === null ? '∞' : Number(res.balance).toLocaleString('en-US')) + ' Xu'; });
                 document.querySelectorAll('[data-mission-dot]').forEach(function (el) { el.hidden = !res.waiting; });
-                show('Bạn đã nhận ' + res.coins + ' xu', 'Nhiệm vụ “' + res.name + '”', 'Số dư hiện tại: ' + money + ' xu');
-            }).catch(function () { claim.disabled = false; show('Chưa nhận được xu', 'Mất kết nối. Hãy tải lại trang để kiểm tra rồi thử lại.', ''); });
+                show('Bạn đã nhận ' + res.coins + ' Xu', 'Nhiệm vụ “' + res.name + '”', 'Số dư hiện tại: ' + money + ' Xu');
+            }).catch(function () { claim.disabled = false; show('Chưa nhận được Xu', 'Mất kết nối. Hãy tải lại trang để kiểm tra rồi thử lại.', ''); });
         });
     });
 }());
