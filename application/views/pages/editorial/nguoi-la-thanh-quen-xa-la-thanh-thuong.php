@@ -43,5 +43,5 @@ $club_banner = base_url('assets/site/img/home-mobile/banner-strangers-20261227')
 </ul>
 
 <h2>Vừa làm quen, vừa nhận xu</h2>
-<p>Tham gia nhóm, gửi tin có nội dung và làm quen người mới đều là <a href="<?= site_url('tai-khoan/nhiem-vu') ?>">nhiệm vụ nhận xu</a>. Mỗi nhiệm vụ nhận một lần.</p>
+<p>Tham gia nhóm, gửi tin có nội dung và làm quen người mới đều là <a href="<?= site_url('nhiem-vu') ?>">nhiệm vụ nhận xu</a>. Mỗi nhiệm vụ nhận một lần.</p>
 <p><a href="<?= site_url('clubs') ?>">Chọn nhóm đầu tiên của bạn</a></p>

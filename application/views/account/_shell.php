@@ -25,42 +25,7 @@ if ($current === 'sua-tin') {
     $current = 'tin-dang';
 }
 
-/* Nhóm mục. Khoá mảng là slug sau `tai-khoan/`; chuỗi rỗng là trang Tổng quan.
-   Phần tử thứ ba (nếu có) là khoá đếm trong $tk — chỉ hiện khi lớn hơn 0. */
-$groups = array(
-    'Hồ sơ cá nhân' => array(
-        ''      => array('Tổng quan',     'dashboard'),
-        'ho-so' => array('Hồ sơ của tôi', 'user'),
-        'anh'   => array('Ảnh của tôi',   'images'),
-    ),
-    'Kết nối' => array(
-        'quan-tam'     => array('Quan tâm & ghép đôi', 'match', 'interest'),
-        'ai-thich-ban' => array('Ai đã thích bạn',     'heart',   'liked'),
-        'ai-xem-ho-so' => array('Ai đã xem hồ sơ',     'eye', 'viewers'),
-        'tin-nhan'     => array('Tin nhắn',            'message', 'msg'),
-    ),
-    'Hoạt động' => array(
-        'nhiem-vu'  => array('Nhiệm vụ nhận xu', 'coins', 'mission'),
-        'qua-tang'  => array('Quà tặng', 'gift'),
-        'chuoi'     => array('Chuỗi hoạt động', 'flame'),
-        'goi-y'     => array('Lịch sử gợi ý',   'sparkles'),
-        'thong-bao' => array('Thông báo',       'bell', 'noti'),
-    ),
-    'Ví & VIP' => array(
-        'nap-xu' => array('Nạp xu / VIP', 'wallet'),
-    ),
-    'Cài đặt' => array(
-        'email'        => array('Cài đặt email', 'mail'),
-        'doi-mat-khau' => array('Đổi mật khẩu',  'key'),
-    ),
-);
-
-if (live_enabled()) $groups['Hoạt động']['livestream'] = array('Livestream', 'video');
-
-// Tin đăng chỉ hiện khi Cấu hình bật lại tính năng — giữ đúng luật của bản cũ
-if (!empty($settings['enable_posts'])) {
-    $groups['Hồ sơ cá nhân']['tin-dang'] = array('Tin đăng của tôi', 'file');
-}
+$groups = account_menu_groups($settings ?? array());
 
 $so_xu    = super_admin_unlimited($me, 'coins') ? '∞' : number_format((int) ($me['coin_balance'] ?? 0));
 $la_vip = member_has_vip($me);
@@ -131,7 +96,7 @@ foreach ($groups as $items) {
                                 <li>
                                     <a class="tk-nav__a<?= $active ? ' is-active' : '' ?>" aria-label="<?= e($it[0]) ?>" data-tk-tooltip="<?= e($it[0]) ?>"
                                        <?= $active ? 'aria-current="page"' : '' ?>
-                                       href="<?= site_url($slug === 'tin-nhan' ? 'messenger' : 'tai-khoan' . ($slug !== '' ? '/' . $slug : '')) ?>">
+                                       href="<?= account_menu_url($slug) ?>">
                                         <?= tk_icon($it[1]) ?>
                                         <span class="tk-nav__txt"><?= e($it[0]) ?></span>
                                         <?php if ($slug === 'quan-tam'): ?>

@@ -31,7 +31,7 @@ $pdo->exec("INSERT INTO reward_claims(user_id,code,coins) VALUES(2,'profile_avat
 $pdo->exec("INSERT INTO blocks(user_id,blocked_id) VALUES(2,$botId)");
 check_group(!$inbox->remind(2,$botId,$config),'Blocked bot cannot send');
 $pdo->exec("DELETE FROM blocks WHERE user_id=2 AND blocked_id=$botId");
-check_group($inbox->remind(2,$botId,$config) && strpos($last(),'Nhận thưởng xu: /tai-khoan/nhiem-vu')!==false,'Pending reward links to missions');
+check_group($inbox->remind(2,$botId,$config) && strpos($last(),'Nhận thưởng xu: /nhiem-vu')!==false,'Pending reward links to missions');
 $advance(); $advance();
 $pdo->exec("UPDATE reward_claims SET claimed_at=NOW() WHERE user_id=2");
 check_group(!$inbox->remind(2,$botId,$config),'Claimed reward stops reminders');

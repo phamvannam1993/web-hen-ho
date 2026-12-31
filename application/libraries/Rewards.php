@@ -119,7 +119,7 @@ class Rewards
                 $db->insert('notifications', array('user_id'=>$user_id, 'type'=>'coin',
                     'title'=>'Bạn có ' . $item['coins'] . ' xu đang chờ nhận',
                     'body'=>'Đã hoàn thành “' . $item['name'] . '”. Mở Nhiệm vụ và bấm Nhận để lấy xu.',
-                    'url'=>site_url('tai-khoan/nhiem-vu')));
+                    'url'=>site_url('nhiem-vu')));
             }
             if (!$db->trans_status()) throw new RuntimeException('Chưa ghi được mốc ' . $code . '.');
             $db->trans_commit();

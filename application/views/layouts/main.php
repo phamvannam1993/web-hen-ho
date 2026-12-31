@@ -136,8 +136,8 @@ $site_contact = editorial_contact($settings);
                  không thấy chuông cho tới khi mở menu.
                  Chuyển hẳn chứ không nhân bản: hai khối cùng id (#noti-toggle,
                  #noti-panel) thì JS bắt nhầm phần tử, khay không xổ được. */ ?>
-        <?php $on_missions = trim(uri_string(), '/') === 'tai-khoan/nhiem-vu'; ?>
-        <a class="hd-gift" href="<?= site_url('tai-khoan/nhiem-vu') ?>" title="Nhiệm vụ nhận xu" aria-label="Nhiệm vụ nhận xu"<?= $on_missions ? ' aria-current="page"' : '' ?>><?= tk_icon('gift') ?><span class="mission-dot" data-mission-dot role="status" aria-label="Có nhiệm vụ đang chờ nhận xu"<?= empty($account_menu_counts['mission']) ? ' hidden' : '' ?>></span></a>
+        <?php $on_missions = trim(uri_string(), '/') === 'nhiem-vu'; ?>
+        <a class="hd-gift" href="<?= site_url('nhiem-vu') ?>" title="Nhiệm vụ nhận xu" aria-label="Nhiệm vụ nhận xu"<?= $on_missions ? ' aria-current="page"' : '' ?>><?= tk_icon('gift') ?><span class="mission-dot" data-mission-dot role="status" aria-label="Có nhiệm vụ đang chờ nhận xu"<?= empty($account_menu_counts['mission']) ? ' hidden' : '' ?>></span></a>
         <div class="hd-mini">
             <button type="button" id="header-search-toggle" class="hd-mini-btn" aria-label="Tìm kiếm" aria-controls="header-search" aria-expanded="false">
                 <svg viewBox="0 0 24 24" class="ic" aria-hidden="true">
@@ -209,7 +209,7 @@ $site_contact = editorial_contact($settings);
             array('url' => 'clubs',         'label' => 'Clubs',      'match' => array('clubs')),
             array('url' => 'messenger',     'label' => 'Messenger',  'match' => array('messenger')),
             array('url' => 'swipe-match',      'label' => 'Ghép đôi ẩn',   'match' => array('swipe-match')),
-            array('url' => 'tai-khoan/nhiem-vu', 'label' => 'Nhiệm vụ', 'match' => array()),
+            array('url' => 'nhiem-vu',      'label' => 'Nhiệm vụ',   'match' => array('nhiem-vu')),
             array('url' => 'khu-vuc',       'label' => 'Khu vực',    'match' => array('khu-vuc')),
             array('url' => 'tin-tuc',       'label' => 'Sforum',   'match' => array('tin-tuc')),
             array('url' => 'policies-center', 'label' => 'Thông báo',    'match' => array('policies-center')),
@@ -217,7 +217,7 @@ $site_contact = editorial_contact($settings);
         if (live_enabled()) array_splice($nav_items, 4, 0, array(array('url' => 'live', 'label' => 'Livestream', 'match' => array('live'))));
         $seg1 = (string) $this->uri->segment(1);
         $nav_icons = array('' => 'home', 'hen-ho' => 'match', 'tam-su' => 'heart',
-            'clubs' => 'users', 'live' => 'video', 'messenger' => 'message', 'swipe-match' => 'sparkles', 'tai-khoan/nhiem-vu' => 'gift', 'khu-vuc' => 'pin',
+            'clubs' => 'users', 'live' => 'video', 'messenger' => 'message', 'swipe-match' => 'sparkles', 'nhiem-vu' => 'gift', 'khu-vuc' => 'pin',
             'tin-tuc' => 'dashboard', 'policies-center' => 'bell');
         // Trang tỉnh nay nằm ở gốc (/ha-noi) nên phải đối chiếu với danh mục tỉnh
         // để mục "Khu vực" vẫn sáng khi đang xem một tỉnh.
@@ -228,10 +228,10 @@ $site_contact = editorial_contact($settings);
         <ul class="nav-list">
             <?php foreach ($nav_items as $item): ?>
                 <?php $is_active = in_array($seg1, $item['match'], true) || ($item['url'] !== '' && trim(uri_string(), '/') === $item['url']); ?>
-                <li<?= in_array($item['url'], array('hen-ho', 'clubs', 'live', 'tai-khoan/nhiem-vu', 'messenger'), true) ? ' class="nav-priority' . ($item['url'] === 'messenger' ? ' nav-messenger' : '') . '"' : '' ?>>
+                <li<?= in_array($item['url'], array('hen-ho', 'clubs', 'live', 'nhiem-vu', 'messenger'), true) ? ' class="nav-priority' . ($item['url'] === 'messenger' ? ' nav-messenger' : '') . '"' : '' ?>>
                     <?php if ($item['url'] === 'tin-tuc'): ?><span class="drawer-group-title">Thông tin &amp; tiện ích</span><?php endif; ?>
                     <a<?= $is_active ? ' class="active" aria-current="page"' : '' ?>
-                       href="<?= site_url($item['url']) ?>"><span class="drawer-nav-icon" aria-hidden="true"><?= tk_icon($nav_icons[$item['url']]) ?><?php if ($item['url'] === 'tai-khoan/nhiem-vu'): ?><span class="mission-dot" data-mission-dot role="status" aria-label="Có nhiệm vụ đang chờ nhận xu"<?= empty($account_menu_counts['mission']) ? ' hidden' : '' ?>></span><?php endif; ?></span><span><?= $item['label'] ?></span><span class="drawer-nav-arrow" aria-hidden="true">›</span></a></li>
+                       href="<?= site_url($item['url']) ?>"><span class="drawer-nav-icon" aria-hidden="true"><?= tk_icon($nav_icons[$item['url']]) ?><?php if ($item['url'] === 'nhiem-vu'): ?><span class="mission-dot" data-mission-dot role="status" aria-label="Có nhiệm vụ đang chờ nhận xu"<?= empty($account_menu_counts['mission']) ? ' hidden' : '' ?>></span><?php endif; ?></span><span><?= $item['label'] ?></span><span class="drawer-nav-arrow" aria-hidden="true">›</span></a></li>
             <?php endforeach; ?>
             <?php if (app_install_enabled()): ?>
             <li><button type="button" class="install-menu-trigger" data-install-app><span class="drawer-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg></span><span>Download Apps</span><span class="drawer-nav-arrow" aria-hidden="true">›</span></button></li>
@@ -240,8 +240,11 @@ $site_contact = editorial_contact($settings);
 
         <div class="header-actions">
             <?php if ($user): ?>
+                <?php /* Máy tính: nút tròn ảnh đại diện, bấm mới xổ menu.
+                         Điện thoại: giữ hai nút `.only-drawer` trong ngăn kéo ba vạch. */ ?>
+                <?php $this->load->view('layouts/_account_menu'); ?>
                 <?php $header_vip = member_has_vip($user); ?>
-                <div class="btn-account<?= $header_vip ? ' btn-account--vip' : '' ?>">
+                <div class="btn-account only-drawer<?= $header_vip ? ' btn-account--vip' : '' ?>">
                     <span class="account-avatar">
                         <a href="<?= site_url('tai-khoan') ?>" aria-label="Vào tài khoản của tôi"><img src="<?= avatar_url($user['avatar'], $user['gender']) ?>" alt=""></a>
                         <?php if ($header_vip): ?><span class="account-vip-badge" aria-label="Thành viên VIP">VIP</span><?php endif; ?>
@@ -251,7 +254,7 @@ $site_contact = editorial_contact($settings);
                     <span class="account-total-badge" data-account-total-count <?= empty($account_badge_total) ? 'hidden' : '' ?> aria-label="<?= (int) ($account_badge_total ?? 0) ?> thông báo trong tài khoản"><?= ($account_badge_total ?? 0) > 99 ? '99+' : (int) ($account_badge_total ?? 0) ?></span>
                     </a>
                 </div>
-                <a class="btn-nav-ghost" href="<?= site_url('dang-xuat') ?>">Đăng xuất</a>
+                <a class="btn-nav-ghost only-drawer" href="<?= site_url('dang-xuat') ?>">Đăng xuất</a>
             <?php else: ?>
                 <a class="btn-nav-ghost btn-nav-auth" href="<?= site_url('dang-nhap') ?>">Đăng nhập</a>
                 <a class="btn-nav-solid btn-nav-auth" href="<?= site_url('dang-ky') ?>">Đăng ký</a>

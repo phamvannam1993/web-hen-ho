@@ -532,6 +532,57 @@ function live_enabled()
     return Livekit::config() !== null;
 }
 
+/**
+ * Các mục của menu tài khoản, dùng chung cho cột trái khu Tài khoản và menu xổ
+ * từ ảnh đại diện trên đầu trang.
+ *
+ * Khoá mảng là slug sau `tai-khoan/`; chuỗi rỗng là trang Tổng quan. Mỗi mục:
+ * nhãn, biểu tượng, và (nếu có) khoá đếm của M_interest_badge::menu_counts().
+ */
+function account_menu_groups($settings)
+{
+    $groups = array(
+        'Hồ sơ cá nhân' => array(
+            ''      => array('Tổng quan',     'dashboard'),
+            'ho-so' => array('Hồ sơ của tôi', 'user'),
+            'anh'   => array('Ảnh của tôi',   'images'),
+        ),
+        'Kết nối' => array(
+            'quan-tam'     => array('Quan tâm & ghép đôi', 'match', 'interest'),
+            'ai-thich-ban' => array('Ai đã thích bạn',     'heart',   'liked'),
+            'ai-xem-ho-so' => array('Ai đã xem hồ sơ',     'eye', 'viewers'),
+            'tin-nhan'     => array('Tin nhắn',            'message', 'msg'),
+        ),
+        'Hoạt động' => array(
+            'qua-tang'  => array('Quà tặng', 'gift'),
+            'chuoi'     => array('Chuỗi hoạt động', 'flame'),
+            'goi-y'     => array('Lịch sử gợi ý',   'sparkles'),
+            'thong-bao' => array('Thông báo',       'bell', 'noti'),
+        ),
+        'Ví & VIP' => array(
+            'nap-xu' => array('Nạp xu / VIP', 'wallet'),
+        ),
+        'Cài đặt' => array(
+            'email'        => array('Cài đặt email', 'mail'),
+            'doi-mat-khau' => array('Đổi mật khẩu',  'key'),
+        ),
+    );
+    if (live_enabled()) {
+        $groups['Hoạt động']['livestream'] = array('Livestream', 'video');
+    }
+    // Tin đăng chỉ hiện khi Cấu hình bật lại tính năng
+    if (!empty($settings['enable_posts'])) {
+        $groups['Hồ sơ cá nhân']['tin-dang'] = array('Tin đăng của tôi', 'file');
+    }
+    return $groups;
+}
+
+/** Địa chỉ của một mục trong account_menu_groups(). */
+function account_menu_url($slug)
+{
+    return site_url($slug === 'tin-nhan' ? 'messenger' : 'tai-khoan' . ($slug !== '' ? '/' . $slug : ''));
+}
+
 function tk_noti_icon($type)
 {
     $map = array(

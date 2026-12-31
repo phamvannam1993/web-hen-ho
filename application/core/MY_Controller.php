@@ -125,6 +125,38 @@ class MY_Controller extends CI_Controller
         }
     }
 
+    /** Dữ liệu cho khối phần thưởng (views/rewards/_hub.php), khách xem được danh sách nhưng không có tiến độ. */
+    protected function reward_hub()
+    {
+        require_once APPPATH . 'libraries/Rewards.php';
+        $this->load->model('m_streak');
+        $me = $this->auth->check() ? $this->auth->user() : null;
+        $hub = array('member' => (bool) $me, 'milestones' => M_streak::MOC, 'tasks' => array(),
+            'streak' => 0, 'badges' => array(), 'balance' => '0', 'token' => '');
+        if (!$me) {
+            foreach (Rewards::definitions() as $code => $item) {
+                $hub['tasks'][] = array('code' => $code, 'progress' => 0, 'done' => false, 'claimed' => false) + $item;
+            }
+            return $hub;
+        }
+
+        $token = $this->session->userdata('mission_token');
+        if (!$token) {
+            $token = bin2hex(random_bytes(32));
+            $this->session->set_userdata('mission_token', $token);
+        }
+        $streak = $this->m_streak->get($me['id']);
+        // Chuỗi đã đứt vẫn còn số cũ trong bảng cho tới lần ghi nhận kế tiếp.
+        $alive = $streak['last_active_date'] >= date('Y-m-d', strtotime('-1 day'));
+        return array_merge($hub, array(
+            'tasks'   => Rewards::run($this->db, $me['id']),
+            'streak'  => $alive ? (int) $streak['current_streak'] : 0,
+            'badges'  => array_column($this->m_streak->badges($me['id']), 'ma'),
+            'balance' => super_admin_unlimited($me, 'coins') ? '∞' : number_format((int) $me['coin_balance']),
+            'token'   => $token,
+        ));
+    }
+
     /** Load member lists in batches while preserving filters and sorting. */
     protected function render_member_list($view, $page, $data)
     {

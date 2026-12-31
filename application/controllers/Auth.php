@@ -34,7 +34,7 @@ class Auth extends MY_Controller
     public function invite($code)
     {
         if ($this->auth->check()) {
-            redirect('tai-khoan/nhiem-vu');
+            redirect('nhiem-vu');
             return;
         }
         $this->session->set_userdata('invite_code', $code);

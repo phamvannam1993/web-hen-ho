@@ -397,6 +397,37 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     })();
 
+    /* ------------------------- Menu tài khoản (máy tính) ------------------------- */
+
+    (function () {
+        var wrap = document.getElementById('hd-acc');
+        if (!wrap) { return; }   // khách chưa đăng nhập
+        var toggle = document.getElementById('acc-toggle');
+        var panel  = document.getElementById('acc-panel');
+        var header = wrap.closest('.site-header');
+
+        function setOpen(open) {
+            panel.hidden = !open;
+            if (header) { header.classList.toggle('account-open', open); }
+            wrap.classList.toggle('is-open', open);
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        toggle.addEventListener('click', function () { setOpen(panel.hidden); });
+        // Bắt ở pha capture vì nút chuông tự chặn sự kiện click nổi lên:
+        // bấm chuông thì menu này vẫn phải đóng.
+        document.addEventListener('click', function (e) {
+            if (!panel.hidden && !wrap.contains(e.target)) { setOpen(false); }
+        }, true);
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !panel.hidden) { setOpen(false); toggle.focus(); }
+        });
+        // Dùng phím Tab đi ra khỏi menu thì đóng lại
+        wrap.addEventListener('focusout', function (e) {
+            if (e.relatedTarget && !wrap.contains(e.relatedTarget)) { setOpen(false); }
+        });
+    })();
+
     /* ------------------------- Xem trước ảnh khi chọn file ------------------------- */
 
     document.querySelectorAll('input[type=file][accept*="image"]').forEach(function (input) {
@@ -487,9 +518,12 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         if (accountTotalCount) {
             var total = Number(res.total) || 0;
-            accountTotalCount.hidden = total <= 0;
-            accountTotalCount.textContent = total > 99 ? '99+' : total;
-            accountTotalCount.setAttribute('aria-label', total + ' thông báo trong tài khoản');
+            // Có hai chỗ: nút tròn trên máy tính và nút trong ngăn kéo điện thoại
+            document.querySelectorAll('[data-account-total-count]').forEach(function (badge) {
+                badge.hidden = total <= 0;
+                badge.textContent = total > 99 ? '99+' : total;
+                badge.setAttribute('aria-label', total + ' thông báo trong tài khoản');
+            });
         }
     }
     function refreshInterestCount() {

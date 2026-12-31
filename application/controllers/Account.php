@@ -582,46 +582,6 @@ class Account extends Member_Controller
         ));
     }
 
-    /** Mốc hồ sơ, nhiệm vụ Clubs, liên kết mời bạn và bảng vinh danh tuần. */
-    public function missions()
-    {
-        $me = $this->auth->user();
-        require_once APPPATH . 'libraries/Rewards.php';
-        $this->load->helper('chat_group');
-        $rewards = Rewards::run($this->db, $me['id']);
-        $token = $this->session->userdata('mission_token');
-        if (!$token) {
-            $token = bin2hex(random_bytes(32));
-            $this->session->set_userdata('mission_token', $token);
-        }
-        $this->render('account/missions', array(
-            'title'       => 'Nhiệm vụ nhận xu',
-            'mission_token' => $token,
-            'rewards'     => $rewards,
-            'leaderboard' => chat_groups_enabled() ? Rewards::leaderboard($this->db) : array(),
-            'invite_url'  => site_url('moi-ban/' . $me['uuid']),
-        ));
-    }
-
-    /** POST: bấm Nhận xu của một nhiệm vụ đã xong. */
-    public function claim_mission()
-    {
-        $token = $this->session->userdata('mission_token');
-        $given = $this->input->post('mission_token');
-        if ($this->input->method() !== 'post' || !is_string($token) || !is_string($given) || !hash_equals($token, $given)) {
-            return $this->json(array('ok' => false, 'message' => 'Phiên đã thay đổi. Hãy tải lại trang.'), 403);
-        }
-        require_once APPPATH . 'libraries/Rewards.php';
-        try {
-            $result = Rewards::claim($this->db, $this->auth->id(), $this->input->post('code'));
-        } catch (RuntimeException $e) {
-            $code = $e->getCode();
-            return $this->json(array('ok' => false, 'message' => $e->getMessage()), $code >= 400 && $code < 600 ? $code : 500);
-        }
-        if (super_admin_unlimited($this->auth->user(), 'coins')) $result['balance'] = null;   // xu không giới hạn
-        return $this->json(array('ok' => true) + $result);
-    }
-
     /** Kho quà, cửa hàng và lịch sử tặng. ?to=ID: chọn sẵn người nhận. */
     public function gifts()
     {

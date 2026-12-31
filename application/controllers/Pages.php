@@ -26,7 +26,9 @@ class Pages extends MY_Controller
         $page = editorial_managed_page(array_column($pages, null, 'slug'), $slug);
         if ($page && !(int) $page['is_active']) { show_404(); return; }
         $custom = editorial_cms_override($page);
-        $this->render('pages/policy', array(
+        $is_rewards = $slug === 'phan-thuong';
+        $this->render($is_rewards ? 'pages/rewards' : 'pages/policy', array(
+            'hub' => $is_rewards ? $this->reward_hub() : null,
             'title' => $custom ? $page['title'] : $metadata[0],
             'meta_desc' => $metadata[1],
             'policy_slug' => $slug,

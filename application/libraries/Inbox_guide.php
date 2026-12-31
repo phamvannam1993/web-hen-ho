@@ -9,8 +9,8 @@ class Inbox_guide
         'photos' => array('Thêm ảnh hồ sơ', 'tai-khoan/anh', 'Một bức ảnh trong chuyến đi hay lúc bạn làm điều mình thích có thể mở đầu một cuộc trò chuyện.'),
         'like' => array('Khám phá thành viên', 'hen-ho', 'Gặp ai có cùng sở thích? Hãy thả tim để người ấy biết bạn quan tâm nhé!'),
         'chat' => array('Đọc và gửi tin nhắn', 'messenger', 'Thử mở lời bằng một câu hỏi về sở thích trên hồ sơ của người bạn muốn làm quen nhé!'),
-        'mission' => array('Xem nhiệm vụ', 'tai-khoan/nhiem-vu', 'Chọn một nhiệm vụ vừa sức và theo dõi tiến độ để nhận thêm xu nhé!'),
-        'claim' => array('Nhận thưởng xu', 'tai-khoan/nhiem-vu', 'Bạn có phần thưởng đang chờ. Mở Nhiệm vụ và bấm Nhận để cộng xu vào ví nhé!')
+        'mission' => array('Xem nhiệm vụ', 'nhiem-vu', 'Chọn một nhiệm vụ vừa sức và theo dõi tiến độ để nhận thêm xu nhé!'),
+        'claim' => array('Nhận thưởng xu', 'nhiem-vu', 'Bạn có phần thưởng đang chờ. Mở Nhiệm vụ và bấm Nhận để cộng xu vào ví nhé!')
     );
 
     public static function defaults()

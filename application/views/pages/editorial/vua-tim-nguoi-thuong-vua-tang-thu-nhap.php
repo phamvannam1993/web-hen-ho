@@ -16,7 +16,7 @@ $reward_banner = base_url('assets/site/img/home-mobile/banner-income-20261227');
 <table><thead><tr><th>Nhiệm vụ</th><th>Cách hoàn thành</th><th>Xu</th></tr></thead><tbody>
 <?php foreach ($reward_items as $item): if ($item['group'] === 'profile') continue; ?><tr><td><?= e($item['name']) ?></td><td><?= e($item['hint']) ?></td><td style="white-space:nowrap"><?= (int) $item['coins'] ?> xu</td></tr>
 <?php endforeach; ?></tbody></table>
-<p>Hoàn thành tất cả các mốc, bạn có <strong><?= (int) $reward_total ?> xu</strong>. Mỗi mốc tính một lần cho mỗi tài khoản. Xem tiến độ tại <a href="<?= site_url('tai-khoan/nhiem-vu') ?>">Nhiệm vụ nhận xu</a>.</p>
+<p>Hoàn thành tất cả các mốc, bạn có <strong><?= (int) $reward_total ?> xu</strong>. Mỗi mốc tính một lần cho mỗi tài khoản. Xem tiến độ tại <a href="<?= site_url('nhiem-vu') ?>">Nhiệm vụ nhận xu</a>.</p>
 
 <h2>3. Nhận xu khi có người mở hồ sơ của bạn</h2>
 <ol>

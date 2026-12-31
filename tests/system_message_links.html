@@ -44,10 +44,14 @@ Cập nhật hồ sơ: /tai-khoan/ho-so</p></div></div>
         var reminder = document.createElement('p');
         reminder.textContent = 'Bạn có xu đang chờ.\nNhận thưởng xu: /tai-khoan/nhiem-vu\nThêm ảnh hồ sơ: /tai-khoan/anh\nXem nhiệm vụ: /messenger';
         wrap.appendChild(reminder);
+        var fresh = document.createElement('p');
+        fresh.textContent = 'Nhận thưởng xu: /nhiem-vu\nXem nhiệm vụ: /nhiem-vu';
+        wrap.appendChild(fresh);
         wrap.appendChild(document.createElement('span'));
         await new Promise(function (resolve) { requestAnimationFrame(resolve); });
         check(paragraph.querySelectorAll('a').length === 1, 'Mutation processing never duplicates actions');
         check(Array.from(reminder.querySelectorAll('a'), a => a.pathname).join(',') === '/tai-khoan/nhiem-vu,/tai-khoan/anh', 'Reminder buttons only open their intended pages');
+        check(Array.from(fresh.querySelectorAll('a'), a => a.pathname).join(',') === '/nhiem-vu,/nhiem-vu', 'Reminders open the standalone missions page');
         result.textContent = 'PASS: initial and dynamic notices, correct person, no duplicate links, safe protocols and markup.';
     } catch (error) { result.textContent = 'FAIL: ' + error.message; throw error; }
 }());

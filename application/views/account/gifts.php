@@ -113,7 +113,7 @@ $history = function ($rows, $empty) { ?>
         </form>
         <?php endforeach; ?>
     </div>
-    <p class="tk-gf-more">Thiếu xu? <a href="<?= site_url('tai-khoan/nhiem-vu') ?>">Làm nhiệm vụ nhận xu</a> hoặc <a href="<?= site_url('tai-khoan/nap-xu') ?>">nạp xu</a>.</p>
+    <p class="tk-gf-more">Thiếu xu? <a href="<?= site_url('nhiem-vu') ?>">Làm nhiệm vụ nhận xu</a> hoặc <a href="<?= site_url('tai-khoan/nap-xu') ?>">nạp xu</a>.</p>
 </section>
 
 <section class="tk-card" id="da-nhan">
