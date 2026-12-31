@@ -11,6 +11,8 @@
 .conversation-delete-menu > a:hover { background:#fff0f5; }
 .conversation-delete-menu [hidden] { display:none; }
 .tk-ms-conversation-row .tk-ms-item { grid-template-columns:40px minmax(0,1fr) 28px; }
+/* Từ 640px ảnh đại diện rộng 48px: cột phải rộng theo, nếu không ảnh bị ép thành hình bầu dục */
+@media (min-width:640px) { .tk-ms-conversation-row .tk-ms-item { grid-template-columns:48px minmax(0,1fr) 28px; } }
 .tk-ms-conversation-row .tk-ms-item__n { padding-right:30px; }
 .tk-ms-conversation-row .tk-ms-item__b { position:relative; }
 .tk-ms-conversation-row:has(.inbox-muted-indicator:not([hidden])) .tk-ms-item__n { padding-right:24px; }

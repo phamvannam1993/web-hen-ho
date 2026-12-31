@@ -45,6 +45,9 @@ $chat_groups = $chat_groups ?? array();   // chỉ gồm nhóm đã tham gia
         </div>
         <div class="tk-ms-inbox-panel" id="tk-ms-inbox-panel" role="tabpanel"
              aria-labelledby="tk-ms-tab-priority" tabindex="0">
+        <a class="tk-ms-banner" href="<?= site_url('vua-tim-nguoi-thuong-vua-tang-thu-nhap') ?>">
+            <img src="<?= base_url('assets/site/img/home-mobile/banner-income-20261227-1200.webp') ?>" width="1200" height="406" alt="Vừa tìm người thương, vừa tăng thu nhập">
+        </a>
         <section class="tk-ms-private is-expanded" aria-label="Hội thoại">
         <div class="tk-ms-private-content" id="tk-ms-private-content">
             <ul class="tk-ms-list" id="tk-ms-list" data-ig-list aria-label="Danh sách hội thoại">

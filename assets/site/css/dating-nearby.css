@@ -1,6 +1,7 @@
 /* Trang Hẹn hò: nút ghim trên banner, khung tìm quanh đây, hộp thoại xin vị trí. */
 .near-page { --near-soft: #ffe3e9; --near-pale: #fff0f3; --near-line: #f5dbe2; --near-ink: #33232a; --near-mute: #7d636c; }
 .near svg, .near-search svg { fill: none; stroke: currentColor; }
+.near .dating-query svg { stroke: #95a0b1; }
 .near-search:focus-visible, .near :is(a, button):focus-visible, .near-dialog :is(a, button):focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
 
 /* ---------- Banner + nút ghim "Tìm quanh đây" ---------- */
@@ -65,7 +66,10 @@
 
 /* ---------- Hộp thoại xin quyền vị trí ---------- */
 .near-dialog { box-sizing: border-box; width: min(420px, calc(100% - 24px)); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow: hidden; border: 0; border-radius: 28px; background: #fff; color: #33232a; box-shadow: 0 24px 70px #5c122840; }
+.near-dialog:not([open]) { display: none; }
 .near-dialog[open] { display: flex; flex-direction: column; animation: near-rise .24s ease-out; }
+/* iOS 15.3 trở xuống chưa có hộp thoại của trình duyệt: tự đặt giữa màn hình */
+.near-dialog.is-plain { position: fixed; z-index: 2000; top: 50%; left: 50%; margin: 0; box-shadow: 0 0 0 200vmax #3a16228c; transform: translate(-50%, -50%); animation: none; }
 .near-dialog::backdrop { background: #3a16228c; backdrop-filter: blur(3px); }
 @keyframes near-rise { from { opacity: 0; transform: translateY(18px); } }
 .near-dialog svg { fill: none; stroke: currentColor; }
@@ -74,17 +78,17 @@
 .near-pin--big svg { width: 40px; height: 40px; }
 .near-pin--big::before, .near-pin--big::after { content: ''; position: absolute; inset: -14px; border: 2px solid #fbd0d9; border-radius: 50%; }
 .near-pin--big::after { inset: 0; border-color: var(--pink); animation: near-ping 2.4s ease-out infinite; }
-.near-dialog h2 { margin: 0 0 16px; font-size: 19px; line-height: 27px; font-weight: 800; text-align: center; text-wrap: balance; }
+.near-dialog h2 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 800; text-align: center; text-wrap: balance; }
 .near-dialog h2:focus { outline: 0; }
-.near-dialog ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.near-dialog li { display: flex; gap: 12px; padding: 12px; border-radius: 18px; background: #fff6f8; }
-.near-dialog li span { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; border-radius: 12px; background: #ffe3e9; color: var(--pink); }
-.near-dialog li svg { width: 19px; height: 19px; }
-.near-dialog li p { margin: 0; font-size: 14px; line-height: 20px; }
+.near-dialog__note { margin: 8px 0 6px; font-size: 14.5px; line-height: 21px; text-align: center; text-wrap: balance; color: #7d636c; }
+/* Bị chặn quyền: thay câu giới thiệu bằng hướng dẫn đúng với máy đang dùng */
+.near-dialog.is-blocked .near-pin, .near-dialog.is-blocked .near-dialog__note { display: none; }
+.near-dialog ol { margin: 12px 0 4px; padding: 0; list-style: none; counter-reset: step; }
+.near-dialog li { position: relative; margin-top: 10px; padding-left: 36px; font-size: 14.5px; line-height: 21px; counter-increment: step; }
+.near-dialog li::before { content: counter(step); position: absolute; top: 0; left: 0; width: 24px; height: 24px; border-radius: 50%; background: #ffe3e9; color: var(--pink-dark); font-size: 13px; line-height: 24px; font-weight: 700; text-align: center; }
 .near-dialog li b { color: var(--pink-dark); }
-.near-dialog__policy { display: inline-block; margin: 12px 2px 4px; color: var(--pink); font-size: 14px; line-height: 20px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .near-dialog__actions { flex: 0 0 auto; padding: 8px 20px 12px; }
-#dating-location-status { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: #fff0f3; color: #8f1a2e; font-size: 14px; line-height: 20px; }
+#dating-location-status { margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: #fff0f3; color: #8f1a2e; font-size: 14px; line-height: 20px; }
 #dating-location-status:empty { display: none; }
 .near-btn--wide { width: 100%; min-height: 50px; font-size: 16px; }
 .near-btn--wide svg { width: 20px; height: 20px; }
@@ -96,9 +100,32 @@
     .near-search { top: 8px; right: 8px; width: 40px; height: 40px; }
     .near-search__pin { width: 32px; height: 32px; }
     .near-search__pin svg { width: 18px; height: 18px; }
-}
-@media (max-width: 380px) {
-    .near-range a { font-size: 13.5px; }
+    /* Khung tìm quanh đây gọn lại trên điện thoại, để vẫn thấy danh sách bên dưới */
+    .near-card { padding: 10px; border-radius: 18px; }
+    .near-label { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+    .near-range { padding: 3px; }
+    .near-range a { padding: 6px 2px; font-size: 13px; }
+    .near-range a[aria-current] { box-shadow: 0 2px 0 #9b1a2e; }
+    .near-gender { gap: 6px; margin-top: 8px; }
+    .near-gender a { padding: 5px 4px; font-size: 13px; }
+    .near-panel .dating-discovery-form { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+    .near-panel .dating-discovery-form > * { grid-column: span 6; }
+    .near-panel .dating-discovery-form > .dating-query { grid-column: 1 / -1; }
+    .near-panel .dating-discovery-form > .near-age { grid-column: span 3; }
+    .near-panel .dating-discovery-form > .dating-reset { grid-column: span 4; }
+    .near-panel .dating-discovery-form > .dating-submit { grid-column: span 8; }
+    .near-panel .dating-discovery-form :is(input, select, .ss-toggle):not(.ss-search) { height: 36px; padding-left: 10px; font-size: 13px; }
+    .near-panel .dating-discovery-form .near-age input { padding-right: 4px; }
+    .near-panel .dating-discovery-form .dating-query input:not(.ss-search) { padding-left: 34px; }
+    .near-panel .dating-query svg { top: 10px; left: 11px; width: 16px; height: 16px; }
+    .near-panel :is(.dating-reset, .dating-submit) { min-height: 36px; font-size: 13px; }
+    .near-place { gap: 8px; margin-top: 10px; padding-top: 8px; }
+    .near-place > svg { flex-basis: 16px; width: 16px; height: 16px; }
+    .near-place p { font-size: 12.5px; line-height: 17px; }
+    .near-place p span { display: none; }
+    .near-place .near-refresh { flex-basis: 34px; width: 34px; height: 34px; }
+    .near-place .near-refresh svg { width: 16px; height: 16px; }
+    .near-place .near-btn { min-height: 34px; padding: 0 14px; font-size: 13px; box-shadow: 0 2px 0 #9b1a2e; }
 }
 @media (prefers-reduced-motion: reduce) {
     .near-search__pin::after, .near-pin--big::after, .near-dialog[open] { animation: none; }

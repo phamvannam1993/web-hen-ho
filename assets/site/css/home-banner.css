@@ -1,7 +1,7 @@
 /* Hai banner chạy luân phiên (home/_banner.php), dùng chung cho trang chủ và trang Hẹn hò. */
 .home-mobile-banner { position: relative; overflow: hidden; border-radius: 5px; box-shadow: 0 10px 30px -12px #cf315940; touch-action:pan-y; }
 .home-mobile-banner-images { position:relative; width:100%; aspect-ratio:2157 / 729; background:#f76a9d; }
-.home-mobile-banner-images a { position:absolute; inset:0; display:block; opacity:0; visibility:hidden; transition:opacity .7s ease, visibility .7s; }
+.home-mobile-banner-images a { position:absolute; top:0; right:0; bottom:0; left:0; display:block; opacity:0; visibility:hidden; transition:opacity .7s ease, visibility .7s; }
 .home-mobile-banner-images a.is-active { opacity:1; visibility:visible; }
 .home-mobile-banner-images img { display:block; width:100%; height:100%; object-fit:cover; }
 .home-mobile-banner .home-mobile-banner-images a:focus-visible { outline:2px solid; outline-offset:-4px; outline-color:#fff; }
@@ -16,4 +16,8 @@
 }
 @media (prefers-reduced-motion:reduce) {
     .home-mobile-banner-images a, .home-mobile-dots button::after { transition:none; }
+}
+/* iOS 14 trở xuống không hiểu aspect-ratio, banner sẽ cao 0px nếu thiếu dòng này */
+@supports not (aspect-ratio:1 / 1) {
+    .home-mobile-banner-images { height:0; padding-top:33.8%; }
 }

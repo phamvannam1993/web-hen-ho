@@ -54,7 +54,8 @@ body.is-messages-page .site-page-content { min-height:0; }
 .tk-ms-private.is-expanded .tk-ms-private-chevron { transform:rotate(180deg); }
 .tk-ms-private .tk-ms-list { overflow:visible; }
 .tk-ms-tabs { display:flex; flex-shrink:0; gap:20px; padding:0 16px; border-bottom:1px solid var(--tk-border); }
-.tk-ms-tabs [role="tab"] { position:relative; padding:12px 0; border:0; background:transparent; color:var(--tk-muted-fg); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+.tk-ms-tabs [role="tab"] { position:relative; padding:6px 0; border:0; background:transparent; color:var(--tk-muted-fg); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+.tk-ms-tabs [role="tab"]::before { content:""; position:absolute; inset:0 -10px; }
 .tk-ms-tabs [aria-selected="true"] { color:var(--tk-primary); }
 .tk-ms-tabs [aria-selected="true"]::after { content:""; position:absolute; bottom:-1px; left:0; right:0; height:2px; border-radius:2px; background:currentColor; }
 .tk-ms-tabs [role="tab"]:focus-visible { outline:2px solid var(--tk-primary); outline-offset:3px; }
@@ -64,6 +65,12 @@ body.is-messages-page .site-page-content { min-height:0; }
 .tk-ms-inbox-panel .tk-ms-private-content,.tk-ms-inbox-panel .tk-ms-list { overflow:visible; }
 body.is-messages-page .tk-ms-inbox-panel .tk-ms-private-content { overflow:visible; overscroll-behavior:auto; }
 .tk-ms-inbox-panel [hidden] { display:none !important; }
+/* Banner sát viền, dưới hai tab và cuộn theo danh sách; cắt bớt trên dưới cho thấp. Đang gõ tìm kiếm thì nhường chỗ cho kết quả */
+.tk-ms-banner { display:block; }
+.tk-ms-banner img { display:block; width:100%; height:auto; aspect-ratio:4 / 1; object-fit:cover; object-position:50% 32%; }
+@media (min-width:640px) and (max-width:1023.98px) { .tk-ms-banner img { aspect-ratio:5 / 1; object-position:50% 48%; } }
+.tk-ms-banner:focus-visible { outline:2px solid var(--tk-primary); outline-offset:-2px; }
+.tk-ms-side:has(#tk-ms-search:not(:placeholder-shown)) .tk-ms-banner { display:none; }
 /* Use the wrapper's SVG, without the browser's native search icon. */
 .tk-ms-search input[type="search"] { -webkit-appearance: none; appearance: none; }
 .tk-ms-search input::-webkit-search-decoration,

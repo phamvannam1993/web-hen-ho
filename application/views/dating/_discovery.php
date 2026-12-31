@@ -60,8 +60,8 @@ $genders = array(
                     <?php foreach (array('doc_than' => 'Độc thân', 'ly_hon' => 'Ly hôn', 'goa' => 'Góa', 'phuc_tap' => 'Phức tạp') as $key => $label): ?><option value="<?= $key ?>" <?= $chosen('marital', $key) ?>><?= $label ?></option><?php endforeach; ?>
                 </select>
             </label>
-            <label><span class="dating-sr-only">Độ tuổi từ</span><input type="number" name="age_min" min="18" max="80" inputmode="numeric" value="<?= e($value('age_min')) ?>" placeholder="Tuổi từ 18"></label>
-            <label><span class="dating-sr-only">Độ tuổi đến</span><input type="number" name="age_max" min="18" max="80" inputmode="numeric" value="<?= e($value('age_max')) ?>" placeholder="Đến 80"></label>
+            <label class="near-age"><span class="dating-sr-only">Độ tuổi từ</span><input type="number" name="age_min" min="18" max="80" inputmode="numeric" value="<?= e($value('age_min')) ?>" placeholder="Tuổi từ"></label>
+            <label class="near-age"><span class="dating-sr-only">Độ tuổi đến</span><input type="number" name="age_max" min="18" max="80" inputmode="numeric" value="<?= e($value('age_max')) ?>" placeholder="Đến"></label>
             <label><span class="dating-sr-only">Sắp xếp</span><select name="sort"><?php foreach ($sorts as $key => $label): ?><option value="<?= $key ?>" <?= $sort === $key ? 'selected' : '' ?>><?= $label ?></option><?php endforeach; ?></select></label>
             <a class="dating-reset" href="<?= site_url('hen-ho') ?>">Xóa bộ lọc</a>
             <button type="submit" class="dating-submit">Tìm quanh đây</button>
@@ -69,7 +69,7 @@ $genders = array(
         <div class="near-place">
             <?= tk_icon('pin') ?>
             <?php if ($has_location): ?>
-            <p>Vị trí cập nhật <?= e(mb_strtolower(time_ago($location_at))) ?>. Người chưa bật vị trí được ước tính theo tỉnh thành.
+            <p>Vị trí cập nhật <?= e(mb_strtolower(time_ago($location_at))) ?>.<span> Người chưa bật vị trí được ước tính theo tỉnh thành.</span>
                 <button type="button" data-near-clear>Ngừng chia sẻ vị trí</button></p>
             <button type="button" class="near-refresh" data-near-refresh aria-label="Cập nhật vị trí của tôi" title="Cập nhật vị trí"><?= tk_icon('refresh') ?></button>
             <?php else: ?>
@@ -87,16 +87,12 @@ $genders = array(
 <dialog class="near-dialog" id="near-dialog" aria-labelledby="near-dialog-title">
     <div class="near-dialog__scroll">
         <span class="near-pin near-pin--big" aria-hidden="true"><?= tk_icon('pin') ?></span>
-        <h2 id="near-dialog-title" tabindex="-1">Để tìm người ở gần, Saigon Cupid cần biết bạn đang ở đâu</h2>
-        <ul>
-            <li><span><?= tk_icon('shield') ?></span><p>Người khác chỉ thấy khoảng cách gần đúng, ví dụ <b>~3 km</b>, không thấy vị trí của bạn.</p></li>
-            <li><span><?= tk_icon('refresh') ?></span><p>Vị trí chỉ được cập nhật khi bạn bấm cho phép hoặc làm mới, không theo dõi ngầm, và hết hạn sau <?= $user ? '30 ngày' : '24 giờ' ?>.</p></li>
-            <li><span><?= tk_icon('eye-off') ?></span><p>Bạn có thể ngừng chia sẻ và xoá vị trí đã lưu bất cứ lúc nào ngay trên trang này.</p></li>
-        </ul>
-        <a class="near-dialog__policy" href="<?= site_url('bao-mat') ?>">Xem Chính sách bảo mật</a>
+        <h2 id="near-dialog-title" tabindex="-1">Bật vị trí để tìm người ở gần bạn</h2>
+        <p class="near-dialog__note">Người khác chỉ thấy khoảng cách gần đúng. Bạn có thể tắt bất cứ lúc nào.</p>
+        <p id="dating-location-status" role="status"></p>
+        <ol id="near-help" hidden></ol>
     </div>
     <div class="near-dialog__actions">
-        <p id="dating-location-status" role="status"></p>
         <button type="button" class="near-btn near-btn--wide" id="dating-location" data-url="<?= site_url('hen-ho/vi-tri') ?>" data-token="<?= e($location_token) ?>" data-csrf-name="<?= e($this->security->get_csrf_token_name()) ?>" data-csrf-value="<?= e($this->security->get_csrf_hash()) ?>"><?= tk_icon('pin') ?><span>Cho phép vị trí</span></button>
         <button type="button" class="near-dialog__later" data-near-later>Để sau</button>
     </div>
