@@ -55,7 +55,7 @@ verify_distance($where === $user->db->conditions, 'Signed-in count and results u
 $user->auth->logged_in = false;
 $sql = $user->distance_sql($origin);
 verify_distance(strpos($sql, 'location_updated_at') !== false && strpos($sql, '30 DAY') !== false, 'Only recent consented coordinates count as real');
-verify_distance(strpos($sql, 'u.lat, COALESCE(p.lat, CASE p.slug') !== false, 'Unverified synthetic coordinates fall back to province');
+verify_distance(strpos($sql, 'ROUND(u.lat, 2), COALESCE(p.lat, CASE p.slug') !== false, 'Unverified synthetic coordinates fall back to province');
 verify_distance(strpos($sql, 'GREATEST(-1, LEAST(1,') !== false, 'Clamp floating point error before ACOS');
 $user->db->selects = array();
 $origin['real'] = true;

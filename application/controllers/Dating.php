@@ -128,11 +128,11 @@ class Dating extends MY_Controller
         if (!$me && is_array($guest_location) && ($guest_location['updated_at'] ?? 0) >= time() - 86400) {
             $origin = array('lat' => $guest_location['lat'], 'lng' => $guest_location['lng'], 'real' => true);
         }
-        if (!in_array($distance_max, array(10, 25, 50, 100, 200, 500), true)) $distance_max = 0;
+        if (!in_array($distance_max, array(5, 10, 25, 50, 100, 200, 500), true)) $distance_max = 0;
         $filters = array_merge($current['filters'], array('sort' => $sort, 'distance_origin' => $origin, 'distance_max' => $distance_max));
         if (!$directory_mode) $filters['exclude_passed'] = true;
         $gender = $this->input->get('gender');
-        if ($gender === '' || in_array($gender, array('male', 'female'), true)) {
+        if ($gender === '' || in_array($gender, array('male', 'female', 'other'), true)) {
             // A submitted selection replaces the tab's default, including "all".
             unset($filters['gender'], $filters['seeking']);
             if ($gender !== '') $filters['gender'] = $gender;
@@ -166,6 +166,17 @@ class Dating extends MY_Controller
             $filters['province_id'] = $this->input->get('province_id');
         }
 
+        // Thời điểm lưu vị trí đang dùng; null khi chưa chia sẻ và chỉ ước tính theo tỉnh.
+        $location_at = null;
+        if (!empty($origin['real'])) {
+            $location_at = $me ? $me['location_updated_at'] : date('Y-m-d H:i:s', $guest_location['updated_at']);
+        }
+        // Số tiêu chí đang bật trong khung tìm kiếm thu gọn, để báo cho người dùng biết.
+        $filter_count = ($sort !== 'nearby' ? 1 : 0) + (($filters['keyword'] ?? '') !== '' ? 1 : 0);
+        foreach (array('province_id', 'age_min', 'age_max', 'marital') as $key) {
+            if (!empty($filters[$key])) $filter_count++;
+        }
+
         $page  = max(1, (int) $page);
         $total = $this->m_user->count_search($filters);
         $base  = $directory_mode ? 'thanh-vien' : 'hen-ho' . ($tab ? '/' . $tab : '');
@@ -177,7 +188,6 @@ class Dating extends MY_Controller
             'meta_desc'  => $current['desc'],
             'heading'    => $current['heading'],
             'filters'    => $filters,
-            'hero_members' => $directory_mode ? array() : $this->m_user->dating_hero_members(),
             'tabs'       => $tabs,
             'tab'        => $tab,
             'sort'       => $sort,
@@ -185,7 +195,8 @@ class Dating extends MY_Controller
             'origin_province' => $origin_province,
             'distance_max' => $distance_max,
             'location_token' => $token,
-            'location_ready' => $this->m_user->location_ready(),
+            'location_at' => $location_at,
+            'filter_count' => $filter_count,
             'members'    => $this->m_user->search($filters, $this->per_page, ($page - 1) * $this->per_page),
             'total'      => $total,
             'base_url'   => $base,
@@ -256,6 +267,7 @@ class Dating extends MY_Controller
         $token = $this->input->post('location_token');
         $expected = $this->session->userdata('dating_location_token');
         if (!is_string($token) || !$expected || !hash_equals($expected, $token)) return $this->json(array('ok' => false), 403);
+        if ($this->input->post('clear') === '1') return $this->clear_location();
         $lat = $this->input->post('lat');
         $lng = $this->input->post('lng');
         if (!is_numeric($lat) || !is_numeric($lng) || !is_finite((float) $lat) || !is_finite((float) $lng)
@@ -269,5 +281,16 @@ class Dating extends MY_Controller
             'lat' => (float) $lat, 'lng' => (float) $lng, 'location_updated_at' => date('Y-m-d H:i:s'),
         ));
         return $this->json(array('ok' => (bool) $saved), $saved ? 200 : 500);
+    }
+
+    /** Ngừng chia sẻ vị trí: xoá hẳn toạ độ đã lưu của chính người đang bấm. */
+    private function clear_location()
+    {
+        $this->session->unset_userdata('dating_guest_location');
+        if (!$this->auth->check() || !$this->m_user->location_ready()) return $this->json(array('ok' => true));
+        $cleared = $this->db->where('id', $this->auth->id())->update('users', array(
+            'lat' => null, 'lng' => null, 'location_updated_at' => null,
+        ));
+        return $this->json(array('ok' => (bool) $cleared), $cleared ? 200 : 500);
     }
 }

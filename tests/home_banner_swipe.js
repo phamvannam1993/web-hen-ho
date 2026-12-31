@@ -19,7 +19,7 @@ const context = {
     window: {matchMedia(query) { return query.includes('reduced-motion') ? reduced : mobile; }},
     setTimeout(fn) { timers.set(++serial, fn); return serial; }, clearTimeout(id) { timers.delete(id); }
 };
-vm.runInNewContext(fs.readFileSync('assets/site/js/home-mobile.js', 'utf8'), context);
+vm.runInNewContext(fs.readFileSync('assets/site/js/home-banner.js', 'utf8'), context);
 const point = (x, y) => ({clientX: x, clientY: y});
 const current = () => slides.findIndex(slide => !slide.hidden);
 function swipe(x, y, dx, dy) {

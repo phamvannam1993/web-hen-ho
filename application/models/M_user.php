@@ -466,8 +466,10 @@ class M_user extends CI_Model
         $real = $this->real_location_sql();
         $province_lat = $this->province_coordinate_sql('lat');
         $province_lng = $this->province_coordinate_sql('lng');
-        $target_lat = $real === '0' ? $province_lat : "IF($real, u.lat, $province_lat)";
-        $target_lng = $real === '0' ? $province_lng : "IF($real, u.lng, $province_lng)";
+        // Toạ độ người khác làm tròn 2 số lẻ (khoảng 1 km) để không ai đổi điểm đo
+        // nhiều lần mà dò ra được chính xác chỗ ở của họ.
+        $target_lat = $real === '0' ? $province_lat : "IF($real, ROUND(u.lat, 2), $province_lat)";
+        $target_lng = $real === '0' ? $province_lng : "IF($real, ROUND(u.lng, 2), $province_lng)";
         return "(6371 * ACOS(GREATEST(-1, LEAST(1,
             COS(RADIANS($lat)) * COS(RADIANS($target_lat)) * COS(RADIANS($target_lng) - RADIANS($lng))
             + SIN(RADIANS($lat)) * SIN(RADIANS($target_lat))))))";
@@ -572,8 +574,8 @@ class M_user extends CI_Model
             $lat = (float) $me['lat'];
             $lng = (float) $me['lng'];
             $km  = "ROUND(6371 * ACOS(LEAST(1,
-                        COS(RADIANS($lat)) * COS(RADIANS(u.lat)) * COS(RADIANS(u.lng) - RADIANS($lng))
-                      + SIN(RADIANS($lat)) * SIN(RADIANS(u.lat)))), 1)";
+                        COS(RADIANS($lat)) * COS(RADIANS(ROUND(u.lat, 2))) * COS(RADIANS(ROUND(u.lng, 2)) - RADIANS($lng))
+                      + SIN(RADIANS($lat)) * SIN(RADIANS(ROUND(u.lat, 2))))), 1)";
         }
 
         $binds = array();

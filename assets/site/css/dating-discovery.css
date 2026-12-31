@@ -1,23 +1,5 @@
 .site-page-content:has(> .dating-page) { padding-top: 0; }
 .container.dating-page { max-width: 740px; padding-top: 16px; }
-.dating-discovery { margin-inline: 0; border: 1px solid #eadce1; border-radius: 8px; background: var(--card); box-shadow: none; }
-.dating-directory-heading { padding: 16px 16px 0; }
-.dating-directory-heading h1 { margin: 0; color: #202b36; font-size: 24px; line-height: 1.3; }
-.dating-discovery > .community-page-banner { margin-bottom: 0; border-radius: 0 0 8px 8px; }
-.container.dating-page .dating-discovery--directory { margin:16px 0 20px; border:0; border-radius:12px; background:transparent; overflow:hidden; }
-.dating-discovery--directory > .community-page-banner { margin:0; border-radius:12px; }
-.dating-hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px; border-radius: 16px 16px 0 0; background: linear-gradient(110deg, var(--bg), #f9dce3); }
-.dating-hero-copy { max-width: 740px; min-width: 0; }
-.dating-eyebrow { display: block; margin-bottom: 10px; color: var(--pink); font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
-.dating-hero h1 { margin: 0 0 10px; color: #202b36; font-size: 26px; line-height: 1.2; font-weight: 800; }
-.dating-hero p { margin: 0; color: #647386; font-size: 15px; line-height: 1.6; }
-.dating-portraits { position: relative; flex: 0 0 220px; height: 200px; }
-.dating-portraits a { position: absolute; overflow: hidden; border: 4px solid #fff; border-radius: 50%; box-shadow: 0 4px 14px #842b4212; }
-.dating-portraits a:nth-child(1) { width: 132px; height: 132px; right: 8px; top: 0; }
-.dating-portraits a:nth-child(2) { width: 88px; height: 88px; left: 12px; top: 18px; }
-.dating-portraits a:nth-child(3) { width: 108px; height: 108px; left: 32px; bottom: 0; }
-.dating-portraits a:nth-child(4) { width: 82px; height: 82px; right: 0; bottom: 2px; }
-.dating-portraits img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .dating-discovery-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 20px 24px; }
 .dating-discovery-form label { display: block; min-width: 0; margin: 0; }
 .dating-discovery-form input, .dating-discovery-form :is(select, .ss-toggle) { box-sizing: border-box; width: 100%; min-width: 0; height: 44px; margin: 0; border: 1px solid #eadce1; border-radius: 9px; padding: 0 12px; background-color: #fffafb; color: #344052; font: inherit; font-size: 14px; }
@@ -49,34 +31,12 @@
 .dating-query input { padding-left: 40px; -webkit-appearance: none; appearance: none; }
 .dating-query input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
 .dating-query svg { position: absolute; left: 13px; top: 13px; width: 18px; height: 18px; fill: none; stroke: #95a0b1; stroke-width: 1.8; pointer-events: none; }
-.dating-distance-row { display: flex; align-items: center; gap: 0; min-width: 0; }
-.dating-distance-row label { flex: 1 1 0%; width: 0; min-width: 0; }
-.dating-distance-row select { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; }
-/* Explicit spacing and reset avoid native button padding and flex-gap differences on older iOS. */
-.dating-locate { box-sizing: border-box; -webkit-appearance: none; appearance: none; display: flex; align-items: center; justify-content: center; width: 44px; min-width: 0; flex: 0 0 44px; height: 44px; margin: 0 0 0 8px; padding: 0; border: 1px solid #eadce1; border-radius: 9px; background: #fff; color: var(--pink); line-height: 1; cursor: pointer; }
-.dating-locate svg { display: block; flex: 0 0 auto; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-.dating-locate:disabled { opacity: .5; cursor: wait; }
 .dating-reset, .dating-submit { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid #f0ccd5; border-radius: 9px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .dating-reset { color: var(--pink); background: var(--bg); }
 .dating-submit { grid-column: 1 / -1; background: var(--pink); border-color: var(--pink); color: #fff; }
 .dating-submit:hover { background: var(--pink-dark); }
-.dating-search-row { grid-column: 1 / -1; display: flex; align-items: stretch; gap: 6px; min-width: 0; }
-.dating-search-row .dating-query { flex: 1; min-width: 0; }
-.dating-filter-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 44px; padding: 0; border: 1px solid #efd5dd; border-radius: 6px; background: #fff7f9; color: var(--pink-dark); cursor: pointer; }
-.dating-filter-icon[aria-expanded="true"] { background: var(--pink); color: #fff; }
-.dating-filter-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; }
-.dating-filter-icon circle { fill: #fff7f9; }
-.dating-filters-slide { grid-column: 1 / -1; min-width: 0; }
-.dating-filters-slide[hidden] { display: none; }
-.dating-filter-fields { min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding-top: 4px; }
-@media (max-width: 720px) {
-    .dating-filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.dating-discovery-form #dating-location-status { grid-column: 1 / -1; margin: 0; font-size: 12px; line-height: 1.5; color: #788495; }
 .dating-discovery-form :is(input, select, button, a):focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
 .dating-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-.dating-results-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 20px 0 14px; }
-.dating-results-heading .result-total { margin: 0; font-size: 14px; }
 .container.dating-page .member-grid { grid-template-columns:minmax(0,1fr); grid-auto-rows:auto; align-items:stretch; gap:14px; }
 .container.dating-page .member-grid:has(> .pcard.is-profile-paid) { row-gap:14px; }
 .container.dating-page .member-grid .pcard { box-sizing:border-box; min-height:108px; height:auto; align-items:center; gap:12px; padding:8px; border:1px solid #eadfe5; border-radius:10px; box-shadow:none; }
@@ -96,82 +56,17 @@
 .dating-page .pcard-gender .ic { width: 14px; height: 14px; }
 .dating-page .pcard-bio, .dating-page .pcard-chips { display: none; }
 .dating-page .pcard-actions { display: none; }
-.dating-page .pcard:has(> .pcard-dismiss) { position:relative; }
-.dating-page .pcard:has(> .pcard-dismiss) .pcard-body { padding-right:46px; }
-.dating-page .pcard-dismiss { position:absolute; top:50%; right:8px; transform:translateY(-50%); z-index:3; display:grid; place-items:center; box-sizing:border-box; width:38px; height:42px; padding:8px; border:1.5px solid #dfe3e8; border-radius:12px; background:#fff; color:#46505f; cursor:pointer; }
-.dating-page .pcard-dismiss .ic { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
-.dating-page .pcard-dismiss:hover { border-color:#b9c0c9; background:#f7f8fa; }
-.dating-page .pcard-dismiss:focus-visible { outline:2px solid #b21f4b; outline-offset:1px; }
-.dating-page .pcard-dismiss:disabled { opacity:.45; cursor:wait; }
 .container.dating-page .member-grid .pcard-facts { display:none; }
 .dating-page .pcard-facts > span { display: inline-flex; align-items: center; max-width: 100%; padding: 6px 10px; border-radius: 12px; background: #f1f3f5; color: #626973; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
-/* Keep the introduction short so discovery results start above the fold. */
 .container.dating-page { padding-top: 8px; }
-.dating-hero { gap: 24px; padding: 28px 24px; border-radius: 8px 8px 0 0; }
-.dating-eyebrow { margin-bottom: 4px; font-size: 10px; letter-spacing: .6px; }
-.dating-hero h1 { margin-bottom: 7px; font-size: 24px; line-height: 1.25; }
-.dating-hero p { font-size: 13px; line-height: 1.5; }
-.dating-portraits { display: block; position: relative; flex: 0 0 212px; width: 212px; height: 156px; }
-.dating-portraits a:nth-child(n) { position: absolute; border-width: 3px; box-shadow: 0 4px 12px #842b421a; margin: 0; right: auto; bottom: auto; }
-.dating-portraits a:nth-child(1) { width: 82px; height: 82px; left: 112px; top: 3px; transform: rotate(-8deg); }
-.dating-portraits a:nth-child(2) { width: 56px; height: 56px; left: 12px; top: 10px; transform: rotate(6deg); }
-.dating-portraits a:nth-child(3) { width: 72px; height: 72px; left: 38px; top: 80px; transform: rotate(-5deg); }
-.dating-portraits a:nth-child(4) { width: 50px; height: 50px; left: 158px; top: 102px; transform: rotate(9deg); }
-.dating-discovery-form { padding: 12px 16px; gap: 6px; }
-.dating-discovery-form input, .dating-discovery-form :is(select, .ss-toggle) { height: 36px; font-size: 12px; }
-.dating-query svg { top: 9px; }
-.dating-locate { width: 36px; height: 36px; flex-basis: 36px; }
-.dating-reset, .dating-submit { min-height: 36px; font-size: 12px; }
-.dating-discovery-form #dating-location-status { font-size: 10px; line-height: 1.4; }
-.dating-results-heading { margin: 12px 0 10px; }
 @media (max-width: 720px) {
-    .container.dating-page { padding-top: 0; }
-    .dating-discovery { margin-inline: calc(50% - 50vw); border: 0; border-radius: 8px; }
-    .dating-hero { display: grid; grid-template-columns: minmax(0, 1fr) 138px; align-items: center; gap: 12px; padding: 20px 12px; border-radius: 8px 8px 0 0; }
-    .dating-hero-copy { display: contents; }
-    .dating-hero h1 { grid-column: 1; margin: 0; font-size: 19px; line-height: 1.3; }
-    .dating-hero p { grid-column: 1 / -1; margin: 0; font-size: 12px; line-height: 1.5; }
-    .dating-portraits { display: block; grid-column: 2; grid-row: 1; width: 138px; height: 112px; }
-    .dating-portraits a:nth-child(n) { border-width: 2px; right: auto; bottom: auto; }
-    .dating-portraits a:nth-child(1) { width: 58px; height: 58px; left: 72px; top: 2px; }
-    .dating-portraits a:nth-child(2) { width: 40px; height: 40px; left: 4px; top: 7px; }
-    .dating-portraits a:nth-child(3) { width: 50px; height: 50px; left: 20px; top: 60px; }
-    .dating-portraits a:nth-child(4) { width: 36px; height: 36px; left: 98px; top: 72px; }
-    .dating-eyebrow { display: none; }
     .dating-page .pcard { padding: 10px; gap: 10px; }
     .dating-page .pcard-photo img { height: auto; aspect-ratio: 1; }
     .dating-page .pcard-name { font-size: 16px; }
     .dating-page .pcard-facts { gap: 4px; margin: 4px 0 6px; }
     .dating-page .pcard-facts > span { padding: 3px 7px; border-radius: 8px; font-size: 11px; line-height: 1.35; }
-    .dating-discovery-form { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-    .dating-discovery-form { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px 12px; gap: 6px; }
-    .dating-discovery-form input, .dating-discovery-form :is(select, .ss-toggle) { height: 34px; min-height: 34px; padding: 0 8px; border-radius: 6px; font-size: 11px; line-height: 1.3; }
-    .dating-discovery-form :is(select, .ss-toggle) { padding-right: 24px; background-position: right 7px center; background-size: 12px; }
-    .dating-discovery-form .dating-query input { padding-left: 30px; }
-    .dating-discovery-form input[name="age_min"],
-    .dating-discovery-form input[name="age_max"] {
-        -webkit-appearance: none; appearance: textfield;
-        height: 34px; font-size: 10px; line-height: 14px; padding: 9px 8px;
-    }
-    .dating-discovery-form input[name="age_min"]::placeholder,
-    .dating-discovery-form input[name="age_max"]::placeholder { font-size: 10px; line-height: 14px; }
-    .dating-discovery-form input[name="age_min"]::-webkit-inner-spin-button,
-    .dating-discovery-form input[name="age_max"]::-webkit-inner-spin-button,
-    .dating-discovery-form input[name="age_min"]::-webkit-outer-spin-button,
-    .dating-discovery-form input[name="age_max"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-    .dating-query svg { left: 9px; top: 9px; width: 15px; height: 15px; }
-    .dating-locate { width: 34px; flex-basis: 34px; height: 34px; margin-left: 6px; border-radius: 6px; }
-    .dating-locate svg { width: 17px; height: 17px; }
-    .dating-reset, .dating-submit { min-height: 34px; padding: 6px 8px; border-radius: 6px; font-size: 11px; line-height: 1.3; }
-    .dating-submit { min-height: 36px; margin-top: 2px; font-size: 12px; }
-    .dating-distance-row { gap: 0; }
-    .dating-discovery-form .ss-toggle { height: 34px; min-height: 34px; padding: 0 24px 0 8px; border-radius: 6px; font-size: 11px; }
-    .dating-discovery-form .ss-panel { padding: 4px; border-radius: 7px; }
-    .dating-discovery-form .ss-item { padding: 8px; font-size: 11px; }
+    .dating-discovery-form { grid-template-columns: repeat(2, minmax(0, 1fr)); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     .dating-discovery-form .ss-list { max-height: min(210px, 40dvh); }
-    .dating-discovery-form .ss-search { height: 30px; min-height: 30px; font-size: 11px; }
-    .dating-discovery-form #dating-location-status { margin-top: 2px; font-size: 10px; line-height: 1.4; }
-    .dating-results-heading { margin-top: 16px; gap: 8px; }
 }
 
 @media (max-width:359px) {
@@ -186,12 +81,9 @@
 ) { font-size:13px !important; }
 
 /* One size for every search/filter control, option, hint and placeholder. */
-.dating-discovery-form { --dating-filter-font-size: 13px; }
+.dating-discovery-form { --dating-filter-font-size: 14px; }
 .dating-page .dating-discovery-form,
 .dating-page .dating-discovery-form :is(input, select, option, button, a, label, span, p, .ss-toggle, .ss-item, .ss-empty) {
     font-size: var(--dating-filter-font-size) !important;
 }
 .dating-discovery-form input[name]::placeholder { font-size: var(--dating-filter-font-size) !important; line-height: inherit; }
-@media (max-width: 720px) {
-    .dating-discovery-form { --dating-filter-font-size: 11px; }
-}

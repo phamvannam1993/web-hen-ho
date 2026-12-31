@@ -1,31 +1,40 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
 $sorts = array('nearby' => 'Gần bạn nhất', 'active' => 'Vừa online', 'new' => 'Mới tham gia', 'verified' => 'Đã xác thực');
-if (!empty($directory_mode)) $sorts += array('vip'=>'Thành viên VIP', 'listened'=>'Được quan tâm');
 ?>
-<div class="container dating-page">
+<link rel="stylesheet" href="<?= base_url('assets/site/css/dating-discovery.css') ?>?v=<?= @filemtime(FCPATH.'assets/site/css/dating-discovery.css') ?>">
+<link rel="stylesheet" href="<?= base_url('assets/site/css/dating-nearby.css') ?>?v=<?= @filemtime(FCPATH.'assets/site/css/dating-nearby.css') ?>">
+<div class="container dating-page near-page">
+    <div class="near-hero">
+        <?php $this->load->view('home/_banner', array('banner_tags' => array())); ?>
+        <button type="button" class="near-search" data-near-search aria-expanded="false" aria-controls="near-panel">
+            <span class="near-search__pin" aria-hidden="true"><?= tk_icon('pin') ?></span>Tìm quanh đây<?php if ($filter_count): ?><b aria-label="<?= (int) $filter_count ?> tiêu chí đang bật"><?= (int) $filter_count ?></b><?php endif; ?>
+        </button>
+    </div>
     <?php $this->load->view('dating/_discovery', array('sorts' => $sorts)); ?>
 
-    <p class="auth-foot">Bạn muốn được hỗ trợ tìm người phù hợp?
-        <a class="code-link" href="<?= site_url('form-hen-ho') ?>">Đăng ký hẹn hò</a>
-    </p>
     <?php if (empty($members)): ?>
-        <?php if (!empty($directory_mode)): ?>
-        <p class="empty">Chưa có thành viên phù hợp. <a href="<?= site_url('hen-ho') ?>">Xóa bộ lọc và xem tất cả thành viên</a>.</p>
-        <?php else: ?>
-        <p class="empty">Chưa có hồ sơ nào trong mục này.
-            <a href="<?= site_url('hen-ho') ?>">Xem tất cả</a> hoặc
-            <a href="<?= site_url('hen-ho') ?>">duyệt toàn bộ thành viên</a>.</p>
-        <?php endif; ?>
+        <div class="near-empty">
+            <?php if ($distance_max): ?>
+            <p>Chưa có ai phù hợp trong bán kính <?= (int) $distance_max ?> km.</p>
+            <a class="near-btn" href="<?= site_url($base_url) ?>">Xem mọi khoảng cách</a>
+            <?php else: ?>
+            <p>Chưa có hồ sơ nào phù hợp.</p>
+            <a class="near-btn" href="<?= site_url('hen-ho') ?>">Xem tất cả thành viên</a>
+            <?php endif; ?>
+        </div>
     <?php else: ?>
         <div class="member-grid">
             <?php foreach ($members as $m): ?>
-                <?php $this->load->view('members/_card', array('m' => $m, 'dating_card' => true, 'dismiss_card' => empty($directory_mode))); ?>
+                <?php $this->load->view('dating/_person', array('m' => $m)); ?>
             <?php endforeach; ?>
         </div>
         <?= $pagination ?>
     <?php endif; ?>
 
-    <?php if (empty($directory_mode)): ?>
+    <p class="auth-foot">Bạn muốn được hỗ trợ tìm người phù hợp?
+        <a class="code-link" href="<?= site_url('form-hen-ho') ?>">Đăng ký hẹn hò</a>
+    </p>
+
     <!-- Mẹo hẹn hò an toàn -->
     <section class="safety-box">
         <h2>Hẹn hò an toàn</h2>
@@ -73,5 +82,4 @@ if (!empty($directory_mode)) $sorts += array('vip'=>'Thành viên VIP', 'listene
         </div>
         <button type="button" class="seo-toggle" id="seo-toggle" aria-expanded="false">Xem thêm</button>
     </section>
-    <?php endif; ?>
 </div>
