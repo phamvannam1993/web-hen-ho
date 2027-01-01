@@ -71,8 +71,11 @@ $guest_banner = !$user && empty($bare) && strpos($content_view, 'auth/') !== 0 &
 <?php endif; ?>
 <link rel="stylesheet" href="<?= base_url('assets/site/css/mobile-nav.css') ?>?v=<?= @filemtime(FCPATH.'assets/site/css/mobile-nav.css') ?>">
 <link rel="stylesheet" href="<?= base_url('assets/site/css/mobile-drawer.css') ?>?v=<?= filemtime(FCPATH.'assets/site/css/mobile-drawer.css') ?>">
+<?php foreach (($game_css ?? array()) as $asset): ?>
+<link rel="stylesheet" href="<?= base_url($asset) ?>?v=<?= filemtime(FCPATH . $asset) ?>">
+<?php endforeach; ?>
 </head>
-<body class="<?= $content_view === 'home/index' ? 'is-home-page ' : '' ?><?= !empty($bare) ? 'is-bare' : '' ?><?= $content_view === 'home/explore' ? ' is-explore-page' : '' ?><?= $tk_app ? 'tk-app' : '' ?><?= $content_view === 'account/messages' ? ' is-messages-page' : '' ?><?= $content_view === 'groups/detail' ? ' is-group-chat-page' : '' ?><?= $content_view === 'live/room' ? ' is-live-room' : '' ?><?= $tk_inbox_open ? ' is-inbox-open' : '' ?><?= $guest_banner ? ' has-guest-banner' : '' ?>">
+<body class="<?= $content_view === 'home/index' ? 'is-home-page ' : '' ?><?= !empty($bare) ? 'is-bare' : '' ?><?= $content_view === 'home/explore' ? ' is-explore-page' : '' ?><?= $tk_app ? 'tk-app' : '' ?><?= $content_view === 'account/messages' ? ' is-messages-page' : '' ?><?= $content_view === 'groups/detail' ? ' is-group-chat-page' : '' ?><?= $content_view === 'live/room' ? ' is-live-room' : '' ?><?= $tk_inbox_open ? ' is-inbox-open' : '' ?><?= $guest_banner ? ' has-guest-banner' : '' ?><?= !empty($game_fullscreen) ? ' is-game-table' : '' ?>">
 
 <!-- Dải mạng xã hội trên cùng -->
 <?php /* Chế độ toàn màn hình (trang Khám phá): bỏ thanh trên, menu và chân trang */ ?>
@@ -210,6 +213,7 @@ $site_contact = editorial_contact($settings);
             array('url' => 'messenger',     'label' => 'Messenger',  'match' => array('messenger')),
             array('url' => 'swipe-match',      'label' => 'Ghép đôi ẩn',   'match' => array('swipe-match')),
             array('url' => 'nhiem-vu',      'label' => 'Nhiệm vụ',   'match' => array('nhiem-vu', 'leaderboard')),
+            array('url' => 'game', 'label' => 'Game', 'match' => array('game')),
             array('url' => 'khu-vuc',       'label' => 'Khu vực',    'match' => array('khu-vuc')),
             array('url' => 'tin-tuc',       'label' => 'Sforum',   'match' => array('tin-tuc')),
             array('url' => 'policies-center', 'label' => 'Thông báo',    'match' => array('policies-center')),
@@ -217,7 +221,7 @@ $site_contact = editorial_contact($settings);
         if (live_enabled()) array_splice($nav_items, 4, 0, array(array('url' => 'live', 'label' => 'Livestream', 'match' => array('live'))));
         $seg1 = (string) $this->uri->segment(1);
         $nav_icons = array('' => 'home', 'hen-ho' => 'match', 'tam-su' => 'heart',
-            'clubs' => 'users', 'live' => 'video', 'messenger' => 'message', 'swipe-match' => 'sparkles', 'nhiem-vu' => 'gift', 'khu-vuc' => 'pin',
+            'clubs' => 'users', 'live' => 'video', 'messenger' => 'message', 'swipe-match' => 'sparkles', 'nhiem-vu' => 'gift', 'game' => 'game', 'khu-vuc' => 'pin',
             'tin-tuc' => 'dashboard', 'policies-center' => 'bell');
         // Trang tỉnh nay nằm ở gốc (/ha-noi) nên phải đối chiếu với danh mục tỉnh
         // để mục "Khu vực" vẫn sáng khi đang xem một tỉnh.
@@ -228,7 +232,7 @@ $site_contact = editorial_contact($settings);
         <ul class="nav-list">
             <?php foreach ($nav_items as $item): ?>
                 <?php $is_active = in_array($seg1, $item['match'], true) || ($item['url'] !== '' && trim(uri_string(), '/') === $item['url']); ?>
-                <li<?= in_array($item['url'], array('hen-ho', 'clubs', 'live', 'nhiem-vu', 'messenger'), true) ? ' class="nav-priority' . ($item['url'] === 'messenger' ? ' nav-messenger' : '') . '"' : '' ?>>
+                <li<?= in_array($item['url'], array('hen-ho', 'clubs', 'live', 'nhiem-vu', 'game', 'messenger'), true) ? ' class="nav-priority' . ($item['url'] === 'messenger' ? ' nav-messenger' : '') . '"' : '' ?>>
                     <?php if ($item['url'] === 'tin-tuc'): ?><span class="drawer-group-title">Thông tin &amp; tiện ích</span><?php endif; ?>
                     <a<?= $is_active ? ' class="active" aria-current="page"' : '' ?>
                        href="<?= site_url($item['url']) ?>"><span class="drawer-nav-icon" aria-hidden="true"><?= tk_icon($nav_icons[$item['url']]) ?><?php if ($item['url'] === 'nhiem-vu'): ?><span class="mission-dot" data-mission-dot role="status" aria-label="Có nhiệm vụ đang chờ nhận xu"<?= empty($account_menu_counts['mission']) ? ' hidden' : '' ?>></span><?php endif; ?></span><span><?= $item['label'] ?></span><span class="drawer-nav-arrow" aria-hidden="true">›</span></a></li>
@@ -358,6 +362,7 @@ $site_contact = editorial_contact($settings);
 </footer>
 <?php endif; ?>
 
+<?php if (empty($game_fullscreen)): ?>
 <?php $this->load->view('layouts/_profile_preview'); ?>
 <?php $this->load->view('layouts/_install'); ?>
 <script defer src="<?= base_url('assets/site/js/install-app.js') ?>?v=<?= filemtime(FCPATH . 'assets/site/js/install-app.js') ?>" data-worker="<?= base_url('service-worker.js') ?>"></script>
@@ -574,7 +579,11 @@ $site_contact = editorial_contact($settings);
 <link rel="stylesheet" href="<?= base_url('assets/site/css/inbox-private-groups.css') ?>?v=<?= filemtime(FCPATH . 'assets/site/css/inbox-private-groups.css') ?>">
 <script defer src="<?= base_url('assets/site/js/inbox-private-groups.js') ?>?v=<?= filemtime(FCPATH . 'assets/site/js/inbox-private-groups.js') ?>"></script>
 <?php endif; ?>
-<?php if ($content_view !== 'live/room') $this->load->view('layouts/_mobile_nav'); ?>
+<?php endif; ?>
+<?php foreach (($game_js ?? array()) as $asset): ?>
+<script defer src="<?= base_url($asset) ?>?v=<?= filemtime(FCPATH . $asset) ?>"></script>
+<?php endforeach; ?>
+<?php if (empty($game_fullscreen) && $content_view !== 'live/room') $this->load->view('layouts/_mobile_nav'); ?>
 <?php if ($guest_banner): ?>
 <aside class="guest-banner" aria-label="Tham gia Saigon Cupid">
     <p><strong>Gặp người phù hợp, bắt đầu kết nối</strong><span>Đăng nhập hoặc tạo tài khoản để thích và nhắn tin.</span></p>

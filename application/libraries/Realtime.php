@@ -205,7 +205,18 @@ class Realtime
         }
     }
 
-    /** Người đọc vừa xem tin của $other_id trong hội thoại: báo để hiện "Đã xem". */
+    public function game_ticket(array $user)
+    {
+        if (!$this->enabled() || empty($user['id']) || !empty($user['deleted_at'])
+            || in_array($user['status'], array('banned', 'locked'), true)) return '';
+        $payload = $this->base64url(json_encode(array(
+            'scope' => 'game', 'uid' => (int) $user['id'], 'exp' => time() + 60,
+            'name' => display_name($user),
+            'avatar' => avatar_url($user['avatar'] ?? '', $user['gender'] ?? 'other'),
+        ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        return $payload . '.' . $this->base64url(hash_hmac('sha256', $payload, $this->secret(), true));
+    }
+
     public function group_ticket($group_id, $public_id)
     {
         if (!$this->enabled()) return '';
@@ -223,6 +234,7 @@ class Realtime
         return $data;
     }
 
+    /** Người đọc vừa xem tin của $other_id trong hội thoại: báo để hiện "Đã xem". */
     public function da_doc($conversation_id, $other_id)
     {
         $this->publish((int) $other_id, array('t' => 'chat.seen', 'conversationId' => (int) $conversation_id));

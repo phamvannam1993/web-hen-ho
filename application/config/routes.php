@@ -9,6 +9,9 @@ $route['translate_uri_dashes'] = FALSE;
  | FRONTEND
  * ---------------------------------------------------------------- */
 $route['robots.txt']              = 'robots/index';
+$route['ajax/game/ve'] = 'game/ticket';
+$route['game'] = 'game/index';
+$route['game/([a-z0-9-]+)'] = 'game/play/$1';
 $route['kham-pha']                = 'home/explore';
 $route['dang-ky']                 = 'auth/register';
 $route['dang-nhap']               = 'auth/login';

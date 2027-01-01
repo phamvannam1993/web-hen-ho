@@ -37,6 +37,7 @@ if (!config.secret) {
   process.exit(1);
 }
 const groups = createGroups(config);
+const game = require('./game').createGame(config);
 
 /** uid -> tập kết nối (một người có thể mở web và app cùng lúc) */
 const clients = new Map();
@@ -134,6 +135,7 @@ const wss = new WebSocketServer({ noServer: true, maxPayload: 16 * 1024 });
 
 server.on('upgrade', (req, socket, head) => {
   const url = new URL(req.url, 'http://x');
+  if (url.pathname === '/ws/game') return game.upgrade(req, socket, head, url.searchParams.get('ticket'));
   if (url.pathname === '/ws/groups') return groups.upgrade(req, socket, head, url.searchParams.get('ticket'));
   if (url.pathname !== '/ws') return socket.destroy();
 

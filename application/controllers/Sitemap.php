@@ -37,8 +37,13 @@ class Sitemap extends MY_Controller
         $urls = array(
             array('tin-tuc',     null, 'daily',   '0.8'),
             array('',           null, 'daily',   '0.9'),
+            array('game', null, 'weekly', '0.6'),
             array('swipe-match', null, 'weekly',  '0.6'),
         );
+        $this->config->load('games');
+        foreach ($this->config->item('games') as $slug => $game) {
+            if ($game['status'] === 'ready') $urls[] = array('game/' . $slug, null, 'weekly', '0.6');
+        }
         $managed = $this->db->select('slug, content, updated_at, is_active')->where_in('slug', array_merge(array_keys(editorial_pages()), editorial_legacy_slugs()))
             ->get('pages')->result_array();
         $managed = array_column($managed, null, 'slug');

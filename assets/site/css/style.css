@@ -5683,3 +5683,10 @@ body :is(.pcard,.ccard,.hm-sug,.sw-card).is-profile-paid { position:relative; ov
     .header-inner { padding-inline: 12px; }
     .brand-text { font-size: 17px; }
 }
+
+/* Thêm Game vẫn đủ sáu mục khi có Livestream ở màn hình 1024px. */
+@media (min-width:901px) and (max-width:1200px) {
+    .site-header .nav-list { gap:4px; }
+    .site-header .nav-list > .nav-priority { flex-basis:70px; width:70px; }
+    .site-header .nav-list > li > a { padding-inline:4px; }
+}

@@ -14,6 +14,10 @@
         <span><strong>Chat's ẩn danh</strong><small>Trò chuyện, làm quen những người bạn mới</small></span>
         <span aria-hidden="true">›</span>
     </a>
+    <a class="mobile-explore__item" href="<?= site_url('game') ?>">
+        <span class="mobile-explore__icon" aria-hidden="true"><?= tk_icon('game') ?></span>
+        <span><strong>Game</strong><small>Tiến lên, cờ caro: chơi với máy hoặc bạn bè</small></span><span aria-hidden="true">›</span>
+    </a>
     <?php if ($user): ?>
     <a class="mobile-explore__item" href="<?= site_url('tai-khoan/quan-tam?tab=thich-ban') ?>">
         <span class="mobile-explore__icon" aria-hidden="true"><?= tk_icon('heart') ?></span>

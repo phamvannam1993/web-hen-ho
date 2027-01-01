@@ -8,10 +8,10 @@ const crypto = require('crypto');
 
 const b64url = (buf) => buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
-function verify(token, secret) {
+function verify(token, secret, scope) {
   if (!token || !secret || typeof token !== 'string') return null;
   const [payload, sig] = token.split('.');
-  if (!payload || !sig) return null;
+  if (!payload || !sig || token.split('.').length !== 2) return null;
 
   const dung = b64url(crypto.createHmac('sha256', secret).update(payload).digest());
   const a = Buffer.from(sig);
@@ -24,8 +24,9 @@ function verify(token, secret) {
   } catch {
     return null;
   }
+  if (!data || data.scope !== scope || !Number.isFinite(data.exp) || data.exp * 1000 <= Date.now()) return null;
   const uid = parseInt(data.uid, 10);
-  if (!uid || !data.exp || data.exp * 1000 < Date.now()) return null;
+  if (!Number.isSafeInteger(uid) || uid <= 0) return null;
   return uid;
 }
 

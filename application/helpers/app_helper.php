@@ -408,6 +408,7 @@ if (!function_exists('dong_bo_mui_gio_db')) {
 function tk_icon($ten, $lop = 'tk-ic')
 {
     static $hinh = array(
+        'game'          => '<path d="M6 7h12a3 3 0 0 1 3 3l1 7a2 2 0 0 1-3.4 1.4L16 16H8l-2.6 2.4A2 2 0 0 1 2 17l1-7a3 3 0 0 1 3-3z"/><path d="M7 10v4m-2-2h4m7-1h.01m2 2h.01"/>',
         'dashboard'     => '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
         'user'          => '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
         'users'         => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>',
